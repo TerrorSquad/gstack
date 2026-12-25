@@ -169,11 +169,24 @@ export interface Ship {
   wait?: number
 }
 
+export interface Assets {
+  /** Default 'public/favicon.svg'. */
+  icon?: string
+  /** A 1200x630 page photographed as the social image. Default 'og-card.html'; none, no image. */
+  card?: string
+  /** Where the pictures go. Default 'public'. */
+  out?: string
+  /** Behind the Apple touch icon, which cannot be see-through. Default white. */
+  background?: string
+}
+
 export interface Config {
   /** Servers `kit-serve` and `kit-verify` can start, by name. */
   serve?: Record<string, Server>
   /** Everything that must be green before a merge, in order. */
   verify?: VerifyStep[]
+  /** What `kit-assets` draws from and where to. */
+  assets?: Assets
   /** How `kit-ship` takes a branch to live. */
   ship?: Ship
   /** What to compare with. Default: origin/main, else main. */

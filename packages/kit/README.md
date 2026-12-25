@@ -322,3 +322,19 @@ kit-ship "Title of the change"
 The version is the one in `package.json` if it has no tag yet; otherwise it is bumped from the commit messages (`feat`
 raises the minor number, a breaking change the major one, before 1.0 the minor one; anything else the patch). Needs
 `gh`, a clean tree, and a branch that has the latest of the one it goes into.
+
+## kit-assets
+
+The pictures a web project needs, from two files of its own.
+
+| From                 | To                                                                         |
+| -------------------- | -------------------------------------------------------------------------- |
+| `public/favicon.svg` | `favicon.ico` (16, 32, 48), `apple-touch-icon.png`, `icon-192.png`, `-512` |
+| `og-card.html`       | `og.png`, 1200x630: the image shown where a link is shared                 |
+
+```sh
+kit-assets
+```
+
+The card is an ordinary page; it can point at the project's own fonts and pictures by relative path. Other paths:
+`assets: { icon, card, out, background }` in `kit.config`. Uses the project's Playwright. Commit what it makes.

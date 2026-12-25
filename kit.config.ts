@@ -73,6 +73,9 @@ export default {
     { serve: 'e2e', run: ['pnpm test:e2e'] },
   ],
 
+  // `kit-assets` draws the icons from public/favicon.svg. The social image is nuxt-og-image's here, so no card.
+  assets: { background: '#d97706' },
+
   // What `kit-test` runs.
   alias: { '~': 'app', '@': 'app', '#shared': 'shared' },
   everything: ['package.json', 'pnpm-lock.yaml', '*.config.*', 'tsconfig.json', 'i18n/**'],
