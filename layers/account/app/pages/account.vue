@@ -59,8 +59,8 @@ const password = ref('')
 const confirmPassword = ref('')
 const savingPassword = ref(false)
 async function updatePassword() {
-  if (password.value.length < 8) {
-    toast.add({ title: t('account.passwordTooShort'), color: 'error' })
+  if (password.value.length < PASSWORD_MIN) {
+    toast.add({ title: t('account.passwordTooShort', { min: PASSWORD_MIN }), color: 'error' })
     return
   }
   if (password.value !== confirmPassword.value) {

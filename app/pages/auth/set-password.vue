@@ -44,8 +44,8 @@ onMounted(async () => {
 
 async function submit() {
   error.value = ''
-  if (password.value.length < 8) {
-    error.value = t('setPassword.tooShort')
+  if (password.value.length < PASSWORD_MIN) {
+    error.value = t('setPassword.tooShort', { min: PASSWORD_MIN })
     return
   }
   if (password.value !== confirm.value) {

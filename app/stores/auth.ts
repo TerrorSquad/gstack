@@ -14,13 +14,14 @@ export const useAuthStore = defineStore('auth', () => {
   // any page that reads the profile on mount.
   const profile = useState<Profile | null>('auth_profile', () => null)
 
-  async function ensureProfile() {
+  /** `fresh` reads it again, after something on it was changed. */
+  async function ensureProfile({ fresh = false } = {}) {
     const authUserId = user.value?.sub
     if (!authUserId) {
       profile.value = null
       return null
     }
-    if (profile.value?.id === authUserId) {
+    if (!fresh && profile.value?.id === authUserId) {
       return profile.value
     }
     // profiles.id IS the auth user id (see handle_new_user trigger).
@@ -30,8 +31,9 @@ export const useAuthStore = defineStore('auth', () => {
       .eq('id', authUserId)
       .single()
     if (error || !data) {
-      profile.value = null
-      return null
+      // a failed reread keeps what is already on screen
+      if (profile.value?.id !== authUserId) profile.value = null
+      return profile.value
     }
     profile.value = mapProfile(data)
     return profile.value

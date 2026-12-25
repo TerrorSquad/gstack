@@ -22,16 +22,24 @@ const open = async (page: Page, path: string) => {
   await page.waitForLoadState('networkidle')
 }
 
-const setPasswordThere = async (page: Page) => {
+const fillPasswords = async (page: Page, password: string) => {
   await page
     .getByLabel(/^(New password|Nova lozinka)/)
     .first()
-    .fill(NEW_PASSWORD)
+    .fill(password)
   await page
     .getByLabel(/^(Confirm password|Potvrdite lozinku)/)
     .first()
-    .fill(NEW_PASSWORD)
-  await page.getByRole('button', { name: /^(Save password|Sačuvaj lozinku)$/ }).click()
+    .fill(password)
+}
+
+const setPasswordThere = async (page: Page) => {
+  const save = page.getByRole('button', { name: /^(Save password|Sačuvaj lozinku)$/ })
+  await fillPasswords(page, 'Short123!ab')
+  await save.click()
+  await expect(page.getByText(/at least 12|najmanje 12/)).toBeVisible()
+  await fillPasswords(page, NEW_PASSWORD)
+  await save.click()
   await expect(page).toHaveURL(/\/dashboard/)
 }
 
@@ -44,6 +52,8 @@ test('account page: name, avatar, email and password', async ({ page }) => {
   await page.getByRole('button', { name: /^(Save|Sačuvaj)$/ }).click()
   await expect(page.getByText(/^(Saved\.|Sačuvano\.)$/).first()).toBeVisible()
   expect((await profileOf(email)).full_name).toBe('Renamed Admin')
+  // on screen at once, not only after a reload
+  await expect(page.getByText('Renamed Admin').first()).toBeVisible()
 
   await page.locator('input[type=file]').setInputFiles({
     name: 'me.png',
@@ -55,19 +65,18 @@ test('account page: name, avatar, email and password', async ({ page }) => {
   })
   await expect(page.getByText(/Avatar updated|Avatar je ažuriran/).first()).toBeVisible()
   expect((await profileOf(email)).avatar_url).toContain('/avatars/')
+  await expect(page.locator('img[src*="/avatars/"]').first()).toBeVisible()
 
   await page.getByLabel(/New email|Novi email/).fill(`moved-${email}`)
   await page.getByRole('button', { name: /Update email|Ažuriraj email/ }).click()
   await expect(page.getByText(/Check your new email|Proverite novi email/).first()).toBeVisible()
 
-  await page
-    .getByLabel(/^(New password|Nova lozinka)/)
-    .first()
-    .fill(NEW_PASSWORD)
-  await page
-    .getByLabel(/^(Confirm password|Potvrdite lozinku)/)
-    .first()
-    .fill(NEW_PASSWORD)
+  // too short for the server, so the form says so itself
+  await fillPasswords(page, 'Short123!ab')
+  await page.getByRole('button', { name: /Update password|Ažuriraj lozinku/ }).click()
+  await expect(page.getByText(/at least 12|najmanje 12/).first()).toBeVisible()
+
+  await fillPasswords(page, NEW_PASSWORD)
   await page.getByRole('button', { name: /Update password|Ažuriraj lozinku/ }).click()
   await expect(page.getByText(/Password updated|Lozinka je ažurirana/).first()).toBeVisible()
   expect((await signIn(email, NEW_PASSWORD)).error).toBeNull()

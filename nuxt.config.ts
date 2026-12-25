@@ -72,7 +72,16 @@ export default defineNuxtConfig({
           // PostHog ingest + assets (analytics layer). Harmless when disabled.
           'https://*.posthog.com',
         ],
-        'img-src': ["'self'", 'data:', 'blob:', 'https://*.supabase.co', 'https://*.posthog.com'],
+        'img-src': [
+          "'self'",
+          'data:',
+          'blob:',
+          'https://*.supabase.co',
+          // avatars come from the same Supabase as above, hosted or not
+          'http://127.0.0.1:54321',
+          ...(process.env.SUPABASE_URL ? [process.env.SUPABASE_URL] : []),
+          'https://*.posthog.com',
+        ],
         // PostHog session replay records via a web worker.
         'worker-src': ["'self'", 'blob:'],
         'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],

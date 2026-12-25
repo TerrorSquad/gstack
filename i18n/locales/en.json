@@ -13,7 +13,7 @@
   "account.newEmail": "New email",
   "account.newPassword": "New password",
   "account.passwordMismatch": "Passwords do not match.",
-  "account.passwordTooShort": "Password must be at least 8 characters.",
+  "account.passwordTooShort": "Password must be at least {min} characters.",
   "account.passwordUpdated": "Password updated.",
   "account.profileSection": "Profile",
   "account.role": "Role",
@@ -310,7 +310,7 @@
   "setPassword.submit": "Save password",
   "setPassword.subtitle": "Choose a new password.",
   "setPassword.title": "Set password",
-  "setPassword.tooShort": "Password must be at least 8 characters.",
+  "setPassword.tooShort": "Password must be at least {min} characters.",
   "theme.dark": "Dark theme",
   "theme.label": "Theme",
   "theme.light": "Light theme"
