@@ -10,7 +10,7 @@ const { list } = useFeedback()
 useHead({ title: () => t('feedback.adminTitle') })
 
 // Client-only: with some backends list() runs in the browser, which alone has the
-// session on the client (not during SSR) — same reason the admin users page
+// session on the client (not during SSR), same reason the admin users page
 // uses useFetch. server:false avoids an empty SSR fetch getting cached.
 const { data: items, pending } = await useAsyncData<Feedback[]>('admin-feedback', () => list(), {
   server: false,

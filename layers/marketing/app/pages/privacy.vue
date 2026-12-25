@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ public: true, layout: 'marketing' })
 
-// Placeholder legal text — replace with your own, reviewed by counsel. See the
+// Placeholder legal text, replace with your own, reviewed by counsel. See the
 // note in terms.vue for why this is static English, not i18n.
 useSeoMeta({
   title: 'Privacy Policy',

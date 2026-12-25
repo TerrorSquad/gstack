@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { RoadmapStatus } from '~/utils/roadmap'
 
-// Public marketing page — sits in the site header/footer chrome, unlike the
+// Public marketing page, sits in the site header/footer chrome, unlike the
 // changelog's standalone split-hero.
 definePageMeta({ public: true, layout: 'marketing' })
 

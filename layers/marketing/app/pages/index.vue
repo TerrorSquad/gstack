@@ -14,7 +14,7 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
 })
 
-// Feature cards — text via i18n (landing.features.<key>.title/body).
+// Feature cards, text via i18n (landing.features.<key>.title/body).
 const features = [
   { key: 'auth', icon: 'i-lucide-shield-check' },
   { key: 'tenancy', icon: 'i-lucide-building-2' },

@@ -1,6 +1,6 @@
 // Pricing plans. Structure + price live here; display text is i18n
 // (`pricing.plan.<id>.*`, `pricing.feature.<key>`). In Phase 4 (billing) add the
-// provider's price id per plan and bind checkout to it — the `id` is the seam.
+// provider's price id per plan and bind checkout to it, the `id` is the seam.
 export interface Plan {
   id: string
   priceMonthly: number // 0 = free

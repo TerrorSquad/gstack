@@ -37,14 +37,14 @@
   font-family: var(--font-sans);
 }
 
-/* Brand palette — amber. 500 is the action color; darker steps carry text/fills
+/* Brand palette, amber. 500 is the action color; darker steps carry text/fills
    that need AA contrast (the -700 override in this file relies on those being
-   dark enough for white text — see DESIGN.md before rebranding to a lighter hue).
+   dark enough for white text, see DESIGN.md before rebranding to a lighter hue).
 
    Amber is a warm mid-tone hue, so it needs one more step of darkening than a
    blue/violet would: -600 is only 3.0:1 against white and fails AA, so solid
    fills use -700 (4.9:1). That is the single difference from the old violet
-   ramp — see the light-mode block below. */
+   ramp, see the light-mode block below. */
 @theme static {
   --color-brand-50: #fffbeb;
   --color-brand-100: #fef3c7;
@@ -150,7 +150,7 @@ h3,
 }
 
 /* Design language: cool slate surfaces, generous rounding, a crisp low shadow
-   and a border that brightens toward the brand on hover — no scale transform. */
+   and a border that brightens toward the brand on hover, no scale transform. */
 :root {
   --ui-radius: 0.75rem;
   --ui-bg: #f8fafc;
@@ -166,7 +166,7 @@ h3,
    Redirect the text utilities to a darker step in light mode only; the solid
    brand fill (bg-primary buttons) is handled separately below. */
 :root:not(.dark) {
-  /* Nuxt UI's light dimmed/muted neutrals sit below AA on white — darken them. */
+  /* Nuxt UI's light dimmed/muted neutrals sit below AA on white, darken them. */
   --ui-text-dimmed: var(--ui-color-neutral-600);
   --ui-text-muted: var(--ui-color-neutral-600);
 

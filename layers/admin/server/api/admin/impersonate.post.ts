@@ -2,7 +2,7 @@
 // AS the target member. Opening it replaces the current session, so open it in a
 // private/incognito window. Restricted to same-tenant members; never self.
 //
-// ponytail: magic-link impersonation — simple and uses only GoTrue. If you need
+// ponytail: magic-link impersonation, simple and uses only GoTrue. If you need
 // to preserve the admin's own session while impersonating, that requires a
 // custom dual-session scheme; add it only if support workflows demand it.
 export default defineEventHandler(async (event) => {

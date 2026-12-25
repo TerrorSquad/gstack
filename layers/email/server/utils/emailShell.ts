@@ -9,12 +9,12 @@
  * has to exist as standalone files in supabase/templates/. Hand-maintaining a
  * second copy of the shell is how those files ended up indigo (#4f46e5) while
  * the app's own mail was emerald (#059669) and the actual brand token was violet
- * — three palettes for one product. One shell, generated.
+ *, three palettes for one product. One shell, generated.
  */
 
 /**
  * Email clients strip CSS custom properties, so the brand palette can't be
- * `var(--color-brand-600)` here — it's inlined. Keep in sync with
+ * `var(--color-brand-600)` here, it's inlined. Keep in sync with
  * `layers/ui/app/assets/css/main.css` by hand; there is one value to change.
  */
 export const EMAIL_BRAND = {
@@ -41,7 +41,7 @@ export interface EmailShellOptions {
 }
 
 /**
- * `&` in an href must be written `&amp;` — the parser decodes it before the URL
+ * `&` in an href must be written `&amp;`, the parser decodes it before the URL
  * is dereferenced, so the link still resolves with a real `&`. GoTrue's
  * `{{ .Thing }}` placeholders contain no `&` and pass through untouched.
  */

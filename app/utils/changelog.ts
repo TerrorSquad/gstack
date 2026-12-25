@@ -14,12 +14,12 @@ const fix = (text: string): ChangelogHighlight => ({ kind: 'fix', text })
 
 // Hand-curated, user-facing "What's new" feed rendered at /changelog. No version
 // numbers (those live in CHANGELOG.md for developers). One entry per date, newest
-// first — fold multiple same-day highlights into a single entry. Write in plain
+// first, fold multiple same-day highlights into a single entry. Write in plain
 // user language, not commit-speak. See the `changelog` skill.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
     date: '2026-10-16',
-    title: 'Your account, your way — and safer',
+    title: 'Your account, your way, and safer',
     highlights: [
       feature(
         'Account › Appearance and language: pick the colour, the typeface, the text size, high contrast and reduced motion. Your choices follow you to every device.',
@@ -62,7 +62,7 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
       ),
       feature('Creating an account now shows how many steps are left.'),
       fix(
-        'Our emails now all look the same — confirmation and password-reset messages had drifted to different colours.',
+        'Our emails now all look the same: confirmation and password-reset messages had drifted to different colours.',
       ),
     ],
   },
@@ -76,7 +76,7 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
       feature('Send us feedback right from the app with the new feedback button.'),
       feature('Search your notes right from the notes list.'),
       feature('The dashboard now shows your most recent notes.'),
-      feature('Notifications are clickable — jump straight to the note.'),
+      feature('Notifications are clickable: jump straight to the note.'),
       fix('Leaving a note you were editing now asks before discarding your changes.'),
     ],
   },
@@ -84,7 +84,7 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     date: '2026-07-12',
     title: 'Sign in your way',
     highlights: [
-      feature('Continue with Google or GitHub — one click, no new password.'),
+      feature('Continue with Google or GitHub: one click, no new password.'),
       feature('Forgot your password? Reset it straight from the sign-in page.'),
       fix('Sign-in no longer occasionally bounced you back to the login screen.'),
     ],
@@ -126,7 +126,7 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     date: '2026-06-07',
     title: 'Dark mode & Srpski',
     highlights: [
-      feature('A full dark theme — toggle it any time.'),
+      feature('A full dark theme: toggle it any time.'),
       feature('The whole app is now available in Serbian.'),
       fix('Fixed a few spots where text was hard to read on light backgrounds.'),
     ],

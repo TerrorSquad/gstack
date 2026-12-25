@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ChangelogEntry } from '~/utils/changelog'
 
-// Public page in the site chrome — a centered timeline feed, not a standalone hero.
+// Public page in the site chrome, a centered timeline feed, not a standalone hero.
 definePageMeta({ public: true, layout: 'marketing' })
 
 const { t } = useI18n()

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ public: true, layout: 'marketing' })
 
-// Placeholder legal text — replace with your own, reviewed by counsel. Kept as
+// Placeholder legal text, replace with your own, reviewed by counsel. Kept as
 // static English (not i18n) on purpose: legal copy is jurisdiction-specific and
 // authored per project, not translated from a starter's keys.
 useSeoMeta({

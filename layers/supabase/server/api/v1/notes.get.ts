@@ -1,4 +1,4 @@
-// GET /api/v1/notes — the tenant's notes (an example endpoint: copy it for your own tables, always filtering by
+// GET /api/v1/notes, the tenant's notes (an example endpoint: copy it for your own tables, always filtering by
 // the tenant the key resolved to).
 export default defineEventHandler(async (event) => {
   const { db, tenant } = await requireApiKey(event)

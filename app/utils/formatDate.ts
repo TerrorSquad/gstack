@@ -11,7 +11,7 @@ export function formatDateRange(start: string, end: string): string {
   return `${formatDate(start)} – ${formatDate(end)}`
 }
 
-/** A timestamp as dd.MM.yyyy. HH:mm in the viewer's time zone — the companion of formatDate. */
+/** A timestamp as dd.MM.yyyy. HH:mm in the viewer's time zone, the companion of formatDate. */
 export function formatDateTime(ts: string | null | undefined): string {
   if (!ts) return '—'
   const d = new Date(ts)

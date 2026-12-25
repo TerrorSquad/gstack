@@ -19,7 +19,7 @@ interface AdminUser {
 }
 
 // useFetch (not useAsyncData + $fetch) so the auth cookie is forwarded to the
-// internal API route during SSR — otherwise requireAdmin sees no session.
+// internal API route during SSR, otherwise requireAdmin sees no session.
 const { data: users, refresh, pending } = await useFetch<AdminUser[]>('/api/admin/users')
 
 // --- Invite ---
