@@ -396,6 +396,7 @@ const SKIPPED = new Set([
   '.output',
   '.data',
   '.wrangler',
+  '.cloudflare',
   'coverage',
   'test-results',
 ])
@@ -572,13 +573,15 @@ const RUN: Record<Data, string[]> = {
   none: ['pnpm dev'],
 }
 
+const CLOUDFLARE_SITE = 'Once: `pnpm exec cf auth login`. Then `pnpm deploy:prod`.'
+
 const DEPLOY: Record<Data, string> = {
   supabase: 'Link both (`pnpm supabase link`, `vercel link`), then `pnpm deploy:prod`.',
   d1: 'Once: `pnpm exec wrangler d1 create SLUG`, put the id in `wrangler.jsonc`, and `wrangler secret put NUXT_AUTH_SECRET`. Then `pnpm deploy:prod`.',
   none: '`pnpm deploy:prod`.',
 }
 
-export const readme = (name: string, slug: string, { data }: Choice): string => `# ${name}
+export const readme = (name: string, slug: string, { data, host }: Choice): string => `# ${name}
 
 ${STACK[data]}. Made from [gstack](https://github.com/TerrorSquad/gstack).
 
@@ -595,7 +598,7 @@ ${RUN[data].join('\n')}
 
 ## Deploy
 
-${DEPLOY[data].replace('SLUG', slug)}
+${data === 'none' && host === 'cloudflare' ? CLOUDFLARE_SITE : DEPLOY[data].replace('SLUG', slug)}
 
 Where it is built and hosted, set \`NUXT_PUBLIC_SITE_URL\` (the sitemap and shared links use it),
 \`NUXT_PUBLIC_CONTACT_EMAIL\` (the contact page shows it) and \`NUXT_APP_SECRET\` (social images are signed with it;

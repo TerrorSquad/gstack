@@ -44,3 +44,5 @@ coverage/
 # Cloudflare (a project on D1): local secrets and the local database
 .dev.vars
 .wrangler
+# Cloudflare's `cf` (a plain site): what it uploads
+.cloudflare

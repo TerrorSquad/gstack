@@ -93,6 +93,7 @@ writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n')
 replaceIn('vercel.json', OLD_PKG, pkgName)
 // the Worker and its database
 replaceIn('wrangler.jsonc', OLD_PKG, pkgName)
+replaceIn('cloudflare.config.ts', OLD_PKG, pkgName)
 
 if (site) replaceIn('app/components/AuthShell.vue', OLD_SITE, site)
 
