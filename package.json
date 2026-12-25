@@ -50,7 +50,7 @@
     "@nuxt/ui": "^4.13.3",
     "@nuxtjs/i18n": "^10.8.0",
     "@nuxtjs/sitemap": "^9.4.1",
-    "@nuxtjs/supabase": "^2.2.2",
+    "@nuxtjs/supabase": "^2.2.3",
     "@pinia/nuxt": "^1.0.4",
     "@resvg/resvg-js": "^2.6.2",
     "@sentry/nuxt": "^11.29.0",
@@ -71,7 +71,7 @@
     "posthog-js": "^1.467.13",
     "satori": "^0.67.1",
     "vue": "^3.5.48",
-    "vue-router": "^5.7.6"
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
