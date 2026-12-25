@@ -52,7 +52,8 @@ CRUD (`notes`) shows the pattern to copy for your own domain.
   that proves one tenant can never read another's rows through RLS.
 - **DX** — `pnpm setup` (pick your integrations, it writes `.env`), `pnpm doctor`
   (verifies them — both driven by one manifest), `pnpm gen:layer <name>` to scaffold
-  a feature, and Claude Code skills checked into `.claude/skills/`.
+  a feature, and Claude Code skills: its own in `.claude/skills/`, web skills from the
+  [`web` plugin](https://github.com/TerrorSquad/skills).
 - **CI/release** — GitHub Actions (lint/test/typecheck, scheduled a11y, PR visual
   regression) + release-please + a user-facing `/changelog`.
 
