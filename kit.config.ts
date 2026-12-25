@@ -207,6 +207,10 @@ export default {
     'pnpm lint',
     'pnpm typecheck',
     'pnpm test',
+    // strip:supabase
+    // the database's own rules (supabase/tests), against the running local database
+    'pnpm supabase test db',
+    // /strip:supabase
     // strip:template
     'pnpm --filter gstack-kit test',
     'pnpm check:no-data',
