@@ -1,5 +1,7 @@
 <script setup lang="ts">
+// strip:data
 const auth = useAuthStore()
+// /strip:data
 const { t, locale } = useI18n()
 const lang = useLang()
 const { version } = useRuntimeConfig().public
@@ -57,6 +59,7 @@ const legalLinks = [
             :aria-label="locale === 'sr' ? 'English' : 'Srpski'"
             @click="lang.set(lang.other.value)"
           />
+          <!-- strip:data -->
           <template v-if="auth.isAuthenticated">
             <UButton to="/dashboard" size="sm" trailing-icon="i-lucide-arrow-right">
               {{ $t('nav.dashboard') }}
@@ -74,6 +77,7 @@ const legalLinks = [
             </UButton>
             <UButton to="/register" size="sm">{{ $t('nav.getStarted') }}</UButton>
           </template>
+          <!-- /strip:data -->
         </div>
       </div>
     </header>

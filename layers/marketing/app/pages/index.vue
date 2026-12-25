@@ -2,7 +2,9 @@
 definePageMeta({ public: true, layout: 'marketing' })
 
 const { t } = useI18n()
+// strip:data
 const auth = useAuthStore()
+// /strip:data
 
 useSeoMeta({
   title: () => t('landing.seoTitle'),
@@ -39,6 +41,7 @@ const features = [
           {{ $t('landing.heroSubtitle') }}
         </p>
         <div class="mt-10 flex items-center justify-center gap-3">
+          <!-- strip:data -->
           <UButton
             :to="auth.isAuthenticated ? '/dashboard' : '/register'"
             size="xl"
@@ -46,6 +49,7 @@ const features = [
           >
             {{ auth.isAuthenticated ? $t('nav.dashboard') : $t('landing.ctaPrimary') }}
           </UButton>
+          <!-- /strip:data -->
           <UButton to="/pricing" size="xl" variant="outline" color="neutral">
             {{ $t('landing.ctaSecondary') }}
           </UButton>
@@ -70,6 +74,7 @@ const features = [
       </div>
     </section>
 
+    <!-- strip:data -->
     <!-- Final CTA -->
     <section class="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
       <div
@@ -88,6 +93,7 @@ const features = [
         </UButton>
       </div>
     </section>
+    <!-- /strip:data -->
   </div>
 </template>
 
