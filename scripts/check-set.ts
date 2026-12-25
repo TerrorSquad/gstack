@@ -84,6 +84,12 @@ async function check(data: Data, host: Host, { bare = false, keep = false, full 
       )
     if (data !== 'supabase' && holding(/supabase/i).length)
       throw new Error(`still speaks of Supabase:\n  ${holding(/supabase/i).join('\n  ')}`)
+    // tenants and row security come with Supabase only, so no page may promise them without it
+    const promised = holding(/multi-?tenan|Row Level Security/i).filter((f) =>
+      f.startsWith('i18n/'),
+    )
+    if (data !== 'supabase' && promised.length)
+      throw new Error(`still promises tenants:\n  ${promised.join('\n  ')}`)
     const marked = holding(/^[ \t]*(\/\/|#|<!--) \/?strip:/m)
     if (marked.length) throw new Error(`marks left behind:\n  ${marked.join('\n  ')}`)
 
@@ -122,6 +128,10 @@ async function check(data: Data, host: Host, { bare = false, keep = false, full 
 
     if (data === 'none') {
       run('pnpm', 'generate')
+      // a generated page must name the site, not the machine that generated it
+      const home = readFileSync(join(dir, '.output/public/index.html'), 'utf8')
+      const canonical = /<link[^>]*rel="canonical"[^>]*>/.exec(home)?.[0] ?? 'no canonical link'
+      if (!canonical.includes('https://example.com')) throw new Error(`canonical: ${canonical}`)
       const sitemap = readFileSync(join(dir, '.output/public/sitemap.xml'), 'utf8')
       for (const [, path] of sitemap.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)) {
         const html = readFileSync(join(dir, '.output/public', path || '/', 'index.html'), 'utf8')

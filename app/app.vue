@@ -4,9 +4,11 @@ const { accent } = useAccent()
 const { font } = useFont()
 const display = useDisplay()
 
-// Canonical URL for every page (SEO): origin + path, no query/hash.
+// Canonical URL for every page (SEO): origin + path, no query/hash. A page generated ahead of time is requested from
+// the machine that generates it, so there the configured address is the origin.
 const requestUrl = useRequestURL()
-const canonical = computed(() => `${requestUrl.origin}${requestUrl.pathname}`)
+const origin = import.meta.prerender ? useSiteConfig().url : requestUrl.origin
+const canonical = computed(() => new URL(requestUrl.pathname, origin).href)
 
 // a11y: <html lang> (html-has-lang) and a default document <title>
 // (document-title). titleTemplate applies the app name to every page, and

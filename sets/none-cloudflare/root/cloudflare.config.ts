@@ -6,6 +6,7 @@ export default defineConfig({
   worker: {
     name: 'gstack',
     compatibilityDate: '2026-12-01',
-    assets: { notFoundHandling: '404-page' },
+    // /contact is served as it is linked, without a redirect to /contact/
+    assets: { htmlHandling: 'drop-trailing-slash', notFoundHandling: '404-page' },
   },
 })
