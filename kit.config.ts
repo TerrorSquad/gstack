@@ -84,6 +84,12 @@ export default {
         why: 'name the properties that change',
       },
       {
+        files: '{app,layers/*/app}/**/*.{ts,vue}',
+        except: '{app/composables/useDraft.ts,layers/tour/app/composables/useOnboardingTour.ts}',
+        pattern: /\b(?:local|session)Storage\./,
+        why: 'browser storage throws in private windows and outlives sign-out: use useDraft, or a composable that handles both',
+      },
+      {
         files: '{app,layers/*/app,i18n}/**/*.{ts,vue,json}',
         pattern: / — /,
         why: 'no spaced long dashes in what people read: use a full stop, colon or comma',
