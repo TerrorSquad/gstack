@@ -6,6 +6,17 @@ export default {
   checks: {
     forbid: [
       {
+        // pnpm has commands of its own by these names, and they win: `pnpm setup` edits the shell's profile
+        files: '{README,SETUP,CLAUDE,CONTRIBUTING}.md',
+        pattern: /pnpm (setup|doctor)\b/,
+        why: 'write `pnpm run setup` / `pnpm run doctor`: without `run`, pnpm runs its own command',
+      },
+      {
+        files: '{site,scripts}/**/*.{md,vue,ts}',
+        pattern: /pnpm (setup|doctor)\b/,
+        why: 'write `pnpm run setup` / `pnpm run doctor`: without `run`, pnpm runs its own command',
+      },
+      {
         files: '{app,layers}/**/*.vue',
         pattern: /useSupabase|database\.types/,
         why: 'a page reaches data through a composable or a store, so it does not care which database there is',

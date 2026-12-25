@@ -50,7 +50,7 @@ CRUD (`notes`) shows the pattern to copy for your own domain.
 - **Testing** — vitest (pure logic, **100% coverage gate** on the logic layer) +
   Playwright (e2e + a11y via axe, both themes). Includes a **tenant-isolation e2e**
   that proves one tenant can never read another's rows through RLS.
-- **DX** — `pnpm setup` (pick your integrations, it writes `.env`), `pnpm doctor`
+- **DX** — `pnpm run setup` (pick your integrations, it writes `.env`), `pnpm run doctor`
   (verifies them — both driven by one manifest), `pnpm gen:layer <name>` to scaffold
   a feature, and Claude Code skills: its own in `.claude/skills/`, web skills from the
   [`web` plugin](https://github.com/TerrorSquad/skills).
@@ -84,7 +84,7 @@ Then:
 ```bash
 pnpm install
 cp .env.example .env          # fill in after `pnpm supabase start`
-pnpm setup                    # pick which integrations to enable + stub their env vars
+pnpm run setup                # pick which integrations to enable + stub their env vars
 pnpm supabase start           # local Postgres + Auth (needs Docker)
 pnpm db:reset                 # apply the migration + seed
 pnpm db:types                 # regenerate the typed client from the live schema

@@ -129,7 +129,7 @@ export const designedPages: DesignedPage[] = [
         eyebrow: 'One manifest, two scripts',
         title: 'Something writes it, something else checks it',
         description:
-          "pnpm setup picks the subsystems and writes .env. pnpm doctor verifies what's there. Both read the same manifest, so adding a subsystem to it wires up both — and neither can drift from the other.",
+          "pnpm run setup picks the subsystems and writes .env. pnpm run doctor verifies what's there. Both read the same manifest, so adding a subsystem to it wires up both — and neither can drift from the other.",
       },
       {
         index: '04',

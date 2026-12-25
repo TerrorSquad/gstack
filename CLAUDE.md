@@ -144,10 +144,10 @@ live in `scripts/seed/fixtures.ts` (shared with e2e). `SEED_FAST=1` = minimal se
 
 ## Setup wizard
 
-`pnpm setup` (`scripts/setup.ts`) reads `scripts/integrations.ts` (the subsystem
+`pnpm run setup` (`scripts/setup.ts`) reads `scripts/integrations.ts` (the subsystem
 manifest) and writes `.env`: it flips the flag for each subsystem you pick and
 stubs any missing keys. Unpicked subsystems are set to `false`, never deleted;
-existing values are never overwritten. It writes; `pnpm doctor` verifies — both
+existing values are never overwritten. It writes; `pnpm run doctor` verifies — both
 share the one manifest, so adding a subsystem there wires up both scripts.
 
 ## Testing
