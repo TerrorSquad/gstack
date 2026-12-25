@@ -9,7 +9,9 @@ export interface Tenant {
 
 export interface Profile {
   id: string
+  // strip:supabase
   tenantId: string
+  // /strip:supabase
   fullName: string
   email: string
   role: Role
@@ -21,7 +23,9 @@ export interface Profile {
 
 export interface Note {
   id: string
+  // strip:supabase
   tenantId: string
+  // /strip:supabase
   userId: string
   title: string
   body: string
@@ -31,7 +35,9 @@ export interface Note {
 
 export interface Feedback {
   id: string
+  // strip:supabase
   tenantId: string
+  // /strip:supabase
   userId: string
   message: string
   page: string
@@ -41,7 +47,9 @@ export interface Feedback {
 export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'canceled' | 'incomplete'
 
 export interface Subscription {
+  // strip:supabase
   tenantId: string
+  // /strip:supabase
   provider: string
   plan: string
   status: SubscriptionStatus

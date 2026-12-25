@@ -6,11 +6,12 @@ import { consola } from 'consola'
 // required var is missing or an enabled subsystem is misconfigured, so it can gate
 // a deploy step. The npm script passes --env-file-if-exists=.env so it loads
 // local env without erroring in CI/prod where there's no .env file.
+import { existsSync } from 'node:fs'
 import process from 'node:process'
 
-// strip:data
+// strip:supabase
 import { shadowed } from './env-shadow'
-// /strip:data
+// /strip:supabase
 import { integrations } from './integrations'
 
 const env = process.env
@@ -27,7 +28,7 @@ const fail = (m: string) => {
 }
 
 consola.log('')
-// strip:data
+// strip:supabase
 consola.info('Core (required)')
 for (const k of [
   'SUPABASE_URL',
@@ -40,7 +41,13 @@ for (const k of [
 }
 
 shadowed(env).forEach(warn)
-// /strip:data
+// /strip:supabase
+
+// a project on D1 signs its sessions with this
+if (existsSync('layers/d1')) {
+  if ((env.NUXT_AUTH_SECRET?.trim().length ?? 0) >= 32) ok('NUXT_AUTH_SECRET')
+  else fail('NUXT_AUTH_SECRET is not set, or shorter than 32 characters: openssl rand -base64 32')
+}
 
 consola.log('')
 consola.info('Security')
@@ -70,7 +77,7 @@ if (has('UPSTASH_REDIS_REST_URL') && has('UPSTASH_REDIS_REST_TOKEN'))
   ok('Rate limiting: Upstash (distributed)')
 else info('Rate limiting: in-memory fallback — set Upstash for serverless/multi-instance')
 
-// strip:data
+// strip:supabase
 consola.log('')
 consola.info('Auth providers')
 for (const p of ['GITHUB', 'GOOGLE']) {
@@ -80,7 +87,7 @@ for (const p of ['GITHUB', 'GOOGLE']) {
   else if (id || secret) fail(`${p} OAuth half-configured — set both CLIENT_ID and SECRET`)
   else info(`${p} OAuth off`)
 }
-// /strip:data
+// /strip:supabase
 
 consola.log('')
 consola.info('Observability')

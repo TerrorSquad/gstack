@@ -18,7 +18,7 @@ export interface Integration {
 }
 
 export const integrations: Integration[] = [
-  // strip:data
+  // strip:supabase
   {
     id: 'supabase',
     label: 'Supabase (core — always on)',
@@ -30,8 +30,8 @@ export const integrations: Integration[] = [
       { key: 'NUXT_SUPABASE_SECRET_KEY' },
     ],
   },
-  // /strip:data
-  // strip:data
+  // /strip:supabase
+  // strip:supabase
   {
     id: 'github-oauth',
     label: 'GitHub OAuth login',
@@ -41,8 +41,8 @@ export const integrations: Integration[] = [
       { key: 'SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET' },
     ],
   },
-  // /strip:data
-  // strip:data
+  // /strip:supabase
+  // strip:supabase
   {
     id: 'google-oauth',
     label: 'Google OAuth login',
@@ -52,7 +52,7 @@ export const integrations: Integration[] = [
       { key: 'SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET' },
     ],
   },
-  // /strip:data
+  // /strip:supabase
   {
     id: 'sentry',
     label: 'Sentry error tracking',
@@ -66,7 +66,7 @@ export const integrations: Integration[] = [
     category: 'observability',
     required: [{ key: 'NUXT_BETTERSTACK_SOURCE_TOKEN' }, { key: 'NUXT_BETTERSTACK_INGEST_URL' }],
   },
-  // strip:data
+  // strip:supabase
   {
     id: 'notifications',
     label: 'Email notifications',
@@ -77,14 +77,14 @@ export const integrations: Integration[] = [
       { key: 'NUXT_NOTIFICATION_WEBHOOK_SECRET', hint: 'Supabase DB webhook secret' },
     ],
   },
-  // /strip:data
+  // /strip:supabase
   // strip:data
   {
     id: 'feedback',
     label: 'Feedback widget (self-hosted → DB)',
     category: 'growth',
     flag: 'NUXT_PUBLIC_FEEDBACK_ENABLED',
-    // No external keys — submits to the feedback table via Supabase (core).
+    // No external keys — submits to the app's own database.
     required: [],
   },
   // /strip:data
@@ -109,7 +109,7 @@ export const integrations: Integration[] = [
       { key: 'NUXT_PUBLIC_POSTHOG_SESSION_REPLAY', hint: 'true to record session replays' },
     ],
   },
-  // strip:data
+  // strip:supabase
   {
     id: 'billing',
     label: 'Billing (Polar)',
@@ -121,5 +121,5 @@ export const integrations: Integration[] = [
       { key: 'NUXT_POLAR_PRICE_ENTERPRISE', hint: 'price id for the Enterprise plan' },
     ],
   },
-  // /strip:data
+  // /strip:supabase
 ]

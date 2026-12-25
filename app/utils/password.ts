@@ -1,2 +1,2 @@
-// NIST SP 800-63B. `minimum_password_length` in supabase/config.toml says the same; change both together.
+// NIST SP 800-63B. The server enforces the same minimum; change both together.
 export const PASSWORD_MIN = 12

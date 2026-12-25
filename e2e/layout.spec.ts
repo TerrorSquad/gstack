@@ -10,8 +10,10 @@ const SIGNED_IN = [
   '/notes',
   '/notes/new',
   '/account',
+  // strip:supabase
   '/admin',
   '/billing',
+  // /strip:supabase
   '/feedback/admin',
 ]
 const PUBLIC = [

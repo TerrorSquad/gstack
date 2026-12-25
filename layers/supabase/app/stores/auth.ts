@@ -139,6 +139,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   /** Signed in with the password, but an authenticator is set up and has not been asked yet. */
   async function needsSecondFactor() {
+    // left to the browser: the pages ask again there
+    if (import.meta.server) return false
     const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
     return data?.nextLevel === 'aal2' && data.currentLevel !== 'aal2'
   }

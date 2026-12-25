@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { dropLayers, dropPackageEntries, dropTexts, stripBlocks } from './strip'
+import {
+  dropLayers,
+  dropMarkers,
+  dropPackageEntries,
+  dropTexts,
+  mergePackage,
+  stripBlocks,
+} from './strip'
 
 describe('stripBlocks', () => {
   it('removes what a marked block holds, markers too, in script and template', () => {
@@ -82,5 +89,40 @@ describe('dropTexts', () => {
 
   it('refuses new words for a text that is not there, so a renamed key is noticed', () => {
     expect(() => dropTexts('{}', [], { gone: 'x' })).toThrow(/gone/)
+  })
+})
+
+describe('mergePackage', () => {
+  it('adds what a set brings, its scripts winning, dependencies in order', () => {
+    const root = JSON.stringify({
+      name: 'x',
+      scripts: { dev: 'a', deploy: 'old' },
+      dependencies: { nuxt: '1' },
+    })
+    const extra = JSON.stringify({
+      '//': 'note',
+      scripts: { deploy: 'new' },
+      dependencies: { 'better-auth': '1' },
+    })
+    const merged = JSON.parse(mergePackage(root, extra))
+    expect(merged).toEqual({
+      name: 'x',
+      scripts: { dev: 'a', deploy: 'new' },
+      dependencies: { 'better-auth': '1', nuxt: '1' },
+    })
+    expect(Object.keys(merged.dependencies)).toEqual(['better-auth', 'nuxt'])
+  })
+})
+
+describe('dropMarkers', () => {
+  it('removes the marker lines and keeps what they hold', () => {
+    const text =
+      '# strip:data\nA=1\n# /strip:data\n  <!-- strip:supabase -->\n<b />\n  <!-- /strip:supabase -->\n// strip:data\n'
+    expect(dropMarkers(text)).toBe('A=1\n<b />\n')
+  })
+
+  it('leaves a sentence that only mentions them', () => {
+    const text = '// lines sit between `strip:<tag>` comments\n'
+    expect(dropMarkers(text)).toBe(text)
   })
 })

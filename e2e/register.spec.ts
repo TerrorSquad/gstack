@@ -35,3 +35,8 @@ test('a visitor signs up', async ({ page }) => {
   ).toBeVisible()
   expect((await userOf(email)).name).toBe('New Person')
 })
+
+test('a social login that was refused says so', async ({ page }) => {
+  await page.goto('/login?error=unable_to_create_session')
+  await expect(page.getByText(/Sign-in failed|Prijava nije uspela/)).toBeVisible()
+})

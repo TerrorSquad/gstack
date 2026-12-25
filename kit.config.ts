@@ -23,7 +23,7 @@ export default {
         pattern: /pnpm (setup|doctor)\b/,
         why: 'write `pnpm run setup` / `pnpm run doctor`: without `run`, pnpm runs its own command',
       },
-      // strip:data
+      // strip:supabase
       {
         files: '{app,layers}/**/*.vue',
         pattern: /useSupabase|database\.types/,
@@ -36,17 +36,17 @@ export default {
         pattern: /useSupabase|serverSupabase|#supabase|database\.types/,
         why: 'Supabase code lives in layers/supabase, which a project on another database replaces',
       },
-      // /strip:data
+      // /strip:supabase
     ],
     envExample: true,
     ignoreFile: { file: '.vercelignore', lines: ['.env*'] },
-    // strip:data
+    // strip:supabase
     migrationOrder: true,
-    // /strip:data
-    // strip:data
+    // /strip:supabase
+    // strip:supabase
     supabaseHoles: true,
     apiKeysReveal: true,
-    // /strip:data
+    // /strip:supabase
     i18n: { reference: 'sr' },
     i18nKeys: true,
     intlLocale: true,
@@ -58,9 +58,9 @@ export default {
     e2eProjects: {
       configs: [
         'playwright.config.ts',
-        // strip:data
+        // strip:supabase
         'playwright.prod.config.ts',
-        // /strip:data
+        // /strip:supabase
       ],
     },
     changelogDupes: true,
@@ -104,9 +104,10 @@ export default {
     'pnpm typecheck',
     'pnpm test',
     'pnpm --filter gstack-kit test',
-    // strip:data
+    // strip:supabase
     'pnpm check:no-data',
-    // /strip:data
+    'pnpm check:d1',
+    // /strip:supabase
     // a production build hydrates differently from the dev server: ids once changed there and labels came loose
     'pnpm build',
     'CI=1 pnpm exec playwright test --project=a11y',
@@ -154,14 +155,19 @@ export default {
       tests: ['{app,server,shared,layers,scripts}/**/*.test.ts', 'e2e/*.test.ts'],
     },
     { name: 'types', run: ['pnpm', 'typecheck'] },
-    // strip:data
+    // strip:supabase
     // The app must still build with the database taken out.
     {
       name: 'no-data',
       run: ['pnpm', 'check:no-data'],
-      when: ['{app,layers,shared,server}/**', 'scripts/{strip,check-no-data}.ts', 'nuxt.config.ts'],
+      when: ['{app,layers,shared,server}/**', 'scripts/{strip,check-set}.ts', 'nuxt.config.ts'],
     },
-    // /strip:data
+    {
+      name: 'd1',
+      run: ['pnpm', 'check:d1'],
+      when: ['{app,layers,shared,server,sets}/**', 'scripts/{strip,check-set}.ts'],
+    },
+    // /strip:supabase
     { name: 'kit', run: ['pnpm', '--filter', 'gstack-kit', 'test'], when: ['packages/kit/**'] },
     // Needs the local database up and seeded, so not in the pre-push hook.
     {
