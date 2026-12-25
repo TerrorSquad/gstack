@@ -46,6 +46,7 @@ const when = (v: string | null) => formatDateTime(v)
       <UInput
         v-model="name"
         :placeholder="t('apiKeys.name')"
+        :aria-label="t('apiKeys.name')"
         class="flex-1"
         data-testid="api-key-name"
       />

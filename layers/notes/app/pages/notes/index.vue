@@ -31,6 +31,7 @@ const filtered = computed(() => {
       v-model="query"
       icon="i-lucide-search"
       :placeholder="$t('notes.search')"
+      :aria-label="$t('notes.search')"
       class="mt-6 w-full sm:max-w-xs"
     />
 

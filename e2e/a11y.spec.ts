@@ -1,9 +1,40 @@
-import { test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { checkA11y, injectAxe } from 'axe-playwright'
 
 // Runs as the seeded admin (storageState set at the project level). Scans the
 // public marketing pages + core authenticated pages for WCAG violations.
-const PAGES = ['/', '/pricing', '/terms', '/privacy', '/dashboard', '/notes', '/admin', '/account']
+const PAGES = [
+  '/',
+  '/pricing',
+  '/terms',
+  '/privacy',
+  '/dashboard',
+  '/notes',
+  '/notes/new',
+  '/billing',
+  '/admin',
+  '/account',
+]
+
+/**
+ * Fields a person can see that have no label. Stricter than axe on purpose, which accepts a placeholder as a name: a
+ * placeholder is gone once something is typed. Also every label that points at nothing, as after a hydration mismatch.
+ */
+const unnamed = (page: Page) =>
+  page.evaluate(() => {
+    const seen = (el: Element) => el.getBoundingClientRect().height > 1
+    const fields = [...document.querySelectorAll('input:not([type=hidden]), textarea, select')]
+      .filter((el) => seen(el) && !(el as HTMLInputElement).labels?.length)
+      .filter(
+        (el) =>
+          !el.getAttribute('aria-label')?.trim() &&
+          !document.getElementById(el.getAttribute('aria-labelledby')?.split(' ')[0] ?? ''),
+      )
+    const labels = [...document.querySelectorAll('label[for]')].filter(
+      (el) => !document.getElementById((el as HTMLLabelElement).htmlFor),
+    )
+    return [...fields, ...labels].map((el) => el.outerHTML.slice(0, 160))
+  })
 
 // Disabled because they fire only on Nuxt UI's dashboard chrome (which we don't
 // own), not on app content:
@@ -29,6 +60,7 @@ for (const theme of ['light', 'dark'] as const) {
       test(`a11y: ${path}`, async ({ page }) => {
         await page.goto(path)
         await page.waitForLoadState('networkidle')
+        expect(await unnamed(page)).toEqual([])
         await injectAxe(page)
         await checkA11y(
           page,
@@ -61,6 +93,7 @@ for (const theme of ['light', 'dark'] as const) {
       const page = await ctx.newPage()
       await page.goto(path)
       await page.waitForLoadState('networkidle')
+      expect(await unnamed(page)).toEqual([])
       await injectAxe(page)
       await checkA11y(
         page,

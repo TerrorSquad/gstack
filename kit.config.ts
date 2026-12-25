@@ -77,11 +77,15 @@ export default {
   },
   // Everything green before a merge (`pnpm verify`). Needs the local database up and seeded.
   verify: [
+    'pnpm fmt:check',
     'pnpm lint',
     'pnpm typecheck',
     'pnpm test',
     'pnpm --filter gstack-kit test',
     'pnpm check:no-data',
+    // a production build hydrates differently from the dev server: ids once changed there and labels came loose
+    'pnpm build',
+    'CI=1 pnpm exec playwright test --project=a11y',
     { serve: 'e2e', run: ['pnpm test:e2e'] },
   ],
 
