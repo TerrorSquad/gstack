@@ -19,13 +19,28 @@ export default defineNuxtPlugin(() => {
     capture_pageview: false,
     // Replay is opt-in (privacy + cost). PostHog only records when this is true.
     disable_session_recording: !cfg.sessionReplay,
-    persistence: 'localStorage+cookie',
+    // Nothing stored on the device, so no consent banner is needed. A visitor is new after each reload; to follow
+    // one across visits, ask for consent first and then change this.
+    persistence: 'memory',
+    // it records the text of what was clicked, which here is often the person's own data
+    autocapture: false,
+    // Invite, reset and sign-in links carry tokens in the address. These two apply to every request the library
+    // makes, the feature-flag one included, which `before_send` never sees.
+    disable_capture_url_hashes: true,
+    mask_personal_data_properties: true,
+    custom_personal_data_properties: [
+      'code',
+      'token',
+      'token_hash',
+      'access_token',
+      'refresh_token',
+    ],
   })
 
   // Capture SPA navigations as pageviews.
   const router = useRouter()
   router.afterEach((to) => {
-    posthog.capture('$pageview', { $current_url: to.fullPath })
+    posthog.capture('$pageview', { $current_url: to.path })
   })
 
   return { provide: { posthog: posthog as typeof posthog | null } }

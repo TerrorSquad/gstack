@@ -23,4 +23,16 @@ describe('scrubSentryEvent', () => {
       request: { url: '/x' },
     })
   })
+  // an invite or reset link lands with the session in the address
+  it('cuts the query and the fragment off every address', () => {
+    const link = 'https://x.test/auth/set-password?code=c#access_token=a&refresh_token=r'
+    const e = scrubSentryEvent({
+      type: undefined,
+      request: { url: link, headers: { Referer: link } },
+      breadcrumbs: [{ data: { url: link } }, { data: { from: link, to: '/x?code=c' } }],
+    })
+    expect(JSON.stringify(e)).not.toMatch(/access_token|refresh_token|code=c/)
+    expect(e.request?.url).toBe('https://x.test/auth/set-password')
+    expect(e.breadcrumbs?.[1]?.data?.to).toBe('/x')
+  })
 })
