@@ -173,7 +173,14 @@ describe('checkChoice', () => {
   })
 
   it('offers a site no feature that needs someone signed in', () => {
-    expect(featuresFor('none')).toEqual(['pricing', 'terms', 'changelog', 'roadmap', 'analytics'])
+    expect(featuresFor('none')).toEqual([
+      'pricing',
+      'terms',
+      'changelog',
+      'roadmap',
+      'analytics',
+      'docs',
+    ])
     expect(featuresFor('supabase')).toEqual(Object.keys(FEATURES))
   })
 })

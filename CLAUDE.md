@@ -165,6 +165,17 @@ localStorage (`tour:onboarding:seen`).
 
 <!-- /strip:tour -->
 
+<!-- strip:docs -->
+
+## Help pages
+
+`/docs` shows the Markdown in `layers/docs/content/<language>/`: `index.md` first, the rest by file name,
+titled by the first `#` heading; English fills in what is not translated. Read at build time, no database
+(Nuxt Content was tried: it needs one in the browser, and `wasm-unsafe-eval` in the security policy). The
+text is shown as HTML, so it is for files in the repository only.
+
+<!-- /strip:docs -->
+
 <!-- strip:analytics -->
 
 ## Analytics (PostHog)

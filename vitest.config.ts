@@ -17,6 +17,9 @@ export default defineConfig({
       // so they're excluded rather than fake-mocked to hit a number.
       include: [
         'app/utils/**/*.ts',
+        // strip:docs
+        'layers/docs/app/utils/**/*.ts',
+        // /strip:docs
         // strip:supabase
         'layers/supabase/app/utils/**/*.ts',
         // /strip:supabase

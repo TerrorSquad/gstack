@@ -68,6 +68,9 @@ const localeItem = computed<NavigationMenuItem[]>(() => [
 
 const accountItem = computed<NavigationMenuItem[]>(() => [
   { label: t('nav.account'), icon: 'i-lucide-user-cog', to: '/account' },
+  // strip:docs
+  { label: t('nav.help'), icon: 'i-lucide-circle-help', to: '/docs' },
+  // /strip:docs
 ])
 
 const pageTitle = computed(() => {

@@ -15,6 +15,10 @@ const year = new Date().getFullYear()
 
 const productLinks = [
   { label: () => t('nav.features'), to: '/#features' },
+  { label: () => t('footer.contact'), to: '/contact' },
+  // strip:docs
+  { label: () => t('footer.help'), to: '/docs' },
+  // /strip:docs
   // strip:pricing
   { label: () => t('nav.pricing'), to: '/pricing' },
   // /strip:pricing

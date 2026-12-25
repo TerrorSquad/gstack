@@ -21,7 +21,7 @@ export default defineConfig({
     {
       // Public smoke — no saved session.
       name: 'chromium',
-      testMatch: /\/(smoke|public)\.spec\.ts$/, // not prod-smoke: that one checks production
+      testMatch: /\/(smoke|public|docs)\.spec\.ts$/, // not prod-smoke: that one checks production
       use: { ...devices['Desktop Chrome'] },
     },
     {

@@ -25,6 +25,13 @@ const features = [
   { key: 'i18n', icon: 'i-lucide-languages' },
   { key: 'testing', icon: 'i-lucide-flask-conical' },
 ]
+
+const faq = computed(() =>
+  ['what', 'cost', 'contact'].map((key) => ({
+    label: t(`landing.faq.${key}.q`),
+    content: t(`landing.faq.${key}.a`),
+  })),
+)
 </script>
 
 <template>
@@ -76,6 +83,12 @@ const features = [
           <p class="mt-2 text-sm text-muted">{{ $t(`landing.features.${f.key}.body`) }}</p>
         </UCard>
       </div>
+    </section>
+
+    <!-- Questions -->
+    <section class="mx-auto max-w-3xl px-4 pb-20 sm:px-6">
+      <h2 class="text-center font-heading text-3xl font-bold">{{ $t('landing.faqTitle') }}</h2>
+      <UAccordion class="mt-8" :items="faq" />
     </section>
 
     <!-- strip:data -->

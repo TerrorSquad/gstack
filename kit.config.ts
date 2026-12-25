@@ -103,6 +103,10 @@ export default {
         // strip:notifications
         NUXT_PUBLIC_NOTIFICATIONS_ENABLED: 'true',
         // /strip:notifications
+        // strip:tour
+        // a project that keeps the tour has it on in `.env`, and it opens over what the specs click
+        NUXT_PUBLIC_TOUR_ENABLED: 'false',
+        // /strip:tour
         NUXT_PUBLIC_SHOW_DEMO_ACCOUNTS: 'true',
         // /strip:data
       },

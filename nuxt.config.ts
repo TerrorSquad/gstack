@@ -32,6 +32,7 @@ export default defineNuxtConfig({
     './layers/analytics',
     './layers/feedback',
     './layers/tour',
+    './layers/docs',
   ],
   modules: [
     '@nuxt/ui',
@@ -113,6 +114,10 @@ export default defineNuxtConfig({
       '/terms',
       // /strip:terms
       '/privacy',
+      '/contact',
+      // strip:docs
+      '/docs',
+      // /strip:docs
       // strip:changelog
       '/changelog',
       // /strip:changelog
@@ -156,6 +161,8 @@ export default defineNuxtConfig({
     },
     // /strip:billing
     public: {
+      // shown on /contact
+      contactEmail: '',
       // One-click demo logins on /login (the seeded demo tenant; NUXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true). Off by default.
       showDemoAccounts: false,
       version,

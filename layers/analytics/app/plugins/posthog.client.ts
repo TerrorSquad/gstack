@@ -13,7 +13,8 @@ export default defineNuxtPlugin(() => {
   }
 
   posthog.init(cfg.key, {
-    api_host: cfg.host,
+    // left empty in `.env`, the setting arrives as an empty string and not as its default
+    api_host: cfg.host || 'https://us.i.posthog.com',
     // We drive pageviews off vue-router below, so PostHog's own is off.
     capture_pageview: false,
     // Replay is opt-in (privacy + cost). PostHog only records when this is true.

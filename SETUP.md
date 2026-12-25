@@ -12,12 +12,12 @@ pnpm run setup
 `setup` asks what you are building, removes what you did not pick (files, packages, settings, texts), names the
 project, writes `.env` and a short README of its own. It runs once, on a tree with nothing uncommitted.
 
-| Question         | Answers                                                                                                          |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Site or app?     | a site has no database and no sign-in                                                                            |
-| Data and sign-in | Supabase on Vercel, or Better Auth with Cloudflare D1 on Workers                                                 |
-| Hosting          | asked for a site: Cloudflare or Vercel                                                                           |
-| Features to keep | pricing, terms, what's new, roadmap, analytics, feedback, tour; with Supabase also admin, billing, notifications |
+| Question         | Answers                                                                                                                      |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Site or app?     | a site has no database and no sign-in                                                                                        |
+| Data and sign-in | Supabase on Vercel, or Better Auth with Cloudflare D1 on Workers                                                             |
+| Hosting          | asked for a site: Cloudflare or Vercel                                                                                       |
+| Features to keep | pricing, terms, what's new, roadmap, help pages, analytics, feedback, tour; with Supabase also admin, billing, notifications |
 
 An agent answers with flags:
 

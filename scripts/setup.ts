@@ -89,10 +89,10 @@ export function envFor(
   integrations: Integration[],
 ): string {
   const flags = features.map((id) => (FEATURES[id] as { flag?: string }).flag).filter(Boolean)
-  return rewriteEnv(current, new Set(flags as string[]), integrations).replace(
-    /^NUXT_AUTH_SECRET=$/m,
-    `NUXT_AUTH_SECRET=${randomBytes(32).toString('base64')}`,
-  )
+  const secret = () => randomBytes(32).toString('base64')
+  return rewriteEnv(current, new Set(flags as string[]), integrations)
+    .replace(/^NUXT_AUTH_SECRET=$/m, () => `NUXT_AUTH_SECRET=${secret()}`)
+    .replace(/^# NUXT_APP_SECRET=$/m, () => `NUXT_APP_SECRET=${secret()}`)
 }
 
 const pick = async <T extends string>(question: string, options: [T, string][]): Promise<T> =>

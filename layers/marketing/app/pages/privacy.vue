@@ -46,7 +46,9 @@ useSeoMeta({
       </section>
       <section>
         <h2 class="text-xl font-semibold">Contact</h2>
-        <p class="mt-2 text-sm/relaxed">Add your data-protection contact address here.</p>
+        <p class="mt-2 text-sm/relaxed">
+          Write to us through the <ULink to="/contact" class="underline">contact page</ULink>.
+        </p>
       </section>
     </div>
   </article>
