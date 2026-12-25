@@ -4,6 +4,8 @@ import { dirname, join, matchesGlob, relative } from 'node:path'
 
 import type { Config, Suite } from './types.ts'
 
+import { differing, newUsers, type Recording } from './recording.ts'
+
 const CODE = /\.(?:[cm]?[jt]sx?|vue)$/
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"\n]+)['"]/g
 // import(variable) or import(`...`): what it loads cannot be read off the source.
@@ -78,17 +80,20 @@ export function select(asked: {
   suite: Suite
   tracked: string[]
   changed: string[]
+  recording?: Recording
 }): Picked | null {
-  const { root, config, suite, tracked, changed } = asked
+  const { root, config, suite, tracked, changed, recording } = asked
   if (changed.some((f) => matches(f, config.everything))) return everything(suite, tracked)
-  const relevant = changed.filter((f) => !matches(f, config.ignore))
-  if (suite.when && !changed.some((f) => matches(f, suite.when))) return null
+  const relevant = changed.filter(
+    (f) => !matches(f, config.ignore) && (!suite.when || matches(f, suite.when)),
+  )
+  if (suite.when && !relevant.length) return null
   if (!suite.tests) return relevant.length ? { files: [], why: 'all' } : null
 
   const tests = tracked.filter((f) => matches(f, suite.tests))
   const pick = new Set(changed.filter((f) => tests.includes(f)))
 
-  if (!suite.map) {
+  if (!suite.map && !suite.record) {
     for (const test of tests) {
       const { files, blind } = reach(root, test, config.alias)
       if ((blind && changed.length) || changed.some((f) => files.has(f))) pick.add(test)
@@ -96,11 +101,26 @@ export function select(asked: {
   } else {
     // A test file of another suite says nothing about this one.
     const theirs = config.suites!.filter((s) => s !== suite).flatMap((s) => s.tests ?? [])
-    for (const file of relevant) {
-      if (tests.includes(file) || matches(file, theirs)) continue
-      const rules = suite.map.filter(([glob]) => matchesGlob(file, glob))
-      if (!rules.length) return { files: [], why: `all: ${file} is not in the map` }
+    const add = (specs: string[] = []) =>
+      specs.filter((spec) => tests.includes(spec)).forEach((s) => pick.add(s))
+    const sources = relevant.filter((f) => !tests.includes(f) && !matches(f, theirs))
+    for (const file of sources) {
+      const rules = (suite.map ?? []).filter(([glob]) => matchesGlob(file, glob))
+      const recorded = recording?.files[file]
+      if (!rules.length && !recorded) {
+        return {
+          files: [],
+          why: `all: ${file} is not in the ${suite.record ? 'recording' : 'map'}`,
+        }
+      }
       for (const [, specs] of rules) for (const spec of specs) pick.add(spec)
+      add(recorded)
+      if (recorded) for (const user of newUsers(recording!, file)) add(recording!.files[user])
+    }
+    // What the recording does not cover, or covered in another form, always runs.
+    if (recording && sources.length) {
+      add(tests.filter((spec) => !recording.specs.includes(spec)))
+      add(differing(recording))
     }
   }
   if (!pick.size) return null
@@ -111,6 +131,8 @@ export function select(asked: {
 /** The whole suite. An import-picked suite gets its files by name, since its command may name none. */
 export function everything(suite: Suite, tracked: string[]): Picked {
   const files =
-    suite.tests && !suite.map ? tracked.filter((f) => matches(f, suite.tests)).toSorted() : []
+    suite.tests && !suite.map && !suite.record
+      ? tracked.filter((f) => matches(f, suite.tests)).toSorted()
+      : []
   return { files, why: 'all' }
 }

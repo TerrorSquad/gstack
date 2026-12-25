@@ -11,7 +11,13 @@ export interface Suite {
   tests?: string[]
   /** `[changed files, tests to run]`. Without it, tests are picked by following their imports. */
   map?: [source: string, tests: string[]][]
-  /** Run only if one of these changed. */
+  /**
+   * A browser suite that records, on each full run, which components each spec ran. A change to a recorded component
+   * then runs only those specs. Needs `gstack-kit/record` in the project's fixtures. `maxAge`: commits a recording is
+   * trusted for (50).
+   */
+  record?: true | { maxAge?: number }
+  /** The files this suite is about: it runs only if one of them changed, and others do not concern it. */
   when?: string[]
   /** `false` leaves the suite out of `kit-test --hook`. */
   hook?: boolean
