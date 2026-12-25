@@ -32,10 +32,11 @@ export function useTwoFactor() {
     return { id: data.id, qr: data.totp.qr_code, secret: data.totp.secret }
   }
 
-  /** The first code from the app finishes the enrolment. */
-  async function confirm(factorId: string, code: string) {
+  /** The first code from the app finishes the enrolment. Returns recovery codes a backend made along with it. */
+  async function confirm(factorId: string, code: string): Promise<string[]> {
     const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code })
     if (error) throw error
+    return []
   }
 
   async function disable(factorId: string, _password?: string) {

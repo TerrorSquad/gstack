@@ -14,10 +14,12 @@ const PAGES = [
   '/dashboard',
   '/notes',
   '/notes/new',
-  '/billing',
-  '/admin',
   '/account',
   // /strip:data
+  // strip:supabase
+  '/billing',
+  '/admin',
+  // /strip:supabase
 ]
 
 /**

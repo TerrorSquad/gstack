@@ -5,10 +5,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   // Two-factor login comes before anything else (the backend enforces the same; this routes to the code prompt
   // instead of showing empty pages). Before the sign-in check: with some backends there is no session until then.
-  if (import.meta.client && (await auth.needsSecondFactor())) {
+  if (await auth.needsSecondFactor()) {
     return to.path === '/auth/mfa' ? undefined : navigateTo('/auth/mfa')
   }
-  // the server cannot see a half-done login, so the code prompt is left to the browser
+  // a server that cannot see a half-done login leaves the code prompt to the browser
   if (import.meta.server && to.path === '/auth/mfa') return
 
   if (!auth.isAuthenticated) {

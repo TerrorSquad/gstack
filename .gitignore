@@ -40,3 +40,7 @@ coverage/
 
 # forge git hooks (installed by `pnpm install` / prepare)
 .forge/
+
+# Cloudflare (a project on D1): local secrets and the local database
+.dev.vars
+.wrangler

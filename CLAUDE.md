@@ -23,9 +23,16 @@ composables, shared utils, `server/` without database code). Features are layers
   (`useNotes`, `useAccount`, …) and the server routes that use the database. Pages call those and never the client; a `kit-check` rule
   keeps it so. A new data composable goes here, not into the feature's layer. `billing` and
   `admin` exist only with Supabase and keep their own.
-- **The app must build without the database.** Lines in shared files that exist only for the
-  data features sit between `strip:data` and `/strip:data` comments; `scripts/strip.ts` lists
-  the files and layers that go whole. `pnpm check:no-data` proves it.
+- **The app comes in variants.** `scripts/strip.ts` makes them: a plain site with no database,
+  or Better Auth with Cloudflare D1 in place of Supabase. Lines in shared files that exist only
+  with some database sit between `strip:data` and `/strip:data` comments, lines only for Supabase
+  between `strip:supabase` ones; files and layers that go whole are listed there. `pnpm check:no-data`
+  and `pnpm check:d1` each make the variant in a temp dir and run its checks and browser tests.
+- **`sets/d1`** is what a project on D1 gets: `layer/` becomes `layers/d1`, `root/` is copied over
+  the root (Worker config, migrations, specs), `package.json` and `env.example` are merged in. Its
+  pages are the shared ones, so it offers the same store and composables as `layers/supabase`: a new
+  data composable or auth step goes in both. A route there starts with `requireUser`, since nothing
+  in the database protects a row.
 - **`layers/ui`** is the design-system layer — theme tokens + AA overrides
   (`main.css`), Nuxt UI defaults (`app.config.ts`), fonts, and brand chrome
   (`AppLogo`, `ThemeSwitcher`). It's the single source of truth every app extends,

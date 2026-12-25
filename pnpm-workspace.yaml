@@ -8,6 +8,8 @@ allowBuilds:
   core-js: false
   esbuild: true
   vue-demi: true
+  # wrangler's Workers runtime, in a project on D1
+  workerd: true
 
 # axe-playwright's peer dep ("playwright: >1.0.0") is loose enough that pnpm
 # otherwise resolves it to a version independent of @playwright/test's — producing

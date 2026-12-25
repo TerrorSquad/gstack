@@ -6,7 +6,10 @@ const role = computed(() => auth.role)
 const { t, locale } = useI18n()
 const lang = useLang()
 const route = useRoute()
-const { version, notificationsEnabled } = useRuntimeConfig().public
+const { version } = useRuntimeConfig().public
+// strip:supabase
+const { notificationsEnabled } = useRuntimeConfig().public
+// /strip:supabase
 
 async function logout() {
   await auth.logout()
@@ -21,10 +24,12 @@ const links = computed<NavigationMenuItem[]>(() => {
     { label: t('nav.notes'), icon: 'i-lucide-notebook-pen', to: '/notes' },
   ]
   if (role.value === 'admin') {
+    // strip:supabase
     items.push(
       { label: t('nav.admin'), icon: 'i-lucide-shield', to: '/admin' },
       { label: t('nav.billing'), icon: 'i-lucide-credit-card', to: '/billing' },
     )
+    // /strip:supabase
     if (useRuntimeConfig().public.feedbackEnabled) {
       items.push({
         label: t('nav.feedback'),
@@ -146,7 +151,9 @@ const pageTitle = computed(() => {
       <template #header>
         <UDashboardNavbar :title="pageTitle">
           <template #right>
+            <!-- strip:supabase -->
             <NotificationBell v-if="notificationsEnabled" />
+            <!-- /strip:supabase -->
           </template>
         </UDashboardNavbar>
       </template>

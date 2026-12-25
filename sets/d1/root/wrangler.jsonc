@@ -1,0 +1,19 @@
+// The Worker and its database. `pnpm db:migrate` sets up the local one; for the real one run
+// `pnpm exec wrangler d1 create gstack` once and put the id it prints in database_id.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gstack",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".output/public", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gstack",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "observability": { "enabled": true },
+}

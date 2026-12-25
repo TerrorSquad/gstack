@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 
 // Notes CRUD — the reference feature flow (create → appears → search → delete).
-// Runs with the saved admin session against seeded local Supabase; RLS is
-// exercised for real. Serial so the created note's lifecycle is deterministic.
+// Runs with the saved admin session against a real local database. Serial so the created note's lifecycle is
+// deterministic.
 test.describe.serial('notes CRUD', () => {
   const title = `E2E note ${Date.now()}`
 

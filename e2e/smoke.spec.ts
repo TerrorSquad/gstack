@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 // Public login page renders without a DB — the cheapest proof the app boots.
-// Add authenticated flows once your local Supabase is seeded.
+// Add authenticated flows once your local database is ready.
 test('login page renders the sign-in form', async ({ page }) => {
   await page.goto('/login')
   // SSR renders the form before Vue hydrates; wait so the handler is attached.
@@ -20,6 +20,7 @@ test('same-origin POSTs carry the CSRF token', async ({ page }) => {
   expect(body).not.toContain('CSRF')
 })
 
+// strip:supabase
 // One-click demo logins (NUXT_PUBLIC_SHOW_DEMO_ACCOUNTS, on for e2e): every button signs that user in.
 test('demo account buttons sign in', async ({ page }) => {
   for (const name of ['Ada Admin', 'Milo Member']) {
@@ -33,3 +34,4 @@ test('demo account buttons sign in', async ({ page }) => {
     await expect(page).toHaveURL(/\/dashboard/)
   }
 })
+// /strip:supabase

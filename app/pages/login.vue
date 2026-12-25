@@ -24,6 +24,8 @@ function demo(acc: (typeof DEMO_ACCOUNTS)[number]) {
 }
 // signed out by the idle timer: say so, or it looks like a bug
 const idle = useRoute().query.idle === '1'
+// back from a social login that was refused
+if (useRoute().query.error) error.value = t('login.oauthError')
 
 async function submit() {
   loading.value = true

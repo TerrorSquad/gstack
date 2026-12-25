@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
-    "check:no-data": "tsx scripts/check-no-data.ts",
+    "check:d1": "tsx scripts/check-set.ts d1",
+    "check:no-data": "tsx scripts/check-set.ts none",
     "db:reset": "supabase db reset && pnpm seed",
     "db:types": "kit-db-types",
     "deploy:prod": "supabase db push --remote --yes && pnpm dlx vercel deploy --prod --yes && pnpm smoke:prod",
@@ -29,6 +30,7 @@
     "preview": "nuxt preview",
     "screenshots": "pnpm build && SCREENSHOTS=1 playwright test --project=screenshots",
     "seed": "tsx --env-file=.env scripts/seed/seed.ts",
+    "serve:built": "node .output/server/index.mjs",
     "setup": "tsx --env-file-if-exists=.env scripts/setup.ts",
     "size": "kit-size",
     "smoke:prod": "playwright test -c playwright.prod.config.ts",

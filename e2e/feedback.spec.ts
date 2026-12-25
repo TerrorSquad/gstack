@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // Feedback flow: an authenticated user opens the widget, submits, and (as admin)
 // sees the submission on the admin feedback page. Runs with the saved admin
 // session; the webServer sets NUXT_PUBLIC_FEEDBACK_ENABLED=true so the widget +
-// nav link render. RLS is exercised for real against seeded local Supabase.
+// nav link render. The database is a real local one.
 test('admin submits feedback and sees it in the admin list', async ({ page }) => {
   const message = `E2E feedback ${Date.now()}`
 

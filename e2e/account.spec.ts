@@ -38,9 +38,9 @@ const setPasswordThere = async (page: Page) => {
   await expect(page).toHaveURL(/\/(dashboard|login)/)
 }
 
-/** Some backends ask for the current password too. */
+/** Some backends ask for the current password too. The password form's field comes first on the page. */
 const fillCurrent = async (page: Page, password: string) => {
-  const field = page.getByLabel(/^(Current password|Trenutna lozinka)/).last()
+  const field = page.getByLabel(/^(Current password|Trenutna lozinka)/).first()
   if (await field.isVisible()) await field.fill(password)
 }
 

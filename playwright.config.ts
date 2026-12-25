@@ -41,7 +41,8 @@ export default defineConfig({
     {
       // Authenticated feature flows using the saved admin (Acme) session.
       name: 'app',
-      testMatch: /(feedback|notes|mfa|sessions|prefs|layout|api-keys|account|register)\.spec\.ts/,
+      testMatch:
+        /(feedback|notes|mfa|sessions|prefs|layout|api-keys|account|register|access)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth.json' },
       dependencies: ['setup'],
     },
@@ -57,7 +58,7 @@ export default defineConfig({
       ? [{ name: 'monkey', testMatch: /monkey\.spec\.ts/, use: { ...devices['Desktop Chrome'] } }]
       : []),
     // /strip:data
-    // strip:data
+    // strip:supabase
     // README/design screenshots into docs/screenshots/. Opt-in via `pnpm
     // screenshots` (sets SCREENSHOTS) so a bare `pnpm test:e2e` never
     // regenerates PNGs and dirties the working tree.
@@ -78,7 +79,7 @@ export default defineConfig({
           },
         ]
       : []),
-    // /strip:data
+    // /strip:supabase
   ],
   webServer: {
     // Screenshots always run against the production build, never `nuxt dev`: dev
@@ -86,9 +87,7 @@ export default defineConfig({
     // the README) and serves unoptimised assets, so the captures wouldn't match
     // what a user actually sees. `pnpm screenshots` builds first.
     command:
-      process.env.CI || process.env.SCREENSHOTS
-        ? 'node .output/server/index.mjs'
-        : 'pnpm dev --port 3010',
+      process.env.CI || process.env.SCREENSHOTS ? 'pnpm serve:built' : 'pnpm dev --port 3010',
     // Dev compiles routes on first hit; warm /login to pre-compile the heaviest.
     url: kit.serve.e2e.url,
     reuseExistingServer: !process.env.CI,

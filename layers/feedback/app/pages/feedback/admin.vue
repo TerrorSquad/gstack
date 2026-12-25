@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import type { Feedback } from '#shared/types'
 
-// Admin view of tenant feedback. RLS returns the whole tenant's rows to admins,
-// the user's own to members — the page-meta role gate is UX only. Reads via the
-// same useFeedback().list() the composable exposes.
+// Admin view of feedback. The backend decides which rows come back; the page-meta role gate is UX only. Reads via
+// the same useFeedback().list() the composable exposes.
 definePageMeta({ roles: ['admin'] })
 
 const { t } = useI18n()
 const { list } = useFeedback()
 useHead({ title: () => t('feedback.adminTitle') })
 
-// Client-only: list() uses the browser Supabase client, which only has the
+// Client-only: with some backends list() runs in the browser, which alone has the
 // session on the client (not during SSR) — same reason the admin users page
 // uses useFetch. server:false avoids an empty SSR fetch getting cached.
 const { data: items, pending } = await useAsyncData<Feedback[]>('admin-feedback', () => list(), {

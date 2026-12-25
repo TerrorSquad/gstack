@@ -43,7 +43,7 @@ async function confirm() {
   busy.value = true
   error.value = ''
   try {
-    await twoFactor.confirm(pending.value.id, code.value.trim())
+    freshCodes.value = await twoFactor.confirm(pending.value.id, code.value.trim())
   } catch {
     error.value = t('mfa.wrongCode')
     return
