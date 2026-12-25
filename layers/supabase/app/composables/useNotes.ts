@@ -14,12 +14,15 @@ export function useNotes() {
   } = useAsyncData<Note[]>(
     'notes',
     async () => {
-      const { data, error } = await supabase
-        .from('notes')
-        .select('*')
-        .order('updated_at', { ascending: false })
-      if (error) throw error
-      return (data ?? []).map(mapNote)
+      const rows = await allRows((from, to) =>
+        supabase
+          .from('notes')
+          .select('*')
+          .order('updated_at', { ascending: false })
+          .order('id')
+          .range(from, to),
+      )
+      return rows.map(mapNote)
       // Empty until the first load: pages read `notes.value` before it returns.
     },
     { default: () => [] },

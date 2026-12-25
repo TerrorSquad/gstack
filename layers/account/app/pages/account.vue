@@ -83,14 +83,29 @@ async function updatePassword() {
 }
 
 // --- My data ---
-const { notes } = useNotes()
-// add what you keep about a person here
-function exportData() {
-  const data = { profile: auth.profile, notes: notes.value }
-  downloadBlob(
-    new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-    'my-data.json',
-  )
+const { notes, pending: loadingNotes } = useNotes()
+// strip:feedback
+const { list: listFeedback } = useFeedback()
+// /strip:feedback
+
+// add what you keep about a person here. An admin can read more than their own, so pick by owner.
+async function exportData() {
+  const mine = auth.profile?.id
+  try {
+    const data: Record<string, unknown> = {
+      profile: auth.profile,
+      notes: notes.value.filter((n) => n.userId === mine),
+    }
+    // strip:feedback
+    data.feedback = (await listFeedback()).filter((f) => f.userId === mine)
+    // /strip:feedback
+    downloadBlob(
+      new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+      'my-data.json',
+    )
+  } catch {
+    toast.add({ title: t('common.saveError'), color: 'error' })
+  }
 }
 
 // --- Danger zone ---
@@ -102,8 +117,10 @@ async function deleteAccount() {
     await $fetch('/api/account/delete', { method: 'POST' })
     await auth.logout()
     window.location.assign('/')
-  } catch {
-    toast.add({ title: t('common.saveError'), color: 'error' })
+  } catch (error) {
+    const reason = (error as { data?: { data?: { reason?: string } } }).data?.data?.reason
+    const title = reason ? t(`account.blocked.${reason}`) : t('common.saveError')
+    toast.add({ title, color: 'error' })
     deleting.value = false
   }
 }
@@ -193,9 +210,14 @@ async function deleteAccount() {
         <h2 class="font-semibold">{{ $t('account.dataSection') }}</h2>
       </template>
       <p class="mb-4 text-sm text-muted">{{ $t('account.exportDataHint') }}</p>
-      <UButton variant="outline" color="neutral" icon="i-lucide-download" @click="exportData">{{
-        $t('account.exportData')
-      }}</UButton>
+      <UButton
+        variant="outline"
+        color="neutral"
+        icon="i-lucide-download"
+        :loading="loadingNotes"
+        @click="exportData"
+        >{{ $t('account.exportData') }}</UButton
+      >
     </UCard>
 
     <!-- Danger zone -->

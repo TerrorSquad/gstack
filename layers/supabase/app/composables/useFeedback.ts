@@ -21,12 +21,15 @@ export function useFeedback() {
 
   /** Admin/self view of submissions (RLS decides which rows come back). */
   async function list(): Promise<Feedback[]> {
-    const { data, error } = await supabase
-      .from('feedback')
-      .select('*')
-      .order('created_at', { ascending: false })
-    if (error) throw error
-    return (data ?? []).map((r) => ({
+    const rows = await allRows((from, to) =>
+      supabase
+        .from('feedback')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(from, to),
+    )
+    return rows.map((r) => ({
       id: r.id,
       tenantId: r.tenant_id,
       userId: r.user_id,
