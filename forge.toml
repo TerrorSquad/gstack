@@ -37,8 +37,8 @@ group = "lint"
 
 # a staged migration regenerates shared/types/database.types.ts from the local DB (warns, never blocks)
 [hooks.pre-commit.tools.db-types]
-command = "node"
-args = ["scripts/regen-db-types.mjs"]
+command = "pnpm"
+args = ["exec", "kit-db-types", "--hook"]
 type = "system"
 include_patterns = ["supabase/migrations/**"]
 group = "lint"

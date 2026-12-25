@@ -220,6 +220,8 @@ export interface Config {
   serve?: Record<string, Server>
   /** Everything that must be green before a merge, in order. */
   verify?: VerifyStep[]
+  /** Where `kit-db-types` writes. Default 'shared/types/database.types.ts'. */
+  dbTypes?: string
   /** What `kit-film` films. */
   film?: Film
   /** What `kit-assets` draws from and where to. */
