@@ -20,3 +20,9 @@ catalog:
   playwright: 1.66.1
 overrides:
   axe-playwright>playwright: 'catalog:'
+  # packages that others pull in at versions with published security advisories, moved up past their ranges.
+  # `pnpm audit` says when one of these can go.
+  tar: ^8.1.10
+  domutils: ^4.1.2
+  minimatch: ^11.0.19
+  glob: ^15.0.9
