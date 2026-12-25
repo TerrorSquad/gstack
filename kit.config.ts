@@ -20,6 +20,17 @@ export default {
     changelogDupes: true,
   },
 
+  // What the build may weigh (`pnpm size`), in KB gzipped. All chunks, lazy ones too: 560 KB of JS and 32 KB of CSS
+  // on 2026-12-25.
+  size: {
+    dir: '.output/public',
+    budgets: [
+      { name: 'js', files: '_nuxt/**/*.js', warn: 620, total: 700 },
+      { name: 'one chunk', files: '_nuxt/**/*.js', each: 340 },
+      { name: 'css', files: '_nuxt/**/*.css', total: 45 },
+    ],
+  },
+
   // What `kit-test` runs.
   alias: { '~': 'app', '@': 'app', '#shared': 'shared' },
   everything: ['package.json', 'pnpm-lock.yaml', '*.config.*', 'tsconfig.json', 'i18n/**'],

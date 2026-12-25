@@ -26,6 +26,7 @@
     "screenshots": "pnpm build && SCREENSHOTS=1 playwright test --project=screenshots",
     "seed": "tsx --env-file=.env scripts/seed/seed.ts",
     "setup": "tsx --env-file-if-exists=.env scripts/setup.ts",
+    "size": "kit-size",
     "smoke:prod": "playwright test -c playwright.prod.config.ts",
     "supabase": "supabase",
     "test": "vitest run",

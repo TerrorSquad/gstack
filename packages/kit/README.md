@@ -88,6 +88,28 @@ as names of checks.
 
 `true` takes a check's defaults; the options are in [lib/types.ts](lib/types.ts).
 
+## kit-size
+
+Download budgets, run after the build. Fails when a budget is passed, and when there is nothing to measure.
+
+```ts
+size: {
+  dir: 'dist', // the build folder
+  page: 'index.html', // read only for `initial`
+  budgets: [
+    // what the first page loads, together; `never` must not be in any of those files
+    { name: 'first load', initial: true, total: 90, never: /SECRET/ },
+    // each file on its own; a file is held to the first `each` rule that matches it
+    { name: 'room', files: 'assets/room-*.js', each: 150 },
+    { name: 'other chunks', files: 'assets/*.js', each: 40 },
+    // all of them together, with an earlier warning
+    { name: 'css', files: 'assets/*.css', warn: 30, total: 40 },
+  ],
+}
+```
+
+Sizes are KB, gzipped; `gzip: false` counts the bytes of the files.
+
 ## kit-flatten-json
 
 `kit-flatten-json <files>` rewrites locale files as flat, sorted JSON. For a pre-commit hook.
