@@ -372,3 +372,26 @@ folder, `.kit-film/`, ignores itself. Screenshots of every screen are `kit-look`
 `kit-pdf <url or file> <out.pdf> --pages 2` prints a page as the browser would (backgrounds on, the page's own `@page`
 rule), and fails when it runs over the pages: a résumé, an offer. With a server: `kit-serve dev -- kit-pdf
 http://localhost:3000/resume public/resume.pdf`.
+
+## kit-claude-hook
+
+Two Claude Code mistakes refused before they happen: `npm` or `npx` in a `pnpm` project, and resetting or reseeding the
+database while a Playwright run is using it. In `.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node --disable-warning=ExperimentalWarning \"$CLAUDE_PROJECT_DIR/node_modules/gstack-kit/bin/kit-claude-hook.js\""
+          }
+        ]
+      }
+    ]
+  }
+}
+```
