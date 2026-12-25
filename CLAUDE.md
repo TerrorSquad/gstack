@@ -2,6 +2,29 @@
 
 Guidance for Claude Code working in this repo.
 
+## How to work here
+
+Read `docs/principles.md` before adding a feature, setting or button, `docs/lessons.md` before fighting a tool, and
+`DESIGN.md` before UI work.
+
+- **Work it through**: build, test, merge. Ask only about money, accounts, names, deleting data, or what only the
+  owner can know. Say what you assumed.
+- **Nothing left behind**: what you leave out or half do goes into the roadmap or a ticket at once, marked if it
+  needs the owner. A report that reads "done" means everything doable is done.
+- **A change to how the main task is done** (not a button or a layout fix) gets a sketch or a plain walkthrough
+  before it is built.
+- **Every fix gets a regression test.** No throwaway scripts to check behaviour: write the test that stays.
+- While working, run what the change affects (`pnpm test:changed`); the whole suite once before merging
+  (`pnpm verify`).
+- After visual work, look at the screens in both themes and on a phone, and fix what looks off.
+- A second workaround for the same pain: stop and find the cause.
+- **Comments say why**, never what. A stale comment is worse than none.
+- Scripts are TypeScript. Code, routes and commits are English; what people read goes through i18n.
+- Conventional commits, merge commits, no AI attribution.
+- No personal data in logs: ids and counts.
+- Never start paid CI by hand, push local config to production, or run a destructive command against a live
+  database without being asked for exactly that.
+
 ## Package manager
 
 Uses **pnpm** (`pnpm-lock.yaml`). Never `npm` or `yarn`.

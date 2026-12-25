@@ -82,6 +82,24 @@ So: build with `UCard`/`UButton`/`UAlert`/`UInput`/`UBadge` and let the defaults
 the work. Override a slot only for a genuinely new pattern, and prefer adding it to
 `app.config.ts` if it should be global.
 
+## How screens behave
+
+The reasons are in `docs/principles.md`.
+
+- **One primary (solid) button per page or dialog**, its main action, in the same place on every page. Others are
+  outline or ghost. Destructive actions use `error` and are confirmed or can be undone.
+- **A page says where you are and what you can do**: title, then actions, in one header row.
+- **Every list has four states**: loading (skeletons the size of the content), nothing yet (`UEmpty` with an icon,
+  one sentence and the way on), no results (with a way to clear the search), and failed (what happened, and retry).
+- **A working button shows it** and cannot be clicked twice. Errors on forms stay next to the form, never only in a
+  toast.
+- **Missing is `warning`, wrong is `error`.** A field not filled in yet is not a mistake.
+- **A control that cannot be used says why**; a limit never silently drops an earlier choice.
+- **Words**: sentence case, verbs on buttons, one word per thing, no exclamation marks, no full stop on labels and
+  headings, no spaced long dashes. Say what happens, not how great it is.
+- **Phone**: no sideways scroll at 360 px, touch targets 44 px, nothing that only works on hover.
+- **Motion is short, shows what changed, and stops under `prefers-reduced-motion`.**
+
 ## Dark mode & i18n are not optional
 
 - **Both themes are first-class.** The `a11y` Playwright project runs axe against
