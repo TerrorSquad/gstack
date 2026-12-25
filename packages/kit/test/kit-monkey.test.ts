@@ -81,3 +81,24 @@ test('going back never leaves the app, which would reload it and hide a leak', a
   assert.equal(await page.evaluate(() => 'kept' in window), true)
   await page.close()
 })
+
+test('walks a page that has no address, and strays back to where it began, not the site’s root', async () => {
+  const blank = await browser.newPage()
+  await blank.setContent('<button>x</button>')
+  assert.equal((await monkey(blank, { steps: 5 })).length, 5)
+  await blank.close()
+
+  const page = await browser.newPage()
+  await page.route('**/*', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: route.request().url().startsWith('http://app.test/')
+        ? '<button onclick="location.href = \'http://other.test/\'">away</button>'
+        : '<p>elsewhere</p>',
+    }),
+  )
+  await page.goto('http://app.test/game/')
+  await monkey(page, { steps: 10 })
+  assert.equal(page.url(), 'http://app.test/game/')
+  await page.close()
+})
