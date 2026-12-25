@@ -137,6 +137,32 @@ size: {
 
 Sizes are KB, gzipped; `gzip: false` counts the bytes of the files.
 
+## kit-bench
+
+Starts the server, times it, and says what got slower than the last run on this machine.
+
+```ts
+// in kit.config.ts
+bench: {
+  prepare: ['pnpm', 'build'],
+  start: ['node', '.output/server/index.mjs'], // leave out to measure one that is already running
+  env: { PORT: '3010' },
+  url: 'http://localhost:3010',
+  requests: ['/api/health'], // each timed 10 times (`repeat`), median
+  pages: ['/', '/login'], // loaded with the project's own Playwright
+},
+```
+
+```sh
+kit-bench               # measure and record in bench.json
+kit-bench --no-record   # measure only
+kit-bench --strict      # exit 1 when something got slower
+```
+
+Measured: start time, each request, and per page first and largest paint, blocking time, and how busy it is when idle.
+For a Node server it started, also peak memory and event loop delay. A value counts as slower past 25 % (`slower`), and
+only against runs from the same processor. Commit `bench.json` to keep the history.
+
 ## kit-flatten-json
 
 `kit-flatten-json <files>` rewrites locale files as flat, sorted JSON. For a pre-commit hook.
