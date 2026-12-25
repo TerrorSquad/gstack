@@ -4,6 +4,7 @@
   "description": "Scripts shared by web projects made from GStack.",
   "license": "MIT",
   "bin": {
+    "kit-assets": "bin/kit-assets.js",
     "kit-bench": "bin/kit-bench.js",
     "kit-check": "bin/kit-check.js",
     "kit-flatten-json": "bin/kit-flatten-json.js",
