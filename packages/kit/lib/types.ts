@@ -57,6 +57,24 @@ export interface Checks {
   changelogDupes?: true | { file?: string }
 }
 
+export interface Budget {
+  /** Shown in the output. */
+  name: string
+  /** Globs from the build folder. */
+  files?: Globs
+  /** Instead of `files`: the scripts and styles the first page loads. */
+  initial?: true
+  /** KB for all of them together, or for each one. */
+  total?: number
+  each?: number
+  /** KB past which it says so and still passes. */
+  warn?: number
+  /** Measured as downloaded, gzipped. `false` counts the bytes of the file. */
+  gzip?: boolean
+  /** Must not be in any of these files. */
+  never?: RegExp
+}
+
 export interface Config {
   /** What to compare with. Default: origin/main, else main. */
   base?: string
@@ -68,4 +86,11 @@ export interface Config {
   ignore?: string[]
   suites?: Suite[]
   checks?: Checks
+  size?: {
+    /** The build folder. Default: dist. */
+    dir?: string
+    /** The first page, in that folder. Default: index.html. */
+    page?: string
+    budgets: Budget[]
+  }
 }

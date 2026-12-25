@@ -6,6 +6,7 @@
   "bin": {
     "kit-check": "bin/kit-check.js",
     "kit-flatten-json": "bin/kit-flatten-json.js",
+    "kit-size": "bin/kit-size.js",
     "kit-test": "bin/kit-test.js"
   },
   "type": "module",

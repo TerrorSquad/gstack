@@ -57,3 +57,6 @@ jobs:
         # like a code failure. Dev machines don't hit this because their default
         # heap is larger, so it only ever reproduces in CI.
         run: NODE_OPTIONS=--max-old-space-size=4096 pnpm run build
+
+      - name: Download budgets (kit.config.ts)
+        run: pnpm run size
