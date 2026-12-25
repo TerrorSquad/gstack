@@ -5,7 +5,7 @@ types under `node_modules`, so each command in `bin/` loads `lib/ts.js`, which d
 
 ```json
 "devDependencies": {
-  "gstack-kit": "github:TerrorSquad/gstack#kit-v0.5.0&path:/packages/kit"
+  "gstack-kit": "github:TerrorSquad/gstack#kit-v0.6.0&path:/packages/kit"
 }
 ```
 
