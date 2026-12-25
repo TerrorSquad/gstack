@@ -48,6 +48,9 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
+      - name: Shared kit (packages/kit)
+        run: pnpm --filter gstack-kit test
+
       - name: Build
         # Runners default Node to a ~2GB old-space; the Nitro build (Sentry's
         # rollup plugin + source maps) exceeds it and dies with an OOM that looks

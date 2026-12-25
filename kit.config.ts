@@ -1,5 +1,26 @@
 // What `kit-test` runs, and for which changes. See packages/kit/README.md.
+import type { Config } from 'gstack-kit/config'
+
 export default {
+  // What `kit-check` looks for. Rules of this project alone go in `forbid` and `require`.
+  checks: {
+    envExample: true,
+    ignoreFile: { file: '.vercelignore', lines: ['.env*'] },
+    migrationOrder: true,
+    apiKeysReveal: true,
+    i18n: { reference: 'sr' },
+    i18nKeys: true,
+    intlLocale: true,
+    localeImports: true,
+    vueTemplates: true,
+    layerImports: true,
+    // formFieldIds is left off: the pages here with a top-level await label their fields correctly in a production
+    // build (checked 2026-12-25), so the bug it guards against does not happen here.
+    e2eProjects: { configs: ['playwright.config.ts', 'playwright.prod.config.ts'] },
+    changelogDupes: true,
+  },
+
+  // What `kit-test` runs.
   alias: { '~': 'app', '@': 'app', '#shared': 'shared' },
   everything: ['package.json', 'pnpm-lock.yaml', '*.config.*', 'tsconfig.json', 'i18n/**'],
   ignore: ['**/*.md', 'docs/**', 'site/**', '.claude/**', 'LICENSE'],
@@ -21,4 +42,4 @@ export default {
       hook: false,
     },
   ],
-}
+} satisfies Config

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { ACCENTS, CONTRASTS, FONTS, MOTIONS, TEXT_SIZES, type UiPrefs } from '~/utils/uiPrefs'
-
 // Appearance and session preferences: saved on the profile, so they follow you to every device.
 const { t } = useI18n()
 const lang = useLang()

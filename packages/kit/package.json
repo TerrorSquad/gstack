@@ -1,14 +1,24 @@
 {
   "name": "gstack-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Scripts shared by web projects made from GStack.",
   "license": "MIT",
   "bin": {
+    "kit-check": "bin/kit-check.js",
+    "kit-flatten-json": "bin/kit-flatten-json.js",
     "kit-test": "bin/kit-test.js"
   },
   "type": "module",
+  "exports": {
+    "./config": "./lib/types.ts",
+    "./package.json": "./package.json"
+  },
   "scripts": {
-    "test": "node --test 'test/*.test.js'"
+    "test": "tsc -p tsconfig.json && node --test 'test/*.test.ts'"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "^6.0.3"
   },
   "engines": {
     "node": ">=24"
