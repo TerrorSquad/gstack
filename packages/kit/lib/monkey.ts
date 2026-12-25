@@ -122,7 +122,8 @@ async function walk(
   how: Walk,
   log: string[],
 ) {
-  const home = new URL(page.url()).origin
+  const home = page.url()
+  const { origin } = new URL(home)
   const skip = ['[data-monkey=skip]', how.skip].filter(Boolean).join(', ')
   const seen = watch(page, how.allow)
   const fail = (step: number) => {
@@ -167,7 +168,9 @@ async function walk(
       }
       // let what the step started happen
       await page.waitForTimeout(20)
-      if (page.url() === 'about:blank' || new URL(page.url()).origin !== home)
+      // strayed to another site, or to a blank page: back to where the walk began
+      const url = page.url()
+      if (url !== home && (url === 'about:blank' || new URL(url).origin !== origin))
         await page.goto(home, { waitUntil: 'domcontentloaded' })
       if (seen.broken.length) fail(step)
     }
