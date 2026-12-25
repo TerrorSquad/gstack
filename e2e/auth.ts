@@ -14,6 +14,8 @@ export async function login(page: Page, email: string, password = PASSWORD) {
     .fill(password)
   await page.getByRole('button', { name: /Prijavi se|Log in/ }).click()
   await expect(page).toHaveURL(/\/dashboard/)
+  // the address alone changes even when the page then fails to draw
+  await expect(page.getByRole('heading', { name: /^(Hello|Zdravo), / })).toBeVisible()
 }
 
 /** A fresh, signed-out browser state (for specs that log in as a user of their own). */
