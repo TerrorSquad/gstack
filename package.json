@@ -7,6 +7,7 @@
     "build": "nuxt build",
     "check:d1": "tsx scripts/check-set.ts d1",
     "check:no-data": "tsx scripts/check-set.ts none",
+    "check:sets": "tsx scripts/check-set.ts all",
     "db:reset": "supabase db reset && pnpm seed",
     "db:types": "kit-db-types",
     "deploy:prod": "supabase db push --remote --yes && pnpm dlx vercel deploy --prod --yes && pnpm smoke:prod",

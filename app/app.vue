@@ -44,7 +44,9 @@ defineOgImage('NuxtSeoSatori')
       <NuxtPage />
     </NuxtLayout>
     <!-- strip:data -->
+    <!-- strip:feedback -->
     <FeedbackWidget />
+    <!-- /strip:feedback -->
     <!-- /strip:data -->
   </UApp>
 </template>

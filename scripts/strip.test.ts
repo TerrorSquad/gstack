@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -5,8 +7,13 @@ import {
   dropMarkers,
   dropPackageEntries,
   dropTexts,
+  checkChoice,
+  FEATURES,
+  featuresFor,
   mergePackage,
   stripBlocks,
+  TAGS,
+  walk,
 } from './strip'
 
 describe('stripBlocks', () => {
@@ -32,6 +39,11 @@ describe('stripBlocks', () => {
 
   it('leaves blocks of another tag alone', () => {
     const source = '// strip:billing\nx\n// /strip:billing'
+    expect(stripBlocks(source, 'data')).toBe(source)
+  })
+
+  it('counts a mark only where a line starts with it, not where one is quoted', () => {
+    const source = "const example = '// strip:data'\nkeep // strip:data\n"
     expect(stripBlocks(source, 'data')).toBe(source)
   })
 
@@ -74,6 +86,13 @@ describe('dropPackageEntries', () => {
 })
 
 describe('dropTexts', () => {
+  it('takes single texts out by their whole name', () => {
+    const texts = JSON.stringify({ 'nav.pricing': '1', 'nav.home': '2', 'pricing.title': '3' })
+    expect(JSON.parse(dropTexts(texts, ['pricing', 'nav.pricing'], {}))).toEqual({
+      'nav.home': '2',
+    })
+  })
+
   it('takes whole groups of texts out and gives others new words', () => {
     const texts = JSON.stringify({
       'auth.a': '1',
@@ -124,5 +143,66 @@ describe('dropMarkers', () => {
   it('leaves a sentence that only mentions them', () => {
     const text = '// lines sit between `strip:<tag>` comments\n'
     expect(dropMarkers(text)).toBe(text)
+  })
+})
+
+describe('checkChoice', () => {
+  const ok = (data: string, host: string, features: string[] = []) =>
+    checkChoice({ data, host, features } as never)
+
+  it('takes the combinations that are tested', () => {
+    expect(ok('supabase', 'vercel', ['admin', 'billing', 'pricing'])).toEqual([])
+    expect(ok('d1', 'cloudflare', ['feedback'])).toEqual([])
+    expect(ok('none', 'cloudflare', ['changelog'])).toEqual([])
+    expect(ok('none', 'vercel')).toEqual([])
+  })
+
+  it('refuses a host the data is not tested on', () => {
+    expect(ok('d1', 'vercel')).toEqual(['d1 runs on cloudflare, not vercel'])
+    expect(ok('supabase', 'cloudflare')).toEqual(['supabase runs on vercel, not cloudflare'])
+  })
+
+  it('refuses a feature the set does not have, and one nobody has', () => {
+    expect(ok('d1', 'cloudflare', ['billing', 'pricing'])).toEqual(['billing needs supabase'])
+    expect(ok('none', 'vercel', ['feedback'])).toEqual(['feedback needs a database'])
+    expect(ok('none', 'vercel', ['chat'])).toEqual(['no feature called chat'])
+  })
+
+  it('keeps pricing for billing, which shows its plans', () => {
+    expect(ok('supabase', 'vercel', ['billing'])).toEqual(['billing needs pricing'])
+  })
+
+  it('offers a site no feature that needs someone signed in', () => {
+    expect(featuresFor('none')).toEqual(['pricing', 'terms', 'changelog', 'roadmap', 'analytics'])
+    expect(featuresFor('supabase')).toEqual(Object.keys(FEATURES))
+  })
+})
+
+describe('the marks in this repo', () => {
+  const root = join(import.meta.dirname, '..')
+  const marked = walk(root)
+    .filter((file) => !file.startsWith('scripts/strip'))
+    .map((file) => [file, readFileSync(join(root, file), 'utf8')] as const)
+    .filter(([, text]) => /^[ \t]*(\/\/|#|<!--) \/?strip:/m.test(text))
+
+  it('name something that can be removed, and are all closed', () => {
+    expect(marked.length).toBeGreaterThan(10)
+    const unknown = marked.flatMap(([file, text]) =>
+      [...text.matchAll(/strip:([a-z0-9-]+)/g)]
+        .filter((m) => !TAGS.includes(m[1]!))
+        .map((m) => `${file}: strip:${m[1]}`),
+    )
+    expect(unknown).toEqual([])
+    // blocks may sit inside one another, never across one another: removing the inner one would lose a mark
+    const crossed = marked.flatMap(([file, text]) => {
+      const open: string[] = []
+      for (const [, closing, tag] of text.matchAll(
+        /^[ \t]*(?:\/\/|#|<!--) (\/?)strip:([a-z0-9-]+)/gm,
+      ))
+        if (!closing) open.push(tag!)
+        else if (open.pop() !== tag) return [`${file}: /strip:${tag}`]
+      return open.map((tag) => `${file}: strip:${tag} is never closed`)
+    })
+    expect(crossed).toEqual([])
   })
 })

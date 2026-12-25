@@ -43,8 +43,10 @@ export default defineNuxtConfig({
     'nuxt-og-image',
     'nuxt-security',
     '@sentry/nuxt/module',
+    // strip:vercel
     // Vercel telemetry, only in Vercel's builds: anywhere else its scripts are not served, and every page logs 404s
     ...(process.env.VERCEL ? ['@vercel/speed-insights', '@vercel/analytics'] : []),
+    // /strip:vercel
   ],
   // Security headers + CSP (nuxt-security). CSP is nonce-based for scripts; the
   // external hosts our stack talks to are allowlisted per-directive. Its own
@@ -63,10 +65,19 @@ export default defineNuxtConfig({
         'connect-src': [
           "'self'",
           'https://vitals.vercel-insights.com',
+          // strip:analytics
           // PostHog ingest + assets (analytics layer). Harmless when disabled.
           'https://*.posthog.com',
+          // /strip:analytics
         ],
-        'img-src': ["'self'", 'data:', 'blob:', 'https://*.posthog.com'],
+        'img-src': [
+          "'self'",
+          'data:',
+          'blob:',
+          // strip:analytics
+          'https://*.posthog.com',
+          // /strip:analytics
+        ],
         // PostHog session replay records via a web worker.
         'worker-src': ["'self'", 'blob:'],
         'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
@@ -93,7 +104,22 @@ export default defineNuxtConfig({
   // out. Explicit list (auto-discovery off) so the sitemap is predictable.
   sitemap: {
     excludeAppSources: true,
-    urls: ['/', '/pricing', '/terms', '/privacy', '/changelog', '/roadmap'],
+    urls: [
+      '/',
+      // strip:pricing
+      '/pricing',
+      // /strip:pricing
+      // strip:terms
+      '/terms',
+      // /strip:terms
+      '/privacy',
+      // strip:changelog
+      '/changelog',
+      // /strip:changelog
+      // strip:roadmap
+      '/roadmap',
+      // /strip:roadmap
+    ],
   },
   i18n: {
     locales: [
@@ -118,6 +144,7 @@ export default defineNuxtConfig({
     resendKey: '',
     // Canonical public origin for building email links; empty = request origin.
     siteUrl: '',
+    // strip:billing
     // Billing (Polar). Empty = billing off. See layers/billing + ADR-0001.
     polar: {
       accessToken: '',
@@ -127,22 +154,32 @@ export default defineNuxtConfig({
       pricePro: '',
       priceEnterprise: '',
     },
+    // /strip:billing
     public: {
       // One-click demo logins on /login (the seeded demo tenant; NUXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true). Off by default.
       showDemoAccounts: false,
       version,
+      // strip:billing
       // Show billing UI + wire pricing CTAs to checkout. Off until Polar is set.
       billingEnabled: false,
+      // /strip:billing
+      // strip:notifications
       // Notifications (in-app feed + bell + transactional emails) off by default —
       // flip NUXT_PUBLIC_NOTIFICATIONS_ENABLED=true to enable the whole subsystem.
       notificationsEnabled: false,
+      // /strip:notifications
+      // strip:feedback
       // Self-hosted feedback widget (submits to the feedback table). Off by default.
       feedbackEnabled: false,
+      // /strip:feedback
+      // strip:tour
       // First-run onboarding tour (driver.js). Off by default. See layers/tour.
       tourEnabled: false,
+      // /strip:tour
       // Sentry DSN is public-safe by design (write-only ingest key). Replace with
       // your own project's DSN.
       sentryDsn: '',
+      // strip:analytics
       // PostHog product analytics + feature flags. Off until a key is set AND the
       // flag is on. See layers/analytics. Key is public-safe (write-only ingest).
       posthog: {
@@ -152,6 +189,7 @@ export default defineNuxtConfig({
         // Session replay records user sessions — off by default (privacy + cost).
         sessionReplay: false,
       },
+      // /strip:analytics
     },
   },
   sentry: {

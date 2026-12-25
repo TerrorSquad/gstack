@@ -5,21 +5,31 @@ import { checkA11y, injectAxe } from 'axe-playwright'
 // for WCAG violations.
 const PAGES = [
   '/',
+  // strip:pricing
   '/pricing',
+  // /strip:pricing
+  // strip:terms
   '/terms',
+  // /strip:terms
   '/privacy',
+  // strip:changelog
   '/changelog',
+  // /strip:changelog
+  // strip:roadmap
   '/roadmap',
+  // /strip:roadmap
   // strip:data
   '/dashboard',
   '/notes',
   '/notes/new',
   '/account',
   // /strip:data
-  // strip:supabase
+  // strip:billing
   '/billing',
+  // /strip:billing
+  // strip:admin
   '/admin',
-  // /strip:supabase
+  // /strip:admin
 ]
 
 /**

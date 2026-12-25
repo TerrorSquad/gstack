@@ -1,7 +1,24 @@
 import { expect, test } from '@playwright/test'
 
 // What anyone can open without signing in. Runs in every variant of this project, with or without a database.
-for (const path of ['/', '/pricing', '/terms', '/privacy', '/changelog', '/roadmap']) {
+const PAGES = [
+  '/',
+  // strip:pricing
+  '/pricing',
+  // /strip:pricing
+  // strip:terms
+  '/terms',
+  // /strip:terms
+  '/privacy',
+  // strip:changelog
+  '/changelog',
+  // /strip:changelog
+  // strip:roadmap
+  '/roadmap',
+  // /strip:roadmap
+]
+
+for (const path of PAGES) {
   test(`${path} renders without errors`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))

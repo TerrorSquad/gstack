@@ -66,7 +66,7 @@ export const integrations: Integration[] = [
     category: 'observability',
     required: [{ key: 'NUXT_BETTERSTACK_SOURCE_TOKEN' }, { key: 'NUXT_BETTERSTACK_INGEST_URL' }],
   },
-  // strip:supabase
+  // strip:notifications
   {
     id: 'notifications',
     label: 'Email notifications',
@@ -77,8 +77,8 @@ export const integrations: Integration[] = [
       { key: 'NUXT_NOTIFICATION_WEBHOOK_SECRET', hint: 'Supabase DB webhook secret' },
     ],
   },
-  // /strip:supabase
-  // strip:data
+  // /strip:notifications
+  // strip:feedback
   {
     id: 'feedback',
     label: 'Feedback widget (self-hosted → DB)',
@@ -87,8 +87,8 @@ export const integrations: Integration[] = [
     // No external keys — submits to the app's own database.
     required: [],
   },
-  // /strip:data
-  // strip:data
+  // /strip:feedback
+  // strip:tour
   {
     id: 'tour',
     label: 'Onboarding tour (driver.js)',
@@ -97,7 +97,8 @@ export const integrations: Integration[] = [
     // No external keys — a client-side first-run product tour.
     required: [],
   },
-  // /strip:data
+  // /strip:tour
+  // strip:analytics
   {
     id: 'posthog',
     label: 'PostHog product analytics + feature flags',
@@ -109,7 +110,8 @@ export const integrations: Integration[] = [
       { key: 'NUXT_PUBLIC_POSTHOG_SESSION_REPLAY', hint: 'true to record session replays' },
     ],
   },
-  // strip:supabase
+  // /strip:analytics
+  // strip:billing
   {
     id: 'billing',
     label: 'Billing (Polar)',
@@ -121,5 +123,5 @@ export const integrations: Integration[] = [
       { key: 'NUXT_POLAR_PRICE_ENTERPRISE', hint: 'price id for the Enterprise plan' },
     ],
   },
-  // /strip:supabase
+  // /strip:billing
 ]

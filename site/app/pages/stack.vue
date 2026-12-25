@@ -26,18 +26,15 @@ const freeForever = computed(() => [
 
 const setupSnippet = `$ pnpm run setup
 
-  Which subsystems do you want?
-  ◉ Feedback widget      (no account needed)
-  ◉ Onboarding tour      (no account needed)
-  ◯ Notifications        (Resend)
-  ◯ Billing              (Polar)
+  A site, or an app people sign in to?  App
+  Data and sign-in?                     Better Auth and Cloudflare D1
+  Keep which features?
+  ◼ Feedback button and its admin list
+  ◼ What's new page
+  ◻ First-run tour
+  ◻ Pricing page
 
-  wrote .env
-
-$ pnpm run doctor
-  ✓ supabase        4 vars set
-  ✓ feedback        enabled, no keys required
-  ! notifications   disabled`
+  ✔ Done. Look through git status, commit, then follow README.md.`
 </script>
 
 <template>

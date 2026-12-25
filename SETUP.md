@@ -2,55 +2,48 @@
 
 You just created a repo from the GStack template. Here's how to make it yours.
 
-## 1. Rebrand
-
-```bash
-node scripts/rename.mjs "My App" --package my-app --site https://myapp.com
-```
-
-This replaces the `GStack` display name across the app + email templates, sets
-the `package.json` name, updates the release/Vercel identifier, and (with
-`--site`) the auth-panel link. Then finish by hand:
-
-- **Brand color** — `app/assets/css/main.css`, the `--color-brand-*` scale.
-- **Favicon** — `public/favicon.svg`.
-- **License** — the copyright holder in `LICENSE`.
-- **README** — replace the top-level description with your product's.
-
-Delete `scripts/rename.mjs` once you've run it (or keep it, it's harmless).
-
-## 2. Environment + local backend
+## 1. Make the project
 
 ```bash
 pnpm install
-cp .env.example .env
-pnpm supabase start          # prints SUPABASE_URL + keys — copy them into .env
-pnpm db:reset                # apply migrations + seed a demo tenant
-pnpm db:types                # regenerate the typed client from the live schema
-pnpm dev                     # http://localhost:3000
+pnpm run setup
 ```
 
-Demo logins after `db:reset`: `admin@example.com` / `member@example.com`,
-password `Demo123!Demo123`.
+`setup` asks what you are building, removes what you did not pick (files, packages, settings, texts), names the
+project, writes `.env` and a short README of its own. It runs once, on a tree with nothing uncommitted.
 
-## 3. Turn on the extras you want
+| Question         | Answers                                                                                                          |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Site or app?     | a site has no database and no sign-in                                                                            |
+| Data and sign-in | Supabase on Vercel, or Better Auth with Cloudflare D1 on Workers                                                 |
+| Hosting          | asked for a site: Cloudflare or Vercel                                                                           |
+| Features to keep | pricing, terms, what's new, roadmap, analytics, feedback, tour; with Supabase also admin, billing, notifications |
 
-Everything below is off until configured (see `.env.example` and the README):
+An agent answers with flags:
 
-- **Social login** — enable providers in `supabase/config.toml`, add credentials.
-- **Notifications email** — `NUXT_PUBLIC_NOTIFICATIONS_ENABLED` + Resend + webhook.
-- **Sentry / BetterStack / Vercel Analytics** — set the respective env vars.
+```bash
+pnpm run setup --data d1 --host cloudflare --with feedback,changelog --name "My App" --yes
+```
 
-## 4. Deploy (Supabase + Vercel)
+With `--yes`, every feature `--with` does not name is removed; `--with all` keeps them all.
 
-Put the Vercel functions in the same region as the database (`nitro.vercel.functions.regions` in
-`nuxt.config.ts`; Vercel defaults to Washington), link both CLIs (`supabase link`, `vercel link`), then:
+Then look through `git status`, commit, and follow the README it wrote.
 
-- `pnpm vercel:keys <project-ref>` copies the hosted Supabase keys into Vercel without printing them.
-- Set `NUXT_CSURF_ENCRYPT_SECRET` (exactly 32 characters: `openssl rand -base64 24`) and `NUXT_APP_SECRET`
-  (32+: `openssl rand -base64 32`; OG images 500 without it) on Vercel. `pnpm run doctor` checks both.
-- `pnpm deploy:prod` pushes migrations, deploys, and runs `pnpm smoke:prod` against `SMOKE_URL`: health, the
-  public pages without console errors or raw i18n keys, the OG image, and a round trip to hosted auth.
+## 2. By hand
+
+- **Brand colour**: the `--color-brand-*` scale in `layers/ui/app/assets/css/main.css`.
+- **Favicon**: `public/favicon.svg`.
+- **Licence**: the copyright holder in `LICENSE`.
+
+## 3. Extras that need a key
+
+Off until set (see `.env.example`): social sign-in, mail, Sentry, BetterStack, PostHog, billing.
+
+## 4. Deploy
+
+The new README has the steps for what you picked. With Supabase and Vercel, put the functions in the database's region
+(`nitro.vercel.functions.regions` in `nuxt.config.ts`), then `pnpm vercel:keys <project-ref>` copies the hosted keys
+into Vercel without printing them. `pnpm run doctor` says which secrets are still missing.
 
 ## 5. Make it a template (maintainers only)
 

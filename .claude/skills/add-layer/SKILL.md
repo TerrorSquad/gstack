@@ -34,6 +34,8 @@ and prints the line to add. **Then add that line to the root `nuxt.config.ts`
   (`import type { Note } from '#shared/types'`), not a relative path.
 - **i18n stays centralized** in the root `i18n/locales/{en,sr}.json`. Add every new
   key to **both** files (flat dot-keys), then `pnpm lint:i18n`.
+<!-- strip:supabase -->
+
 - **Data code goes to `layers/supabase`** (`app/composables/use<Thing>.ts`), not into the
   feature's own layer. Pages never use the Supabase client; `kit-check` fails if they do.
 - **Security is RLS, not app code.** Scope rows with `tenant_id` + a policy using
@@ -45,3 +47,5 @@ and prints the line to add. **Then add that line to the root `nuxt.config.ts`
 Notes is the canonical CRUD example: pages in `layers/notes/`, and a `useAsyncData`
 composable (`layers/supabase/app/composables/useNotes.ts`) with async mutators that `refresh()`, owner-scoping done by RLS.
 Copy its shape for a new resource.
+
+<!-- /strip:supabase -->

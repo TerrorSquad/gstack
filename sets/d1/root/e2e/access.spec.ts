@@ -7,7 +7,14 @@ import { newTenantAdmin } from './tenant'
 test.use({ storageState: SIGNED_OUT })
 
 test('nothing of anyone is read without signing in', async ({ request }) => {
-  const paths = ['/api/notes', '/api/feedback', '/api/sessions', '/api/two-factor/codes']
+  const paths = [
+    '/api/notes',
+    // strip:feedback
+    '/api/feedback',
+    // /strip:feedback
+    '/api/sessions',
+    '/api/two-factor/codes',
+  ]
   const answers = await Promise.all(paths.map((path) => request.get(path)))
   expect(answers.map((a) => a.status())).toEqual(paths.map(() => 401))
   expect(await (await request.get('/api/me')).text()).toBe('')

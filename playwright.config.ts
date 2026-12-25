@@ -58,7 +58,7 @@ export default defineConfig({
       ? [{ name: 'monkey', testMatch: /monkey\.spec\.ts/, use: { ...devices['Desktop Chrome'] } }]
       : []),
     // /strip:data
-    // strip:supabase
+    // strip:template
     // README/design screenshots into docs/screenshots/. Opt-in via `pnpm
     // screenshots` (sets SCREENSHOTS) so a bare `pnpm test:e2e` never
     // regenerates PNGs and dirties the working tree.
@@ -79,7 +79,7 @@ export default defineConfig({
           },
         ]
       : []),
-    // /strip:supabase
+    // /strip:template
   ],
   webServer: {
     // Screenshots always run against the production build, never `nuxt dev`: dev

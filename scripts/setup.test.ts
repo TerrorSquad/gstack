@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { rewriteEnv } from './setup'
+import { integrations } from './integrations'
+import { envFor, rewriteEnv as rewrite } from './setup'
+
+const rewriteEnv = (text: string, picks: Set<string>) => rewrite(text, picks, integrations)
 
 describe('rewriteEnv', () => {
   it('flips picked flags on and unpicked flags off', () => {
@@ -37,5 +40,19 @@ describe('rewriteEnv', () => {
   it('does not add keys for unpicked integrations', () => {
     const out = rewriteEnv('', new Set())
     expect(out).not.toContain('NUXT_PUBLIC_POSTHOG_KEY')
+  })
+})
+
+describe('envFor', () => {
+  it('switches on what the kept features need, under their integration names', () => {
+    const out = envFor('NUXT_PUBLIC_POSTHOG_ENABLED=false', ['analytics'], integrations)
+    expect(out).toContain('NUXT_PUBLIC_POSTHOG_ENABLED=true')
+    expect(out).toContain('NUXT_PUBLIC_POSTHOG_KEY=')
+  })
+
+  it('makes the signing secret a project on D1 needs, and keeps one that is set', () => {
+    const made = envFor('NUXT_AUTH_SECRET=\n', [], [])
+    expect(made).toMatch(/^NUXT_AUTH_SECRET=[\w+/=]{32,}$/m)
+    expect(envFor('NUXT_AUTH_SECRET=mine\n', [], [])).toContain('NUXT_AUTH_SECRET=mine\n')
   })
 })

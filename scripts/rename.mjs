@@ -69,6 +69,8 @@ const nameFiles = [
 ]
 
 const replaceIn = (file, from, to) => {
+  // a file of a feature or host this project was made without is simply not there
+  if (!existsSync(file)) return false
   const before = readFileSync(file, 'utf8')
   const after = before.replaceAll(from, to)
   if (after !== before) {
@@ -79,8 +81,7 @@ const replaceIn = (file, from, to) => {
 }
 
 let changed = 0
-// a file of a feature this project was made without is simply not there
-for (const f of nameFiles) if (existsSync(f) && replaceIn(f, OLD_NAME, name)) changed++
+for (const f of nameFiles) if (replaceIn(f, OLD_NAME, name)) changed++
 
 // package.json name
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
@@ -90,12 +91,14 @@ writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n')
 // The Vercel ignore command keys off the release-please branch, which is named
 // after the package.
 replaceIn('vercel.json', OLD_PKG, pkgName)
+// the Worker and its database
+replaceIn('wrangler.jsonc', OLD_PKG, pkgName)
 
 if (site) replaceIn('app/components/AuthShell.vue', OLD_SITE, site)
 
 console.log(`Renamed "${OLD_NAME}" -> "${name}" in ${changed} file(s); package -> "${pkgName}".`)
 if (site) console.log(`Site URL -> ${site}`)
-console.log('\nStill to do by hand (see SETUP.md):')
+console.log('\nStill to do by hand:')
 console.log('  - brand color: app/assets/css/main.css (--color-brand-*)')
 console.log('  - favicon:     public/favicon.svg')
 console.log('  - license:     LICENSE (copyright holder)')

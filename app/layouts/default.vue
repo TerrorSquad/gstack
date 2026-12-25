@@ -6,10 +6,12 @@ const role = computed(() => auth.role)
 const { t, locale } = useI18n()
 const lang = useLang()
 const route = useRoute()
+// strip:changelog
 const { version } = useRuntimeConfig().public
-// strip:supabase
+// /strip:changelog
+// strip:notifications
 const { notificationsEnabled } = useRuntimeConfig().public
-// /strip:supabase
+// /strip:notifications
 
 async function logout() {
   await auth.logout()
@@ -24,12 +26,13 @@ const links = computed<NavigationMenuItem[]>(() => {
     { label: t('nav.notes'), icon: 'i-lucide-notebook-pen', to: '/notes' },
   ]
   if (role.value === 'admin') {
-    // strip:supabase
-    items.push(
-      { label: t('nav.admin'), icon: 'i-lucide-shield', to: '/admin' },
-      { label: t('nav.billing'), icon: 'i-lucide-credit-card', to: '/billing' },
-    )
-    // /strip:supabase
+    // strip:admin
+    items.push({ label: t('nav.admin'), icon: 'i-lucide-shield', to: '/admin' })
+    // /strip:admin
+    // strip:billing
+    items.push({ label: t('nav.billing'), icon: 'i-lucide-credit-card', to: '/billing' })
+    // /strip:billing
+    // strip:feedback
     if (useRuntimeConfig().public.feedbackEnabled) {
       items.push({
         label: t('nav.feedback'),
@@ -37,6 +40,7 @@ const links = computed<NavigationMenuItem[]>(() => {
         to: '/feedback/admin',
       })
     }
+    // /strip:feedback
   }
   return items
 })
@@ -125,12 +129,14 @@ const pageTitle = computed(() => {
               />
               <div v-if="!collapsed" class="flex min-w-0 flex-col text-left leading-none">
                 <span class="truncate text-sm font-semibold">{{ auth.profile?.fullName }}</span>
+                <!-- strip:changelog -->
                 <ULink
                   to="/changelog"
                   class="mt-1 truncate text-[11px] text-muted hover:text-default"
                 >
                   v{{ version }}
                 </ULink>
+                <!-- /strip:changelog -->
               </div>
             </div>
             <UTooltip v-if="!collapsed" :text="t('nav.logout')">
@@ -151,9 +157,9 @@ const pageTitle = computed(() => {
       <template #header>
         <UDashboardNavbar :title="pageTitle">
           <template #right>
-            <!-- strip:supabase -->
+            <!-- strip:notifications -->
             <NotificationBell v-if="notificationsEnabled" />
-            <!-- /strip:supabase -->
+            <!-- /strip:notifications -->
           </template>
         </UDashboardNavbar>
       </template>

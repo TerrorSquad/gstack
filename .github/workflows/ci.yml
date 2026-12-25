@@ -55,8 +55,10 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install chromium --with-deps
 
+      # strip:template
       - name: Shared kit (packages/kit)
         run: pnpm --filter gstack-kit test
+      # /strip:template
 
       - name: Build
         # Runners default Node to a ~2GB old-space; the Nitro build (Sentry's

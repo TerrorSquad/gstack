@@ -10,19 +10,31 @@ const SIGNED_IN = [
   '/notes',
   '/notes/new',
   '/account',
-  // strip:supabase
+  // strip:admin
   '/admin',
+  // /strip:admin
+  // strip:billing
   '/billing',
-  // /strip:supabase
+  // /strip:billing
+  // strip:feedback
   '/feedback/admin',
+  // /strip:feedback
 ]
 const PUBLIC = [
   '/',
+  // strip:pricing
   '/pricing',
+  // /strip:pricing
+  // strip:terms
   '/terms',
+  // /strip:terms
   '/privacy',
+  // strip:changelog
   '/changelog',
+  // /strip:changelog
+  // strip:roadmap
   '/roadmap',
+  // /strip:roadmap
   '/login',
   '/register',
 ]

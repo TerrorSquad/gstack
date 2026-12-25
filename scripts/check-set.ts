@@ -1,9 +1,12 @@
-// The proof that a variant of the app works: makes it in a copy (scripts/strip.ts) and treats the copy as a project of
-// its own. It installs, holds no trace of Supabase in its code or settings, passes its checks, unit tests and build,
-// and its browser tests against the built app. `none` also has to generate as plain static files; `d1` runs on the
-// Workers runtime with a local database.
+// The proof that each choice `pnpm run setup` offers works: makes it in a copy (scripts/strip.ts) and treats the copy
+// as a project of its own. It installs, holds no leftover of what was dropped, passes its checks, unit tests and build,
+// and its browser tests against the built app. A plain site also has to generate as static files. With Supabase, the
+// local stack must be running; D1 runs on the Workers runtime with a local database.
 //
-//   tsx scripts/check-set.ts none|d1 [--keep]
+//   tsx scripts/check-set.ts supabase|d1|none [--host vercel|cloudflare] [--bare] [--full] [--keep]
+//   tsx scripts/check-set.ts all        # every choice, each with --full
+//
+// `--bare` drops every optional feature; without it they are all kept.
 import { execFileSync } from 'node:child_process'
 import {
   cpSync,
@@ -15,74 +18,138 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
 
-import { applySet, type SetName } from './strip'
+import { applyChoice, type Data, featuresFor, type Host, HOSTS, leaveTemplate } from './strip'
 
-const set = process.argv[2] as SetName
-if (set !== 'none' && set !== 'd1')
-  throw new Error('usage: tsx scripts/check-set.ts none|d1 [--keep]')
+/** Every kind of data with all features and with none, and each host once. */
+const ALL = [
+  ['supabase'],
+  ['supabase', '--bare'],
+  ['d1'],
+  ['d1', '--bare'],
+  ['none'],
+  ['none', '--host', 'vercel', '--bare'],
+]
 
-const PAGES = ['/', '/pricing', '/terms', '/privacy', '/changelog', '/roadmap']
-// code and settings, not prose: none of it may still speak of Supabase
+// code, settings and the guides an agent reads: none of them may speak of what is not there
 const SWEPT =
-  /^(app|layers|server|shared|scripts|e2e|i18n|migrations|\.github)\/|^(package\.json|\.env\.example|forge\.toml|vercel\.json|wrangler\.jsonc|[^/]+\.config\.ts)$/
+  /^(app|layers|server|shared|scripts|e2e|i18n|migrations|\.github|\.claude)\/|^(package\.json|\.env\.example|forge\.toml|vercel\.json|wrangler\.jsonc|README\.md|CLAUDE\.md|[^/]+\.config\.ts)$/
 
-const dir = mkdtempSync(join(tmpdir(), `gstack-${set}-`))
-const keep = process.argv.includes('--keep')
-// a port of its own, so a dev server left running does not get tested in its place
-const env = { ...process.env, CI: '1', E2E_PORT: set === 'd1' ? '3021' : '3020' }
-const run = (command: string, ...args: string[]) =>
-  execFileSync(command, args, { cwd: dir, stdio: 'inherit', env })
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8' }).split('\n').filter(Boolean)
 
-try {
-  // what git would ship, as it is on disk now
-  for (const file of git('.', 'ls-files', '-co', '--exclude-standard').filter((f) =>
-    existsSync(f),
-  )) {
-    mkdirSync(join(dir, dirname(file)), { recursive: true })
-    cpSync(file, join(dir, file), { verbatimSymlinks: true })
+function check(data: Data, host: Host, { bare = false, keep = false, full = false }) {
+  const label = `${data} on ${host}, ${bare ? 'no optional features' : 'every feature'}`
+  const dir = mkdtempSync(join(tmpdir(), `gstack-${data}-`))
+  // a port of its own, so a dev server left running does not get tested in its place
+  const env = {
+    ...process.env,
+    CI: '1',
+    E2E_PORT: { supabase: '3022', d1: '3021', none: '3020' }[data],
   }
-  applySet(dir, set)
-  // kit-check looks at what git tracks
-  git(dir, 'init', '-q')
-  git(dir, 'add', '-A')
+  const run = (command: string, ...args: string[]) =>
+    execFileSync(command, args, { cwd: dir, stdio: 'inherit', env })
 
-  const leftovers = git(dir, 'ls-files').filter(
-    (file) => SWEPT.test(file) && /supabase/i.test(readFileSync(join(dir, file), 'utf8')),
-  )
-  if (leftovers.length) throw new Error(`still speaks of Supabase:\n  ${leftovers.join('\n  ')}`)
-
-  // its own node_modules: a package that was removed but is still imported must fail here
-  run('pnpm', 'install', '--no-frozen-lockfile', '--prefer-offline')
-  if (set === 'd1') {
-    writeFileSync(
-      join(dir, '.env'),
-      [
-        `NUXT_AUTH_SECRET=${'only-for-this-check-'.repeat(2)}`,
-        // the specs sign in far more often than a person
-        'NUXT_AUTH_RATE_LIMIT=off',
-        'NUXT_PUBLIC_FEEDBACK_ENABLED=true',
-        '',
-      ].join('\n'),
-    )
-    run('pnpm', 'db:migrate')
-  }
-  for (const script of ['lint', 'lint:guards', 'typecheck', 'test', 'build']) run('pnpm', script)
-  run('pnpm', 'test:e2e')
-
-  if (set === 'none') {
-    run('pnpm', 'generate')
-    for (const path of PAGES) {
-      const html = readFileSync(join(dir, '.output/public', path, 'index.html'), 'utf8')
-      const link = /href="\/(login|register|dashboard)/.exec(html)
-      if (link) throw new Error(`${path} still links to /${link[1]}`)
+  console.log(`\n=== ${label}`)
+  try {
+    // what git would ship, as it is on disk now
+    for (const file of git('.', 'ls-files', '-co', '--exclude-standard').filter((f) =>
+      existsSync(f),
+    )) {
+      mkdirSync(join(dir, dirname(file)), { recursive: true })
+      cpSync(file, join(dir, file), { verbatimSymlinks: true })
     }
+    const features = bare ? [] : featuresFor(data)
+    const choice = { data, host, features }
+    applyChoice(dir, choice)
+    // the shared scripts as they are here, where a real project takes a release
+    leaveTemplate(dir, {
+      name: 'Check',
+      choice,
+      kit: `file:${resolve('packages/kit')}`,
+      today: new Date().toISOString().slice(0, 10),
+    })
+    // kit-check looks at what git tracks
+    git(dir, 'init', '-q')
+    git(dir, 'add', '-A')
+
+    const tracked = git(dir, 'ls-files')
+    const holding = (pattern: RegExp) =>
+      tracked.filter(
+        (file) => SWEPT.test(file) && pattern.test(readFileSync(join(dir, file), 'utf8')),
+      )
+    if (data !== 'supabase' && holding(/supabase/i).length)
+      throw new Error(`still speaks of Supabase:\n  ${holding(/supabase/i).join('\n  ')}`)
+    const marked = holding(/^[ \t]*(\/\/|#|<!--) \/?strip:/m)
+    if (marked.length) throw new Error(`marks left behind:\n  ${marked.join('\n  ')}`)
+
+    // a layer that is listed and gone only warns, so it is asked here
+    const listed = [
+      ...readFileSync(join(dir, 'nuxt.config.ts'), 'utf8').matchAll(/'\.\/(layers\/[^']+)'/g),
+    ]
+    const missing = listed.map((m) => m[1]!).filter((layer) => !existsSync(join(dir, layer)))
+    if (missing.length) throw new Error(`nuxt.config.ts still extends ${missing.join(', ')}`)
+
+    // its own node_modules: a package that was removed but is still imported must fail here
+    run('pnpm', 'install', '--no-frozen-lockfile', '--prefer-offline')
+    // as `setup` does
+    run('pnpm', 'fmt')
+    if (data === 'd1') {
+      // what `setup` writes: the signing secret, and nothing the tests need beyond kit.config.ts
+      writeFileSync(join(dir, '.env'), `NUXT_AUTH_SECRET=${'only-for-this-check-'.repeat(2)}\n`)
+      run('pnpm', 'db:migrate')
+    }
+    if (data === 'supabase') {
+      if (!existsSync('.env')) throw new Error('needs .env with the local Supabase keys')
+      cpSync('.env', join(dir, '.env'))
+    }
+    if (full) {
+      // exactly what the project's owner will run, dev server and all; it sets CI itself where it wants it
+      run('pnpm', 'lint:guards')
+      execFileSync('pnpm', ['verify'], { cwd: dir, stdio: 'inherit', env: { ...env, CI: '' } })
+    } else {
+      for (const script of ['fmt:check', 'lint', 'lint:guards', 'typecheck', 'test', 'build'])
+        run('pnpm', script)
+      run('pnpm', 'test:e2e')
+    }
+
+    if (data === 'none') {
+      run('pnpm', 'generate')
+      const sitemap = readFileSync(join(dir, '.output/public/sitemap.xml'), 'utf8')
+      for (const [, path] of sitemap.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)) {
+        const html = readFileSync(join(dir, '.output/public', path || '/', 'index.html'), 'utf8')
+        const link = /href="\/(login|register|dashboard)/.exec(html)
+        if (link) throw new Error(`${path} still links to /${link[1]}`)
+      }
+      if (host === 'cloudflare') run('pnpm', 'exec', 'wrangler', 'deploy', '--dry-run')
+    }
+    console.log(`ok: ${label}`)
+  } finally {
+    if (keep) console.log(`kept in ${dir}`)
+    else rmSync(dir, { recursive: true, force: true })
   }
-  console.log(`${set}: ok`)
-} finally {
-  if (keep) console.log(`kept in ${dir}`)
-  else rmSync(dir, { recursive: true, force: true })
 }
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    host: { type: 'string' },
+    bare: { type: 'boolean' },
+    keep: { type: 'boolean' },
+    full: { type: 'boolean' },
+  },
+})
+const [what] = positionals
+if (what === 'all')
+  for (const args of ALL)
+    execFileSync('pnpm', ['exec', 'tsx', 'scripts/check-set.ts', ...args, '--full'], {
+      stdio: 'inherit',
+    })
+else if (what && what in HOSTS)
+  check(what as Data, (values.host ?? HOSTS[what as Data][0]) as Host, values)
+else
+  throw new Error(
+    'usage: tsx scripts/check-set.ts supabase|d1|none|all [--host h] [--bare] [--full] [--keep]',
+  )

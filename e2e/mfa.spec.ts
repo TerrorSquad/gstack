@@ -62,6 +62,7 @@ test('two-factor login', async ({ page }) => {
 
   // recovery codes: create them, then "lose the phone" and get in with one
   await page.goto('/account')
+  await page.waitForLoadState('networkidle')
   await withPassword(page)
   await page.getByTestId('mfa-new-codes').click()
   const recovery = (await page.getByTestId('mfa-codes').locator('li').first().innerText()).trim()
