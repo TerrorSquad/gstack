@@ -56,6 +56,12 @@ export default {
       tests: ['{app,server,shared,layers,scripts}/**/*.test.ts', 'e2e/*.test.ts'],
     },
     { name: 'types', run: ['pnpm', 'typecheck'] },
+    // The app must still build with the database taken out.
+    {
+      name: 'no-data',
+      run: ['pnpm', 'check:no-data'],
+      when: ['{app,layers,shared,server}/**', 'scripts/{strip,check-no-data}.ts', 'nuxt.config.ts'],
+    },
     { name: 'kit', run: ['pnpm', '--filter', 'gstack-kit', 'test'], when: ['packages/kit/**'] },
     // Needs the local database up and seeded, so not in the pre-push hook.
     {

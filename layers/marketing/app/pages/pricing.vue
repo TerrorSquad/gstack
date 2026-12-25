@@ -4,6 +4,7 @@
 definePageMeta({ public: true, layout: 'marketing' })
 
 const { t, locale } = useI18n()
+// strip:data
 const auth = useAuthStore()
 const { billingEnabled } = useRuntimeConfig().public
 const toast = useToast()
@@ -28,6 +29,7 @@ async function choose(planId: string, priceMonthly: number) {
     busy.value = ''
   }
 }
+// /strip:data
 
 useSeoMeta({
   title: () => t('pricing.seoTitle'),
@@ -69,6 +71,7 @@ function price(p: (typeof PLANS)[number]) {
           </span>
         </div>
 
+        <!-- strip:data -->
         <UButton
           block
           size="lg"
@@ -80,6 +83,7 @@ function price(p: (typeof PLANS)[number]) {
         >
           {{ $t('pricing.cta') }}
         </UButton>
+        <!-- /strip:data -->
 
         <ul class="mt-6 flex flex-col gap-3">
           <li v-for="key in plan.featureKeys" :key="key" class="flex items-start gap-2 text-sm">

@@ -23,6 +23,9 @@ composables, shared utils, `server/` without database code). Features are layers
   (`useNotes`, `useAccount`, …) and the server routes that use the database. Pages call those and never the client; a `kit-check` rule
   keeps it so. A new data composable goes here, not into the feature's layer. `billing` and
   `admin` exist only with Supabase and keep their own.
+- **The app must build without the database.** Lines in shared files that exist only for the
+  data features sit between `strip:data` and `/strip:data` comments; `scripts/strip.ts` lists
+  the files and layers that go whole. `pnpm check:no-data` proves it.
 - **`layers/ui`** is the design-system layer — theme tokens + AA overrides
   (`main.css`), Nuxt UI defaults (`app.config.ts`), fonts, and brand chrome
   (`AppLogo`, `ThemeSwitcher`). It's the single source of truth every app extends,

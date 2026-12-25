@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
+    "check:no-data": "tsx scripts/check-no-data.ts",
     "db:reset": "supabase db reset && pnpm seed",
     "db:types": "supabase gen types typescript --local --schema public > shared/types/database.types.ts",
     "deploy:prod": "supabase db push --yes && pnpm dlx vercel deploy --prod --yes && pnpm smoke:prod",
