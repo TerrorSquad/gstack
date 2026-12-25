@@ -5,7 +5,7 @@ types under `node_modules`, so each command in `bin/` loads `lib/ts.js`, which d
 
 ```json
 "devDependencies": {
-  "gstack-kit": "github:TerrorSquad/gstack#kit-v0.4.0&path:/packages/kit"
+  "gstack-kit": "github:TerrorSquad/gstack#kit-v0.5.0&path:/packages/kit"
 }
 ```
 
@@ -188,6 +188,37 @@ kit-look --contrast       # text at 4.5:1 (3:1 large) and field edges at 3:1; ex
 Each screen starts in a fresh browser context. Also: `themes`, `viewport`, `scale`, `locale`, `settle` (ms to wait once
 open), `launch` (Chromium arguments), `ignore` (a selector `--contrast` skips), `out`. An app that keeps its theme in
 its own setting rather than following the system sets it in `before`, which gets the theme.
+
+## kit-sql
+
+One SQL file against `DATABASE_URL`, in a transaction that rolls back on error. Needs the project's own `pg`.
+
+```sh
+kit-sql change.sql                        # local: runs at once
+kit-sql --env-file .env.prod change.sql   # remote: type the host back, at a terminal
+```
+
+A host that is not this machine is never touched without that. The connection checks the server's certificate unless the
+address says otherwise with `sslmode`. Scripts of your own can ask the same way:
+
+```ts
+import { confirmHost, hostOf } from 'gstack-kit/confirm'
+
+if (!(await confirmHost(hostOf(process.env.DATABASE_URL!), ['deletes the demo rows'])))
+  process.exit(1)
+```
+
+## kit-keep-assets
+
+Between build and deploy: copies the live site's hashed files into the new build, so tabs opened before the deploy keep
+working. Files the new build already has are left alone.
+
+```sh
+kit-keep-assets https://example.com --into .output/public/_nuxt
+```
+
+It follows what the live page, its scripts and its styles name. `--path` when the folder is served under another path
+than its own name.
 
 ## kit-flatten-json
 

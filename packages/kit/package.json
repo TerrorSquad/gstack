@@ -1,14 +1,16 @@
 {
   "name": "gstack-kit",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Scripts shared by web projects made from GStack.",
   "license": "MIT",
   "bin": {
     "kit-bench": "bin/kit-bench.js",
     "kit-check": "bin/kit-check.js",
     "kit-flatten-json": "bin/kit-flatten-json.js",
+    "kit-keep-assets": "bin/kit-keep-assets.js",
     "kit-look": "bin/kit-look.js",
     "kit-size": "bin/kit-size.js",
+    "kit-sql": "bin/kit-sql.js",
     "kit-test": "bin/kit-test.js"
   },
   "type": "module",
@@ -18,7 +20,11 @@
       "types": "./record.d.ts",
       "default": "./record.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./confirm": {
+      "types": "./confirm.d.ts",
+      "default": "./confirm.js"
+    }
   },
   "scripts": {
     "test": "tsc -p tsconfig.json && node --test 'test/*.test.ts'"
