@@ -71,6 +71,9 @@ issue upstream and link it here.
 
 ## Changing things
 
+- **Types or packages vanish after trying something in a copy**: a copy whose `node_modules` is a link to yours
+  rewrites yours when anything installs there. Give a copy its own install; if it happened, delete `node_modules`
+  and install again.
 - **Before changing a rule, grep for its twins**, including the words on screen: a sentence that claims something
   is a second copy of the rule that computes it.
 - **After a destructive write, count the rows** in the database. A response and a toast can both be right while the
