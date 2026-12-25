@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ public: true, layout: false })
 
-const supabase = useSupabaseClient()
+const auth = useAuthStore()
 const { t } = useI18n()
 
 const email = ref('')
@@ -14,10 +14,7 @@ async function submit() {
   error.value = ''
   try {
     const origin = window.location.origin
-    const { error: e } = await supabase.auth.resetPasswordForEmail(email.value, {
-      redirectTo: `${origin}/auth/set-password`,
-    })
-    if (e) throw e
+    await auth.requestPasswordReset(email.value, `${origin}/auth/set-password`)
     // Always show success even if the email isn't registered - don't leak which
     // addresses have accounts.
     sent.value = true

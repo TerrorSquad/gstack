@@ -49,5 +49,27 @@ export const useNotificationsStore = defineStore('notifications', () => {
     }
   }
 
-  return { notifications, loaded, load, ensureLoaded, unreadCount, markAllRead }
+  // Actor names and note titles for what is loaded, without typed embeds (the DB types carry no
+  // relationships). Two lightweight `.in()` lookups, RLS-scoped.
+  async function lookupRefs() {
+    const actorIds = [
+      ...new Set(notifications.value.map((n) => n.actorId).filter(Boolean)),
+    ] as string[]
+    const noteIds = [
+      ...new Set(notifications.value.map((n) => n.noteId).filter(Boolean)),
+    ] as string[]
+    let actorNames: Record<string, string> = {}
+    let noteTitles: Record<string, string> = {}
+    if (actorIds.length) {
+      const { data } = await supabase.from('profiles').select('id, full_name').in('id', actorIds)
+      actorNames = Object.fromEntries((data ?? []).map((p) => [p.id, p.full_name]))
+    }
+    if (noteIds.length) {
+      const { data } = await supabase.from('notes').select('id, title').in('id', noteIds)
+      noteTitles = Object.fromEntries((data ?? []).map((n) => [n.id, n.title]))
+    }
+    return { actorNames, noteTitles }
+  }
+
+  return { notifications, loaded, load, ensureLoaded, unreadCount, markAllRead, lookupRefs }
 })

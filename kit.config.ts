@@ -4,6 +4,13 @@ import type { Config } from 'gstack-kit/config'
 export default {
   // What `kit-check` looks for. Rules of this project alone go in `forbid` and `require`.
   checks: {
+    forbid: [
+      {
+        files: '{app,layers}/**/*.vue',
+        pattern: /useSupabase|database\.types/,
+        why: 'a page reaches data through a composable or a store, so it does not care which database there is',
+      },
+    ],
     envExample: true,
     ignoreFile: { file: '.vercelignore', lines: ['.env*'] },
     migrationOrder: true,

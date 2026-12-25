@@ -1,35 +1,39 @@
 <script setup lang="ts">
-import type { Database } from '#shared/types/database.types'
+import type { ApiKey } from '#shared/types'
 
 // API keys for integrations: a read-only REST API at /api/v1 (server/api/v1). The key is shown once.
 const { t } = useI18n()
-const supabase = useSupabaseClient<Database>()
+const apiKeys = useApiKeys()
 const toast = useToast()
-const showError = (e: { message: string }) => toast.add({ title: e.message, color: 'error' })
-const rows = ref<Database['public']['Tables']['api_key']['Row'][]>([])
+const showError = (e: unknown) => toast.add({ title: (e as Error).message, color: 'error' })
+const rows = ref<ApiKey[]>([])
 const name = ref('')
 const fresh = ref('')
 
 async function load() {
-  const { data, error } = await supabase
-    .from('api_key')
-    .select('*')
-    .order('created_at', { ascending: false })
-  if (error) return showError(error)
-  rows.value = data
+  try {
+    rows.value = await apiKeys.list()
+  } catch (e) {
+    showError(e)
+  }
 }
 onMounted(load)
 async function create() {
-  const { data, error } = await supabase.rpc('create_api_key', { p_name: name.value })
-  if (error) return showError(error)
-  fresh.value = data
-  name.value = ''
-  await load()
+  try {
+    fresh.value = await apiKeys.create(name.value)
+    name.value = ''
+    await load()
+  } catch (e) {
+    showError(e)
+  }
 }
 async function revoke(id: string) {
-  const { error } = await supabase.rpc('revoke_api_key', { p_id: id })
-  if (error) return showError(error)
-  await load()
+  try {
+    await apiKeys.revoke(id)
+    await load()
+  } catch (e) {
+    showError(e)
+  }
 }
 const when = (v: string | null) => formatDateTime(v)
 </script>
@@ -70,9 +74,9 @@ const when = (v: string | null) => formatDateTime(v)
           <p>
             {{ k.name }} <code class="text-muted">{{ k.prefix }}…</code>
           </p>
-          <p class="text-muted">{{ t('apiKeys.lastUsed') }}: {{ when(k.last_used_at) }}</p>
+          <p class="text-muted">{{ t('apiKeys.lastUsed') }}: {{ when(k.lastUsedAt) }}</p>
         </div>
-        <UBadge v-if="k.revoked_at" color="neutral" variant="subtle">{{
+        <UBadge v-if="k.revokedAt" color="neutral" variant="subtle">{{
           t('apiKeys.revoked')
         }}</UBadge>
         <UButton v-else size="xs" variant="ghost" color="error" @click="revoke(k.id)">{{

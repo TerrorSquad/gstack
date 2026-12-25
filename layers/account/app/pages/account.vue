@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const auth = useAuthStore()
-const supabase = useSupabaseClient()
+const account = useAccount()
 const { t } = useI18n()
 const toast = useToast()
 const { confirm } = useConfirm()
@@ -13,12 +13,7 @@ const savingProfile = ref(false)
 async function saveProfile() {
   savingProfile.value = true
   try {
-    const { error } = await supabase
-      .from('profiles')
-      .update({ full_name: fullName.value.trim() })
-      .eq('id', auth.profile!.id)
-    if (error) throw error
-    await auth.ensureProfile()
+    await account.saveName(fullName.value.trim())
     toast.add({ title: t('account.saved'), color: 'success' })
   } catch {
     toast.add({ title: t('common.saveError'), color: 'error' })
@@ -34,15 +29,7 @@ async function onAvatarChange(e: Event) {
   if (!file) return
   uploading.value = true
   try {
-    const ext = file.name.split('.').pop() || 'png'
-    const path = `${auth.profile!.id}/avatar.${ext}`
-    const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true })
-    if (error) throw error
-    const { data } = supabase.storage.from('avatars').getPublicUrl(path)
-    // Cache-bust so the new image shows immediately.
-    const url = `${data.publicUrl}?t=${Date.now()}`
-    await supabase.from('profiles').update({ avatar_url: url }).eq('id', auth.profile!.id)
-    await auth.ensureProfile()
+    await account.uploadAvatar(file)
     toast.add({ title: t('account.avatarUpdated'), color: 'success' })
   } catch {
     toast.add({ title: t('account.avatarError'), color: 'error' })
@@ -58,8 +45,7 @@ async function updateEmail() {
   if (!newEmail.value.trim()) return
   savingEmail.value = true
   try {
-    const { error } = await supabase.auth.updateUser({ email: newEmail.value.trim() })
-    if (error) throw error
+    await account.changeEmail(newEmail.value.trim())
     toast.add({ title: t('account.emailUpdateSent'), color: 'success' })
     newEmail.value = ''
   } catch {
@@ -83,8 +69,7 @@ async function updatePassword() {
   }
   savingPassword.value = true
   try {
-    const { error } = await supabase.auth.updateUser({ password: password.value })
-    if (error) throw error
+    await auth.updatePassword(password.value)
     toast.add({ title: t('account.passwordUpdated'), color: 'success' })
     password.value = ''
     confirmPassword.value = ''

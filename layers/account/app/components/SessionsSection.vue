@@ -1,28 +1,36 @@
 <script setup lang="ts">
-import type { Database } from '#shared/types/database.types'
+import type { DeviceSession } from '#shared/types'
 
 // Signed-in devices: see where you are logged in, end a session on another device, or sign out everywhere else.
 const { t } = useI18n()
-const supabase = useSupabaseClient<Database>()
+const sessions = useSessions()
 const toast = useToast()
-const showError = (e: { message: string }) => toast.add({ title: e.message, color: 'error' })
-const rows = ref<Database['public']['Functions']['my_sessions']['Returns']>([])
+const showError = (e: unknown) => toast.add({ title: (e as Error).message, color: 'error' })
+const rows = ref<DeviceSession[]>([])
 
 async function load() {
-  const { data, error } = await supabase.rpc('my_sessions')
-  if (error) return showError(error)
-  rows.value = data
+  try {
+    rows.value = await sessions.list()
+  } catch (e) {
+    showError(e)
+  }
 }
 onMounted(load)
 async function end(id: string) {
-  const { error } = await supabase.rpc('end_session', { p_id: id })
-  if (error) return showError(error)
-  await load()
+  try {
+    await sessions.end(id)
+    await load()
+  } catch (e) {
+    showError(e)
+  }
 }
 async function endOthers() {
-  const { error } = await supabase.auth.signOut({ scope: 'others' })
-  if (error) return showError(error)
-  await load()
+  try {
+    await sessions.endOthers()
+    await load()
+  } catch (e) {
+    showError(e)
+  }
 }
 </script>
 
@@ -38,8 +46,8 @@ async function endOthers() {
         data-testid="session-row"
       >
         <div class="min-w-0">
-          <p class="truncate">{{ s.user_agent || t('sessions.unknownDevice') }}</p>
-          <p class="text-muted">{{ s.ip }} · {{ formatDateTime(s.last_seen) }}</p>
+          <p class="truncate">{{ s.userAgent || t('sessions.unknownDevice') }}</p>
+          <p class="text-muted">{{ s.ip }} · {{ formatDateTime(s.lastSeen) }}</p>
         </div>
         <UBadge v-if="s.current" variant="subtle">{{ t('sessions.thisDevice') }}</UBadge>
         <UButton v-else size="xs" variant="ghost" color="error" @click="end(s.id)">{{

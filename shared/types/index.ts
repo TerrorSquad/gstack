@@ -58,6 +58,24 @@ export interface Notification {
   createdAt: string
 }
 
+/** A place the person is signed in. */
+export interface DeviceSession {
+  id: string
+  userAgent: string
+  ip: string
+  lastSeen: string
+  current: boolean
+}
+
+export interface ApiKey {
+  id: string
+  name: string
+  /** The start of the key, to tell keys apart; the whole key is shown once. */
+  prefix: string
+  lastUsedAt: string | null
+  revokedAt: string | null
+}
+
 declare module 'vue-router' {
   interface RouteMeta {
     public?: boolean
