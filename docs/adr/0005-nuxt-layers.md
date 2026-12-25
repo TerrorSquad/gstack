@@ -24,11 +24,11 @@ shared/types/            # layer-agnostic types (#shared alias) — see "Types" 
 app/                     # base: app.vue, layouts, auth pages, base
 server/                  #       components, composables, shared utils, core server
 layers/
-  supabase/   app/stores, app/composables (the data code), app/utils/mappers
+  supabase/   app/stores, app/composables (the data code), app/utils/mappers, server/ (database routes)
   marketing/  app/pages (/,/pricing,/terms,/privacy), app/utils/plans
   notes/      app/pages/notes
   admin/      app/pages/admin, server/api/admin/*
-  account/    app/pages/account, server/api/account/*
+  account/    app/pages/account
 ```
 
 Adding a feature = add `layers/<name>/` with its `nuxt.config.ts` and its

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ApiKey } from '#shared/types'
 
-// API keys for integrations: a read-only REST API at /api/v1 (server/api/v1). The key is shown once.
+// API keys for integrations: a read-only REST API at /api/v1 (layers/supabase/server/api/v1). The key is shown once.
 const { t } = useI18n()
 const apiKeys = useApiKeys()
 const toast = useToast()

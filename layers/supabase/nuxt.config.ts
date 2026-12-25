@@ -1,5 +1,5 @@
 // Everything in the app that talks to Supabase: the client module, the auth and notifications stores, the data
-// composables and the row mappers. A project on another database replaces this layer with one offering the same names.
+// composables, the row mappers and the server routes that use the database. A project on another database replaces this layer with one offering the same names.
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -13,6 +13,10 @@ const hosts = [
 
 export default defineNuxtConfig({
   modules: ['@nuxtjs/supabase'],
+  runtimeConfig: {
+    // Shared secret the Supabase database webhook must send to the notification hook.
+    notificationWebhookSecret: '',
+  },
   supabase: {
     redirect: false,
     types: join(dir, '../../shared/types/database.types.ts'),
