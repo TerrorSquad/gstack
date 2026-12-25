@@ -226,7 +226,7 @@
   "notifications.label": "Notifications",
   "notifications.noteCreated": "{name} created a note: {title}",
   "palette.actions": "Actions",
-  "palette.open": "Search and commands",
+  "palette.open": "Search",
   "palette.pages": "Pages",
   "prefs.accent.amber": "Amber",
   "prefs.accent.blue": "Blue",
