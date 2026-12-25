@@ -21,6 +21,7 @@ export default {
     envExample: true,
     ignoreFile: { file: '.vercelignore', lines: ['.env*'] },
     migrationOrder: true,
+    supabaseHoles: true,
     apiKeysReveal: true,
     i18n: { reference: 'sr' },
     i18nKeys: true,

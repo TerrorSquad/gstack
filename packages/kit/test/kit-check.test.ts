@@ -330,3 +330,77 @@ test('kit.config.ts is read, types and all', () => {
   assert.equal(out.code, 1, out.out)
   assert.match(out.out, /\.env\.example/)
 })
+
+const PROFILES = `
+create table public.profiles (
+  id uuid primary key,
+  tenant_id uuid not null,
+  full_name text,
+  role text not null default 'member'
+);
+-- a signed-in user may change their own row
+create policy "profiles_update_own" on public.profiles
+  for update using (id = auth.uid());
+create policy "profiles_read" on public.profiles for select using (true);
+`
+const SIGNUP = (from: string) => `
+create or replace function public.handle_new_user() returns trigger language plpgsql security definer as $$
+begin
+  insert into public.profiles (id, tenant_id, full_name)
+  values (new.id, ${from}, new.raw_user_meta_data ->> 'full_name');
+  return new;
+end $$;
+`
+
+test('supabaseHoles: a user who can change their role, and a sign-up that names its tenant', () => {
+  const trusting = SIGNUP(`(new.raw_user_meta_data ->> 'tenant_id')::uuid`)
+  catches(
+    '{ supabaseHoles: true }',
+    {
+      'supabase/migrations/1_init.sql': PROFILES + trusting,
+      // fixed later: the last word counts
+      'supabase/migrations/2_fix.sql':
+        'revoke update on public.profiles from authenticated;\ngrant update (full_name) on public.profiles to authenticated;\n' +
+        SIGNUP(`(new.raw_app_meta_data ->> 'tenant_id')::uuid`),
+    },
+    { 'supabase/migrations/2_fix.sql': '' },
+    [/1_init\.sql: profiles .*role.*revoke update/, /1_init\.sql: .*handle_new_user.*tenant_id/],
+  )
+})
+
+test('supabaseHoles: a policy that believes what the user says about themselves; `allow` for a table meant so', () => {
+  catches(
+    "{ supabaseHoles: { allow: ['seats'] } }",
+    {
+      'supabase/migrations/1.sql':
+        'create table seats (role text);\ncreate policy a on seats using (true);\n' +
+        'create table notes (body text);\ncreate policy b on notes for update using (true);\n',
+    },
+    {
+      'supabase/migrations/1.sql':
+        "create policy c on notes for select using ((auth.jwt() -> 'user_metadata' ->> 'role') = 'admin');\n",
+    },
+    [/1\.sql: policy c .*user_metadata/],
+  )
+})
+
+test('supabaseHoles: a `role` that is not the user’s own privilege is left alone', () => {
+  const r = repo({
+    ...config('{ supabaseHoles: true }'),
+    // a contact's job title, behind a company rule; a membership anyone may only read
+    'supabase/migrations/1.sql':
+      'create table partner_contact (role text);\n' +
+      'create policy a on partner_contact for all using (tenant_id = current_tenant_id());\n' +
+      'create table tenant_member (profile_id uuid, role text);\n' +
+      'create policy b on tenant_member for select using (profile_id = auth.uid());\n' +
+      'create policy c on tenant_member as restrictive for all to authenticated using (mfa_ok());\n',
+  })
+  const out = check(r)
+  assert.equal(out.code, 0, out.out)
+  // any member of the company writing any profile is worse than their own, not better
+  r.write(
+    'supabase/migrations/2.sql',
+    'create table users (role text);\ncreate policy d on users for update using (tenant_id = current_tenant_id());\n',
+  )
+  assert.match(check(r).out, /users has a `role` column/)
+})
