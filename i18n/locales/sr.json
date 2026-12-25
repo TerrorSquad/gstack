@@ -3,6 +3,7 @@
   "account.avatarUpdated": "Avatar je ažuriran.",
   "account.changeAvatar": "Promeni avatar",
   "account.confirmPassword": "Potvrdite lozinku",
+  "account.currentPassword": "Trenutna lozinka",
   "account.dangerZone": "Opasna zona",
   "account.deleteAccount": "Obriši nalog",
   "account.deleteConfirm": "Obrisati nalog i sve vaše podatke? Ovo se ne može poništiti.",

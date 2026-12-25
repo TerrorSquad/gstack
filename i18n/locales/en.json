@@ -3,6 +3,7 @@
   "account.avatarUpdated": "Avatar updated.",
   "account.changeAvatar": "Change avatar",
   "account.confirmPassword": "Confirm password",
+  "account.currentPassword": "Current password",
   "account.dangerZone": "Danger zone",
   "account.deleteAccount": "Delete account",
   "account.deleteConfirm": "Delete your account and all your data? This cannot be undone.",

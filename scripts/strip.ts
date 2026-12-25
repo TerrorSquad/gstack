@@ -49,6 +49,7 @@ export const DATA_FILES = [
     'notes.spec',
     'prefs.spec',
     'prod-smoke.spec',
+    'register.spec',
     'screenshots.spec',
     'sessions.spec',
     'smoke.spec',

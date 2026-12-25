@@ -41,7 +41,7 @@ export default defineConfig({
     {
       // Authenticated feature flows using the saved admin (Acme) session.
       name: 'app',
-      testMatch: /(feedback|notes|mfa|sessions|prefs|layout|api-keys|account)\.spec\.ts/,
+      testMatch: /(feedback|notes|mfa|sessions|prefs|layout|api-keys|account|register)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth.json' },
       dependencies: ['setup'],
     },

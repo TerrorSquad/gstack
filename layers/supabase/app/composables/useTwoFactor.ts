@@ -12,14 +12,14 @@ export function useTwoFactor() {
   }
 
   /** Ten codes, shown once; only their hashes are stored. */
-  async function newRecoveryCodes(): Promise<string[]> {
+  async function newRecoveryCodes(_password?: string): Promise<string[]> {
     const { data, error } = await supabase.rpc('generate_recovery_codes')
     if (error) throw error
     return data
   }
 
   /** Starts an enrolment and returns what the person scans. */
-  async function enroll() {
+  async function enroll(_password?: string) {
     // a half-finished enrolment from before blocks a new one: clear it
     const { data: all } = await supabase.auth.mfa.listFactors()
     const halfDone = (all?.all ?? []).filter((f) => f.status !== 'verified')
@@ -38,7 +38,7 @@ export function useTwoFactor() {
     if (error) throw error
   }
 
-  async function disable(factorId: string) {
+  async function disable(factorId: string, _password?: string) {
     const { error } = await supabase.auth.mfa.unenroll({ factorId })
     if (error) throw error
   }

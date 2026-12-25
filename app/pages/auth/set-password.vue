@@ -18,7 +18,7 @@ const error = ref('')
 //    redirects with implicit-style #access_token hash tokens.
 onMounted(async () => {
   const query = new URLSearchParams(window.location.search)
-  const tokenHash = query.get('token_hash')
+  const tokenHash = query.get('token_hash') ?? query.get('token')
   if (tokenHash) {
     try {
       await auth.openRecoveryLink(tokenHash)

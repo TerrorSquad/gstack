@@ -55,8 +55,9 @@ async function oauth(provider: 'github' | 'google') {
   <!-- Heading/brand live in AuthShell; repeating them in the slot stacked two
        logos and two headings once the layout became a single column. -->
   <AuthShell :heading="$t('login.title')" :body="$t('login.subtitle')" icon="i-lucide-log-in">
-    <div class="flex flex-col gap-2">
+    <div v-if="auth.can.oauth.length" class="flex flex-col gap-2">
       <UButton
+        v-if="auth.can.oauth.includes('github')"
         block
         size="lg"
         color="neutral"
@@ -69,6 +70,7 @@ async function oauth(provider: 'github' | 'google') {
         {{ $t('login.continueWithGithub') }}
       </UButton>
       <UButton
+        v-if="auth.can.oauth.includes('google')"
         block
         size="lg"
         color="neutral"
@@ -82,7 +84,7 @@ async function oauth(provider: 'github' | 'google') {
       </UButton>
     </div>
 
-    <div class="my-6 flex items-center gap-3 text-xs text-muted">
+    <div v-if="auth.can.oauth.length" class="my-6 flex items-center gap-3 text-xs text-muted">
       <span class="h-px flex-1 bg-default" />
       {{ $t('login.orContinueWith') }}
       <span class="h-px flex-1 bg-default" />

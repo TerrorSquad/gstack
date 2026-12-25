@@ -19,6 +19,12 @@ async function freshCode(page: Page, secret: string, used: Set<string>) {
   }
 }
 
+/** Some backends ask for the password again before two-factor login is changed. */
+async function withPassword(page: Page) {
+  const field = page.getByTestId('mfa-password')
+  if (await field.isVisible()) await field.fill(PASSWORD)
+}
+
 // Turn on two-factor login, then log in again: the code is required before any page or data.
 test('two-factor login', async ({ page }) => {
   test.setTimeout(150_000)
@@ -26,6 +32,7 @@ test('two-factor login', async ({ page }) => {
   await login(page, email)
   await page.goto('/account')
   await page.waitForLoadState('networkidle')
+  await withPassword(page)
   await page.getByTestId('mfa-enable').click()
   const secret = (await page.getByTestId('mfa-secret').innerText()).trim()
   const used = new Set<string>()
@@ -55,6 +62,7 @@ test('two-factor login', async ({ page }) => {
 
   // recovery codes: create them, then "lose the phone" and get in with one
   await page.goto('/account')
+  await withPassword(page)
   await page.getByTestId('mfa-new-codes').click()
   const recovery = (await page.getByTestId('mfa-codes').locator('li').first().innerText()).trim()
   await page.context().clearCookies()
@@ -76,10 +84,12 @@ test('two-factor login', async ({ page }) => {
 
   // and it can be turned on again, then off
   await page.waitForLoadState('networkidle')
+  await withPassword(page)
   await page.getByTestId('mfa-enable').click()
   const again = (await page.getByTestId('mfa-secret').innerText()).trim()
   await page.getByTestId('mfa-enroll-code').fill(await freshCode(page, again, used))
   await page.getByTestId('mfa-confirm').click()
+  await withPassword(page)
   await page.getByTestId('mfa-disable').click()
   await expect(page.getByTestId('mfa-enable')).toBeVisible()
 })

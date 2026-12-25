@@ -55,6 +55,7 @@ async function updateEmail() {
   }
 }
 
+const currentPassword = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const savingPassword = ref(false)
@@ -69,8 +70,9 @@ async function updatePassword() {
   }
   savingPassword.value = true
   try {
-    await auth.updatePassword(password.value)
+    await auth.updatePassword(password.value, currentPassword.value)
     toast.add({ title: t('account.passwordUpdated'), color: 'success' })
+    currentPassword.value = ''
     password.value = ''
     confirmPassword.value = ''
   } catch {
@@ -153,6 +155,9 @@ async function deleteAccount() {
         class="mt-6 flex flex-col gap-4 border-t border-default pt-6"
         @submit.prevent="updatePassword"
       >
+        <UFormField v-if="auth.can.currentPassword" :label="$t('account.currentPassword')">
+          <PasswordInput v-model="currentPassword" autocomplete="current-password" />
+        </UFormField>
         <UFormField :label="$t('account.newPassword')">
           <PasswordInput v-model="password" autocomplete="new-password" />
         </UFormField>
