@@ -147,6 +147,9 @@ share the one manifest, so adding a subsystem there wires up both scripts.
 
 ## Testing
 
+`pnpm test:changed` (`kit-test`, `kit.config.mjs`) runs only what a change can affect and skips a tree that already
+passed; the pre-push hook uses it. `packages/kit` is shared with other projects, installed by git tag.
+
 - `**/*.test.ts` (vitest) — pure logic only, no DOM/Supabase.
 - `e2e/*.spec.ts` (Playwright) — full flows against seeded local Supabase.
   Projects: `chromium` (public smoke) and `a11y` (axe, both themes). A new spec

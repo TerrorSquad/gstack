@@ -1,0 +1,16 @@
+{
+  "name": "gstack-kit",
+  "version": "0.1.0",
+  "description": "Scripts shared by web projects made from GStack.",
+  "license": "MIT",
+  "bin": {
+    "kit-test": "bin/kit-test.js"
+  },
+  "type": "module",
+  "scripts": {
+    "test": "node --test 'test/*.test.js'"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,3 +1,7 @@
+# Our own package of shared scripts; other projects take it from GitHub by tag.
+packages:
+  - packages/*
+
 allowBuilds:
   '@parcel/watcher': true
   '@sentry/cli': true

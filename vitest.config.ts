@@ -7,7 +7,7 @@ export default defineConfig({
     // `**/node_modules/**`, not `node_modules/**`: site/ is a standalone Nuxt
     // project with its own node_modules, and the anchored pattern let vitest
     // collect ~3.5k test files out of the docs site's dependencies.
-    exclude: ['e2e/**/*.spec.ts', '**/node_modules/**', 'site/**'],
+    exclude: ['e2e/**/*.spec.ts', '**/node_modules/**', 'site/**', 'packages/**'], // packages/ test themselves with node --test
     coverage: {
       provider: 'v8',
       all: true, // count every included file, even ones no test imports

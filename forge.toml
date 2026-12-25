@@ -56,12 +56,9 @@ require_ticket = false
 [hooks.pre-push]
 enabled = true
 
+# Only what the change can affect, and nothing when this tree already passed: kit.config.mjs.
 [hooks.pre-push.tools.test]
-command = "vitest"
-args = ["run"]
-type = "node"
+command = "pnpm"
+args = ["exec", "kit-test", "--hook"]
+type = "system"
 
-[hooks.pre-push.tools.typecheck]
-command = "nuxt"
-args = ["typecheck"]
-type = "node"
