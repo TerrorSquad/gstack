@@ -29,6 +29,23 @@ export async function newTenantAdmin(password: string): Promise<string> {
 /** The admin the specs share; the seed makes this one. */
 export async function ensureAdmin(): Promise<void> {}
 
+export async function profileOf(email: string) {
+  const { data, error } = await adminDb().from('profiles').select('*').eq('email', email).single()
+  if (error) throw error
+  return data
+}
+
+/** A member of that tenant, moved there the way the seed does it. */
+export async function joinTeam(tenantId: string, password: string): Promise<string> {
+  const { id } = await profileOf(await newTenantAdmin(password))
+  const { error } = await adminDb()
+    .from('profiles')
+    .update({ tenant_id: tenantId, role: 'member' })
+    .eq('id', id)
+  if (error) throw error
+  return id
+}
+
 export async function userOf(email: string) {
   const { data, error } = await adminDb().from('profiles').select('*').eq('email', email).single()
   if (error) throw error

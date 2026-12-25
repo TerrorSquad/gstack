@@ -1,6 +1,8 @@
 {
   "account.avatarError": "Otpremanje avatara nije uspelo.",
   "account.avatarUpdated": "Avatar je ažuriran.",
+  "account.blocked.lastAdmin": "Prvo postavite drugog administratora, inače vaš tim ostaje bez njega.",
+  "account.blocked.subscription": "Prvo otkažite pretplatu.",
   "account.changeAvatar": "Promeni avatar",
   "account.confirmPassword": "Potvrdite lozinku",
   "account.currentPassword": "Trenutna lozinka",

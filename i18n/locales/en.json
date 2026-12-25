@@ -1,6 +1,8 @@
 {
   "account.avatarError": "Avatar upload failed.",
   "account.avatarUpdated": "Avatar updated.",
+  "account.blocked.lastAdmin": "Make another admin first, or your team would have none.",
+  "account.blocked.subscription": "Cancel your subscription first.",
   "account.changeAvatar": "Change avatar",
   "account.confirmPassword": "Confirm password",
   "account.currentPassword": "Current password",

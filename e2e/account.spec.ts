@@ -1,10 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
+// strip:supabase
+import { readFile } from 'node:fs/promises'
+// /strip:supabase
 
 import { PASSWORD } from '../scripts/seed/fixtures'
 import { login, SIGNED_OUT } from './auth'
 import { canSignIn, newTenantAdmin, resetToken, userOf } from './tenant'
 // strip:supabase
-import { adminDb } from './tenant'
+import { adminDb, joinTeam, profileOf } from './tenant'
 // /strip:supabase
 
 test.use({ storageState: SIGNED_OUT })
@@ -172,6 +175,59 @@ test('deleting the account ends it', async ({ page }) => {
   await expect(page).not.toHaveURL(/\/account/)
   expect(await canSignIn(email, PASSWORD)).toBe(false)
 })
+
+// strip:supabase
+const deleteAccount = async (page: Page) => {
+  await open(page, '/account')
+  await page.getByRole('button', { name: /^(Delete account|Obriši nalog)$/ }).click()
+  await page.getByRole('button', { name: /^(Confirm|Potvrdi)$/ }).click()
+}
+
+test('the export holds all of my notes and none of a colleague’s', async ({ page }) => {
+  const email = await newTenantAdmin(PASSWORD)
+  const me = await profileOf(email)
+  const colleague = await joinTeam(me.tenant_id, PASSWORD)
+  // one more than the data API answers in one go
+  const note = (user_id: string, title: string) => ({
+    user_id,
+    title,
+    tenant_id: me.tenant_id,
+    body: '',
+  })
+  const mine = Array.from({ length: 1001 }, (_, i) => note(me.id, `mine ${i}`))
+  const { error } = await adminDb()
+    .from('notes')
+    .insert([...mine, note(colleague, 'theirs')])
+  if (error) throw error
+
+  await login(page, email)
+  await open(page, '/account')
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: /^(Download my data|Preuzmi moje podatke)$/ }).click()
+  const data = JSON.parse(await readFile(await (await download).path(), 'utf8'))
+  expect(data.notes).toHaveLength(1001)
+  expect(data.notes.map((n: { title: string }) => n.title)).not.toContain('theirs')
+})
+
+test('the only admin cannot leave a team without one', async ({ page }) => {
+  const email = await newTenantAdmin(PASSWORD)
+  await joinTeam((await profileOf(email)).tenant_id, PASSWORD)
+  await login(page, email)
+  await deleteAccount(page)
+  await expect(page.getByText(/another admin first|drugog administratora/).first()).toBeVisible()
+  expect(await canSignIn(email, PASSWORD)).toBe(true)
+})
+
+test('a team of one goes with its account', async ({ page }) => {
+  const email = await newTenantAdmin(PASSWORD)
+  const { tenant_id } = await profileOf(email)
+  await login(page, email)
+  await deleteAccount(page)
+  await expect(page).not.toHaveURL(/\/account/)
+  const { data } = await adminDb().from('tenants').select('id').eq('id', tenant_id)
+  expect(data).toEqual([])
+})
+// /strip:supabase
 
 test('health answers', async ({ request }) => {
   expect(await (await request.get('/api/health')).json()).toMatchObject({ status: 'ok', db: 'ok' })
