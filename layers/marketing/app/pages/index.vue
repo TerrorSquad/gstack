@@ -16,8 +16,12 @@ useSeoMeta({
 
 // Feature cards, text via i18n (landing.features.<key>.title/body).
 const features = [
+  // strip:data
   { key: 'auth', icon: 'i-lucide-shield-check' },
+  // /strip:data
+  // strip:supabase
   { key: 'tenancy', icon: 'i-lucide-building-2' },
+  // /strip:supabase
   // strip:notifications
   { key: 'notifications', icon: 'i-lucide-bell' },
   // /strip:notifications

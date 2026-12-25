@@ -201,6 +201,7 @@ const SUPABASE: Removal = {
     'supabase',
     'vercel:keys',
   ],
+  texts: ['landing.features.tenancy.title', 'landing.features.tenancy.body'],
 }
 
 /** What goes with any database. */
@@ -245,6 +246,8 @@ const DATA: Removal = {
   packages: ['@pinia/nuxt', 'pinia'],
   scripts: ['monkey'],
   texts: [
+    'landing.features.auth.title',
+    'landing.features.auth.body',
     'account',
     'auth',
     'dashboard',
@@ -308,21 +311,61 @@ export const PLAIN_TEXTS: Record<Data, Record<string, Record<string, string>>> =
   const en = {
     'footer.tagline': 'A batteries-included Nuxt starter for shipping fast.',
     'landing.heroEyebrow': 'Nuxt starter',
+    'landing.heroTitle': 'Your product, not your boilerplate',
+    'landing.features.observability.body':
+      'Error tracking and log forwarding, switched on with one setting.',
     'landing.seoDescription':
       'A Nuxt starter with i18n, dark mode and observability, ready to grow.',
   }
   const sr = {
     'footer.tagline': 'Nuxt starter sa svime što je potrebno za brzo lansiranje.',
     'landing.heroEyebrow': 'Nuxt starter',
+    'landing.heroTitle': 'Vaš proizvod, a ne boilerplate',
+    'landing.features.observability.body':
+      'Praćenje grešaka i prosleđivanje logova, uključuju se jednim podešavanjem.',
     'landing.seoDescription':
       'Nuxt starter sa dva jezika, tamnom temom i praćenjem, spreman da raste.',
   }
+  // the hero names what is there: a site has no sign-in
+  const wired = {
+    en: 'Two languages, light and dark, accessibility checks and tests are wired up and ready.',
+    sr: 'Dva jezika, svetla i tamna tema, provere pristupačnosti i testovi su spremni.',
+  }
+  const signIn = {
+    en: 'Sign-in, two languages, accessibility checks and tests are wired up and ready.',
+    sr: 'Prijava, dva jezika, provere pristupačnosti i testovi su spremni.',
+  }
   return {
     supabase: {},
-    none: { en, sr },
+    none: {
+      en: {
+        ...en,
+        'landing.heroSubtitle': wired.en,
+        'landing.seoTitle': 'A head start for your site',
+      },
+      sr: {
+        ...sr,
+        'landing.heroSubtitle': wired.sr,
+        'landing.seoTitle': 'Brži početak za vaš sajt',
+      },
+    },
     d1: {
-      en: { ...en, 'auth.tagline': 'Nuxt starter' },
-      sr: { ...sr, 'auth.tagline': 'Nuxt starter' },
+      en: {
+        ...en,
+        'auth.featureAuth': 'Sign-in, roles and two-factor codes',
+        'auth.featureBatteries': 'Two languages, light and dark',
+        'auth.tagline': 'Nuxt starter',
+        'landing.heroSubtitle': signIn.en,
+        'landing.seoTitle': 'A head start for your app',
+      },
+      sr: {
+        ...sr,
+        'auth.featureAuth': 'Prijava, uloge i dvofaktorski kodovi',
+        'auth.featureBatteries': 'Dva jezika, svetla i tamna tema',
+        'auth.tagline': 'Nuxt starter',
+        'landing.heroSubtitle': signIn.sr,
+        'landing.seoTitle': 'Brži početak za vašu aplikaciju',
+      },
     },
   }
 })()

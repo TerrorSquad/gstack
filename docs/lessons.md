@@ -21,6 +21,8 @@ issue upstream and link it here.
 - **A text with `@` breaks a language file**: vue-i18n reads it as a link to another message. Write `{'@'}`.
 - **Server code reads another host's address**: build links in mail from the configured site address, never from
   the request's `Origin`.
+- **A generated page names `localhost`**: while generating, the request comes from the machine that generates. Take the
+  origin from the site setting there (`import.meta.prerender`).
 
 ## Browser tests (Playwright)
 
