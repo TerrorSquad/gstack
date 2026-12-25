@@ -15,12 +15,20 @@ const year = new Date().getFullYear()
 
 const productLinks = [
   { label: () => t('nav.features'), to: '/#features' },
+  // strip:pricing
   { label: () => t('nav.pricing'), to: '/pricing' },
+  // /strip:pricing
+  // strip:changelog
   { label: () => t('footer.changelog'), to: '/changelog' },
+  // /strip:changelog
+  // strip:roadmap
   { label: () => t('footer.roadmap'), to: '/roadmap' },
+  // /strip:roadmap
 ]
 const legalLinks = [
+  // strip:terms
   { label: () => t('footer.terms'), to: '/terms' },
+  // /strip:terms
   { label: () => t('footer.privacy'), to: '/privacy' },
 ]
 </script>
@@ -37,9 +45,11 @@ const legalLinks = [
           <NuxtLink to="/#features" class="text-sm font-medium text-muted hover:text-default">
             {{ $t('nav.features') }}
           </NuxtLink>
+          <!-- strip:pricing -->
           <NuxtLink to="/pricing" class="text-sm font-medium text-muted hover:text-default">
             {{ $t('nav.pricing') }}
           </NuxtLink>
+          <!-- /strip:pricing -->
         </nav>
 
         <div class="flex items-center gap-2">

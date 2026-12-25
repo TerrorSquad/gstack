@@ -18,7 +18,9 @@ useSeoMeta({
 const features = [
   { key: 'auth', icon: 'i-lucide-shield-check' },
   { key: 'tenancy', icon: 'i-lucide-building-2' },
+  // strip:notifications
   { key: 'notifications', icon: 'i-lucide-bell' },
+  // /strip:notifications
   { key: 'observability', icon: 'i-lucide-activity' },
   { key: 'i18n', icon: 'i-lucide-languages' },
   { key: 'testing', icon: 'i-lucide-flask-conical' },
@@ -50,9 +52,11 @@ const features = [
             {{ auth.isAuthenticated ? $t('nav.dashboard') : $t('landing.ctaPrimary') }}
           </UButton>
           <!-- /strip:data -->
+          <!-- strip:pricing -->
           <UButton to="/pricing" size="xl" variant="outline" color="neutral">
             {{ $t('landing.ctaSecondary') }}
           </UButton>
+          <!-- /strip:pricing -->
         </div>
       </div>
     </section>

@@ -6,28 +6,35 @@ definePageMeta({ public: true, layout: 'marketing' })
 const { t, locale } = useI18n()
 // strip:data
 const auth = useAuthStore()
+// strip:billing
 const { billingEnabled } = useRuntimeConfig().public
-const toast = useToast()
+// /strip:billing
 
 const busy = ref('')
-// Logged-in + billing on + a paid plan → start checkout; otherwise send to signup.
+// Signed out → sign up first. With billing: a paid plan starts checkout.
 async function choose(planId: string, priceMonthly: number) {
-  if (!auth.isAuthenticated || !billingEnabled || priceMonthly === 0) {
-    await navigateTo(auth.isAuthenticated ? '/billing' : '/register')
+  // strip:billing
+  if (auth.isAuthenticated) {
+    if (!billingEnabled || priceMonthly === 0) {
+      await navigateTo('/billing')
+      return
+    }
+    busy.value = planId
+    try {
+      const { url } = await $fetch<{ url: string }>('/api/billing/checkout', {
+        method: 'POST',
+        body: { plan: planId },
+      })
+      window.location.assign(url)
+    } catch {
+      await navigateTo('/billing')
+    } finally {
+      busy.value = ''
+    }
     return
   }
-  busy.value = planId
-  try {
-    const { url } = await $fetch<{ url: string }>('/api/billing/checkout', {
-      method: 'POST',
-      body: { plan: planId },
-    })
-    window.location.assign(url)
-  } catch {
-    await navigateTo('/billing')
-  } finally {
-    busy.value = ''
-  }
+  // /strip:billing
+  await navigateTo(auth.isAuthenticated ? '/dashboard' : '/register')
 }
 // /strip:data
 

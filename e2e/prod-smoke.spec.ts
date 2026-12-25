@@ -12,7 +12,17 @@ test('health: the app reaches its database', async ({ request }) => {
   expect(await r.json()).toMatchObject({ status: 'ok' })
 })
 
-for (const path of ['/', '/login', '/register', '/privacy', '/terms']) {
+const PAGES = [
+  '/',
+  '/login',
+  '/register',
+  '/privacy',
+  // strip:terms
+  '/terms',
+  // /strip:terms
+]
+
+for (const path of PAGES) {
   test(`${path} renders without errors`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))

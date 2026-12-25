@@ -19,7 +19,14 @@ export const PLANS: Plan[] = [
     id: 'pro',
     priceMonthly: 12,
     highlighted: true,
-    featureKeys: ['everythingFree', 'unlimitedNotes', 'notifications', 'prioritySupport'],
+    featureKeys: [
+      'everythingFree',
+      'unlimitedNotes',
+      // strip:notifications
+      'notifications',
+      // /strip:notifications
+      'prioritySupport',
+    ],
   },
   {
     id: 'enterprise',

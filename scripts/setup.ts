@@ -1,12 +1,41 @@
+// Makes this starter into your project: asks what it is, removes what you did not pick, and writes `.env`.
+//
+//   pnpm run setup
+//   pnpm run setup --data d1 --host cloudflare --with feedback,changelog --name "My App" --yes
+//
+// `--data supabase|d1|none` (none is a plain site), `--with` a list of features or `all`; with `--yes`, what `--with`
+// does not name is removed. Run it once, on a fresh copy with nothing uncommitted: git is the way back.
 import { consola } from 'consola'
+import { execFileSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
 
-import { integrations } from './integrations'
+import type { Integration } from './integrations'
+
+import {
+  applyChoice,
+  type Choice,
+  checkChoice,
+  type Data,
+  type FeatureId,
+  FEATURES,
+  featuresFor,
+  type Host,
+  HOSTS,
+  leaveTemplate,
+} from './strip'
 
 // Pure .env rewriter. `picks` = set of enabled integration ids.
 // Preserves existing lines verbatim; only flips known flags and appends
 // missing keys for picked integrations. Never overwrites an existing value.
-export function rewriteEnv(envText: string, picks: Set<string>): string {
+export function rewriteEnv(
+  envText: string,
+  picks: Set<string>,
+  integrations: Integration[],
+): string {
   const lines = envText.split('\n')
   const present = new Set<string>()
   for (const line of lines) {
@@ -53,47 +82,143 @@ export function rewriteEnv(envText: string, picks: Set<string>): string {
     : body
 }
 
-const ENV_PATH = '.env'
+/** `.env` for the kept features: their settings on, their keys stubbed, and the secret D1's sign-in needs. */
+export function envFor(
+  current: string,
+  features: FeatureId[],
+  integrations: Integration[],
+): string {
+  const flags = features.map((id) => (FEATURES[id] as { flag?: string }).flag).filter(Boolean)
+  return rewriteEnv(current, new Set(flags as string[]), integrations).replace(
+    /^NUXT_AUTH_SECRET=$/m,
+    `NUXT_AUTH_SECRET=${randomBytes(32).toString('base64')}`,
+  )
+}
+
+const pick = async <T extends string>(question: string, options: [T, string][]): Promise<T> =>
+  (await consola.prompt(question, {
+    type: 'select',
+    cancel: 'reject',
+    options: options.map(([value, label]) => ({ value, label })),
+  })) as unknown as T
+
+async function askData(): Promise<Data> {
+  const kind = await pick('A site, or an app people sign in to?', [
+    ['site', 'Site: public pages, no database'],
+    ['app', 'App: accounts and data'],
+  ])
+  if (kind === 'site') return 'none'
+  return await pick('Data and sign-in?', [
+    ['supabase', 'Supabase (Postgres, row rules), on Vercel. Organisations, admin, billing.'],
+    ['d1', 'Better Auth and Cloudflare D1, on Workers. One account per person.'],
+  ])
+}
 
 async function main() {
-  const envText = existsSync(ENV_PATH) ? readFileSync(ENV_PATH, 'utf8') : ''
-
-  const flagged = integrations.filter((it) => it.flag)
-  const enabled = new Set(
-    flagged
-      .filter((it) => new RegExp(`^${it.flag}\\s*=\\s*true`, 'm').test(envText))
-      .map((it) => it.id),
+  const { values } = parseArgs({
+    options: {
+      data: { type: 'string' },
+      host: { type: 'string' },
+      with: { type: 'string' },
+      name: { type: 'string' },
+      yes: { type: 'boolean' },
+    },
+  })
+  if (
+    existsSync('.git') &&
+    execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()
   )
+    throw new Error(
+      'commit or stash your changes first: setup deletes files, and git is the way back',
+    )
 
-  consola.info('Pick the subsystems to enable. The core is always on.')
-  const picks = (await consola.prompt('Enable which subsystems?', {
-    type: 'multiselect',
-    required: false,
-    options: flagged.map((it) => ({
-      label: `${it.label}  (${it.category})`,
-      value: it.id,
-      selected: enabled.has(it.id),
-    })),
-  })) as string[]
+  const data = (values.data ?? (await askData())) as Data
+  if (!(data in HOSTS)) throw new Error(`--data is one of ${Object.keys(HOSTS).join(', ')}`)
+  const host = (values.host ??
+    (HOSTS[data].length === 1
+      ? HOSTS[data][0]
+      : values.yes
+        ? HOSTS[data][0]
+        : await pick(
+            'Hosting?',
+            HOSTS[data].map((h): [Host, string] => [h, h]),
+          ))) as Host
 
-  // consola returns undefined on Ctrl-C — bail without writing.
-  if (!Array.isArray(picks)) {
-    consola.warn('Cancelled — .env not modified.')
+  const offered = featuresFor(data)
+  let features: FeatureId[]
+  if (values.with === 'all') features = offered
+  else if (values.with !== undefined || values.yes)
+    features = (values.with ?? '').split(',').filter(Boolean) as FeatureId[]
+  else
+    features = (await consola.prompt('Keep which features? Everything else is removed.', {
+      type: 'multiselect',
+      required: false,
+      cancel: 'reject',
+      options: offered.map((id) => ({ value: id, label: FEATURES[id].label })),
+    })) as unknown as FeatureId[]
+
+  const name =
+    values.name ??
+    (values.yes
+      ? ''
+      : String(
+          await consola.prompt("The project's name?", {
+            type: 'text',
+            default: '',
+            cancel: 'reject',
+          }),
+        ).trim())
+
+  const choice: Choice = { data, host, features }
+  const errors = checkChoice(choice)
+  if (errors.length) throw new Error(errors.join('; '))
+
+  const removed = offered.filter((id) => !features.includes(id))
+  consola.box(
+    `data: ${data}\nhosting: ${host}\nkeeps: ${features.join(', ') || 'no optional feature'}\nremoves: ${removed.join(', ') || 'no optional feature'}`,
+  )
+  if (
+    !values.yes &&
+    !(await consola.prompt('Remove the rest and make the project?', {
+      type: 'confirm',
+      cancel: 'reject',
+    }))
+  )
     return
+
+  const dir = process.cwd()
+  const { version } = JSON.parse(readFileSync('packages/kit/package.json', 'utf8'))
+  const kit = `github:TerrorSquad/gstack#kit-v${version}&path:/packages/kit`
+  applyChoice(dir, choice)
+  if (name) execFileSync('node', ['scripts/rename.mjs', name], { stdio: 'inherit' })
+  leaveTemplate(dir, {
+    name: name || basename(dir),
+    choice,
+    kit,
+    today: new Date().toISOString().slice(0, 10),
+  })
+
+  // read now, so it lists what is left
+  const { integrations } = (await import(
+    pathToFileURL(resolve('scripts/integrations.ts')).href
+  )) as {
+    integrations: Integration[]
   }
+  const from = existsSync('.env') ? '.env' : '.env.example'
+  writeFileSync('.env', envFor(readFileSync(from, 'utf8'), features, integrations))
 
-  const next = rewriteEnv(envText, new Set(picks))
-  writeFileSync(ENV_PATH, next)
-
-  consola.success(`Wrote ${ENV_PATH}. Enabled: ${picks.length ? picks.join(', ') : '(none)'}.`)
-  consola.info('Fill in the stubbed blanks, then run `pnpm run doctor` to verify.')
+  execFileSync('pnpm', ['install', '--no-frozen-lockfile'], { stdio: 'inherit' })
+  // files that lost marked lines are not as the formatter would write them
+  execFileSync('pnpm', ['fmt'], { stdio: 'inherit' })
+  consola.success('Done. Look through `git status`, commit, then follow README.md.')
+  consola.info('`.env` has blanks to fill in; `pnpm run doctor` says which matter.')
 }
 
 // Only run the CLI when executed directly (`pnpm run setup`), not when imported by
 // the test. import.meta.main is set by tsx/Node for the entry module.
 if (import.meta.main) {
   main().catch((e) => {
-    consola.error(e)
+    consola.error(e.message)
     process.exit(1)
   })
 }

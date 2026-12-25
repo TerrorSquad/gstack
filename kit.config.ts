@@ -39,14 +39,18 @@ export default {
       // /strip:supabase
     ],
     envExample: true,
+    // strip:vercel
     ignoreFile: { file: '.vercelignore', lines: ['.env*'] },
+    // /strip:vercel
     // strip:supabase
     migrationOrder: true,
     // /strip:supabase
     // strip:supabase
     supabaseHoles: true,
-    apiKeysReveal: true,
     // /strip:supabase
+    // strip:admin
+    apiKeysReveal: true,
+    // /strip:admin
     i18n: { reference: 'sr' },
     i18nKeys: true,
     intlLocale: true,
@@ -86,10 +90,19 @@ export default {
         NUXT_IGNORE_LOCK: '1',
         PORT: port,
         NITRO_PORT: port,
+        // strip:d1
+        // the specs sign in far more often than a person; wrangler hands these on only when told to
+        NUXT_AUTH_RATE_LIMIT: 'off',
+        CLOUDFLARE_INCLUDE_PROCESS_ENV: 'true',
+        // /strip:d1
         // strip:data
         // feedback and the bell are off by default; the specs need to reach them
+        // strip:feedback
         NUXT_PUBLIC_FEEDBACK_ENABLED: 'true',
+        // /strip:feedback
+        // strip:notifications
         NUXT_PUBLIC_NOTIFICATIONS_ENABLED: 'true',
+        // /strip:notifications
         NUXT_PUBLIC_SHOW_DEMO_ACCOUNTS: 'true',
         // /strip:data
       },
@@ -103,11 +116,11 @@ export default {
     'pnpm lint',
     'pnpm typecheck',
     'pnpm test',
+    // strip:template
     'pnpm --filter gstack-kit test',
-    // strip:supabase
     'pnpm check:no-data',
     'pnpm check:d1',
-    // /strip:supabase
+    // /strip:template
     // a production build hydrates differently from the dev server: ids once changed there and labels came loose
     'pnpm build',
     'CI=1 pnpm exec playwright test --project=a11y',
@@ -135,12 +148,14 @@ export default {
             await page.mouse.wheel(0, 90).then(() => page.waitForTimeout(160))
         },
       },
+      // strip:pricing
       {
         name: 'pricing',
         open: '/pricing',
         seconds: 3,
         caption: 'Keep what you need, remove the rest',
       },
+      // /strip:pricing
     ],
   },
 
@@ -155,8 +170,8 @@ export default {
       tests: ['{app,server,shared,layers,scripts}/**/*.test.ts', 'e2e/*.test.ts'],
     },
     { name: 'types', run: ['pnpm', 'typecheck'] },
-    // strip:supabase
-    // The app must still build with the database taken out.
+    // strip:template
+    // The app must still build in the variants `pnpm run setup` makes.
     {
       name: 'no-data',
       run: ['pnpm', 'check:no-data'],
@@ -167,8 +182,15 @@ export default {
       run: ['pnpm', 'check:d1'],
       when: ['{app,layers,shared,server,sets}/**', 'scripts/{strip,check-set}.ts'],
     },
-    // /strip:supabase
+    // every choice, when the thing that makes them changes; needs the local Supabase up, so not in the pre-push hook
+    {
+      name: 'sets',
+      run: ['pnpm', 'check:sets'],
+      when: ['scripts/{strip,check-set}.ts', 'sets/**'],
+      hook: false,
+    },
     { name: 'kit', run: ['pnpm', '--filter', 'gstack-kit', 'test'], when: ['packages/kit/**'] },
+    // /strip:template
     // Needs the local database up and seeded, so not in the pre-push hook.
     {
       name: 'e2e',

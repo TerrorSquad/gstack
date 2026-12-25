@@ -129,7 +129,7 @@ test('one other device can be signed out', async ({ page, browser }) => {
   await expect(page.getByTestId('session-row')).toHaveCount(1)
 })
 
-// strip:supabase
+// strip:notifications
 test('the bell names who wrote which note', async ({ page }) => {
   const email = await newTenantAdmin(PASSWORD)
   const db = adminDb()
@@ -161,7 +161,7 @@ test('the bell names who wrote which note', async ({ page }) => {
     page.getByText(/E2E Admin (created a note|je kreirao\/la belešku): Rings the bell/),
   ).toBeVisible()
 })
-// /strip:supabase
+// /strip:notifications
 
 test('deleting the account ends it', async ({ page }) => {
   const email = await newTenantAdmin(PASSWORD)
@@ -177,10 +177,10 @@ test('health answers', async ({ request }) => {
   expect(await (await request.get('/api/health')).json()).toMatchObject({ status: 'ok', db: 'ok' })
 })
 
-// strip:supabase
+// strip:notifications
 test('the notification hook takes nothing without its secret', async ({ request }) => {
   // without the shared secret the hook takes nothing
   const hook = await request.post('/api/hooks/notification-email', { data: {} })
   expect(hook.status()).toBe(401)
 })
-// /strip:supabase
+// /strip:notifications
