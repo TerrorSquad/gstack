@@ -81,6 +81,30 @@ export interface Budget {
   never?: RegExp
 }
 
+export interface Bench {
+  /** Where the server answers, e.g. `http://localhost:3000`. */
+  url: string
+  /** Starts the server. Without it, one must already be running. */
+  start?: string[]
+  /** Added to the server's environment. */
+  env?: Record<string, string>
+  /** Run first: makes the data to time against. */
+  prepare?: string[]
+  /** A path that answers when the server is ready. Default: /. */
+  health?: string
+  /** Paths to time, `repeat` times each (10). */
+  requests?: string[]
+  /** Paths to open in a browser; needs the project's @playwright/test. */
+  pages?: string[]
+  repeat?: number
+  /** How long after `load` a page is left to settle, in ms (2000). */
+  settle?: number
+  /** Where the history is kept. Default: bench.json. */
+  results?: string
+  /** How much worse counts as slower, in percent (25). */
+  slower?: number
+}
+
 export interface Config {
   /** What to compare with. Default: origin/main, else main. */
   base?: string
@@ -92,6 +116,7 @@ export interface Config {
   ignore?: string[]
   suites?: Suite[]
   checks?: Checks
+  bench?: Bench
   size?: {
     /** The build folder. Default: dist. */
     dir?: string
