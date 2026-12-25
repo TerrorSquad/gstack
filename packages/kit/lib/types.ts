@@ -105,6 +105,36 @@ export interface Bench {
   slower?: number
 }
 
+// Projects without Playwright installed still use the rest of the kit.
+// @ts-ignore
+type Page = import('@playwright/test').Page
+
+export interface Screen {
+  name: string
+  /** A path under `url`, or the steps that get there. */
+  open: string | ((page: Page) => Promise<unknown>)
+}
+
+export interface Screens {
+  url?: string
+  /** A plain string is a path, and its own name. */
+  list: (string | Screen)[]
+  /** Runs before each screen is opened: fake routes, stored settings. */
+  before?: (page: Page, theme: 'light' | 'dark') => Promise<unknown>
+  themes?: ('light' | 'dark')[]
+  viewport?: { width: number; height: number }
+  /** Device pixels per CSS pixel. */
+  scale?: number
+  locale?: string
+  /** Ms to wait once a screen is open. */
+  settle?: number
+  /** Extra Chromium arguments, such as the ones that turn the GPU on. */
+  launch?: string[]
+  /** A selector for what `--contrast` leaves out. */
+  ignore?: string
+  out?: string
+}
+
 export interface Config {
   /** What to compare with. Default: origin/main, else main. */
   base?: string
@@ -117,6 +147,7 @@ export interface Config {
   suites?: Suite[]
   checks?: Checks
   bench?: Bench
+  screens?: Screens
   size?: {
     /** The build folder. Default: dist. */
     dir?: string

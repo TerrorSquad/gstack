@@ -1,12 +1,13 @@
 {
   "name": "gstack-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Scripts shared by web projects made from GStack.",
   "license": "MIT",
   "bin": {
     "kit-bench": "bin/kit-bench.js",
     "kit-check": "bin/kit-check.js",
     "kit-flatten-json": "bin/kit-flatten-json.js",
+    "kit-look": "bin/kit-look.js",
     "kit-size": "bin/kit-size.js",
     "kit-test": "bin/kit-test.js"
   },
