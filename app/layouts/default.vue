@@ -99,7 +99,7 @@ const commands = computed(() => [
 ])
 
 const pageTitle = computed(() => {
-  const match = links.value
+  const match = [...links.value, ...accountItem.value]
     .filter((l) => typeof l.to === 'string' && route.path.startsWith(l.to))
     .toSorted((a, b) => (b.to as string).length - (a.to as string).length)[0]
   return match?.label ?? t('nav.brand')

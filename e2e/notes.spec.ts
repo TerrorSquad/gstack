@@ -90,8 +90,10 @@ test('a list that fails to load says so and can be tried again', async ({ page }
 })
 
 test('the keyboard reaches any page', async ({ page }) => {
-  await page.goto('/dashboard')
+  await page.goto('/account')
   await page.waitForLoadState('networkidle')
+  // the top bar names the page, also for the entries at the foot of the sidebar
+  await expect(page.getByRole('heading', { level: 1 }).first()).toHaveText(/^Account$|^Nalog$/)
   // the test browser says it is Windows, so it is Ctrl here on any machine
   await page.keyboard.press('Control+k')
   const palette = page.getByRole('dialog')
