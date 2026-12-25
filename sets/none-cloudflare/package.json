@@ -1,9 +1,9 @@
 {
   "scripts": {
-    "deploy:prod": "pnpm generate && wrangler deploy"
+    "deploy:prod": "pnpm generate && cf deploy .output/public"
   },
   "devDependencies": {
-    "wrangler": "^4.177.0"
+    "cf": "^1.4.0"
   },
   "//": "What a plain site on Cloudflare adds to the root package.json. scripts/strip.ts merges it in."
 }

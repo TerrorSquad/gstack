@@ -128,7 +128,7 @@ async function check(data: Data, host: Host, { bare = false, keep = false, full 
         const link = /href="\/(login|register|dashboard)/.exec(html)
         if (link) throw new Error(`${path} still links to /${link[1]}`)
       }
-      if (host === 'cloudflare') run('pnpm', 'exec', 'wrangler', 'deploy', '--dry-run')
+      if (host === 'cloudflare') run('pnpm', 'exec', 'cf', 'deploy', '.output/public', '--dry-run')
     }
     console.log(`ok: ${label}`)
   } finally {

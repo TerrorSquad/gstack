@@ -1,7 +1,0 @@
-// The generated pages (`pnpm generate`), served by Cloudflare. No Worker code runs.
-{
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "gstack",
-  "compatibility_date": "2026-12-01",
-  "assets": { "directory": ".output/public", "not_found_handling": "404-page" },
-}
