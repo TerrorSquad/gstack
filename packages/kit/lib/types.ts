@@ -220,6 +220,10 @@ export interface Config {
   serve?: Record<string, Server>
   /** Everything that must be green before a merge, in order. */
   verify?: VerifyStep[]
+  /** For `kit-scrub` and `kit-export`: values that are fine to publish, e.g. a support address. */
+  scrub?: { allow?: RegExp[] }
+  /** What `kit-export` leaves out of the public copy, as globs. */
+  export?: { exclude?: string[] }
   /** Where `kit-db-types` writes. Default 'shared/types/database.types.ts'. */
   dbTypes?: string
   /** What `kit-film` films. */

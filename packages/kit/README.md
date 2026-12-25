@@ -405,3 +405,26 @@ port. As a pre-commit hook on migrations, `kit-db-types --hook` stages the file 
 `kit-db-backup <table...>` saves the rows of chosen tables to `backups/` before something wipes them, when getting them
 again is slow or costs money (embeddings, imports); `kit-db-backup --restore <file>` puts them back in one
 transaction. It uses this project's own Supabase container, or `DATABASE_URL`.
+
+## kit-scrub and kit-export
+
+`kit-scrub` looks through everything a repository has ever held before it goes public: secrets (with
+[gitleaks](https://github.com/gitleaks/gitleaks)), emails, home paths, machine names and the words in `.pii`, in every
+version of every file and every commit message. It prints kinds and places; the values are in `.kit-scrub/report.tsv`.
+`kit-scrub --staged` looks for secrets in what is about to be committed. `scrub: { allow: [/support@acme/] }` in
+`kit.config` for what is fine to publish.
+
+`kit-export <empty folder>` makes a clean public copy of a private repository from HEAD: without the env files and what
+`export: { exclude: ['notes/**'] }` names, and without what Markdown keeps between `<!-- private -->` and
+`<!-- /private -->`. The copy is looked through the same way, and anything found fails it.
+
+## Git LFS
+
+forge owns the pre-push hook, so git-lfs's own never runs and large files stay behind. In `forge.toml`:
+
+```toml
+[hooks.pre-push.tools.lfs]
+command = "git"
+args = ["lfs", "push", "origin", "HEAD"]
+type = "system"
+```
