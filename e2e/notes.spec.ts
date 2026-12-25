@@ -24,20 +24,89 @@ test.describe.serial('notes CRUD', () => {
     await expect(page.getByText(title)).toBeVisible()
   })
 
-  test('deletes the note', async ({ page }) => {
+  test('takes a delete back, then deletes for good', async ({ page }) => {
     await page.goto('/notes')
     await page.waitForLoadState('networkidle') // let Vue hydrate before clicking
     const link = page.getByRole('link', {
       name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
     })
     await expect(link).toBeVisible({ timeout: 15_000 })
+    // the delete button is the sibling of the note link inside the same card row
+    const trash = link.locator('xpath=following-sibling::button').first()
 
-    // The delete button is the sibling of the note link inside the same card row.
-    await link.locator('xpath=following-sibling::button').first().click()
-    const dialog = page.getByRole('dialog')
-    await expect(dialog).toBeVisible({ timeout: 15_000 })
-    await dialog.getByRole('button', { name: /^Confirm$|^Potvrdi$/ }).click()
+    await trash.click()
+    await expect(link).toHaveCount(0)
+    await page.getByRole('button', { name: /^Undo$|^Opozovi$/ }).click()
+    await expect(link).toBeVisible()
 
-    await expect(page.getByText(title)).toHaveCount(0, { timeout: 15_000 })
+    await trash.click()
+    const deleted = page.waitForResponse(
+      (r) => /\/(rest\/v1|api)\/notes/.test(r.url()) && r.request().method() === 'DELETE',
+      { timeout: 15_000 },
+    )
+    await deleted
+    await page.reload()
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.getByText(title)).toHaveCount(0)
   })
+})
+
+test('what is typed survives a reload and is gone once saved', async ({ page }) => {
+  const title = `Draft ${Date.now()}`
+  await page.goto('/notes/new')
+  await page.waitForLoadState('networkidle')
+  await page.getByLabel(/Title|Naslov/).fill(title)
+  await page.reload()
+  await expect(page.getByLabel(/Title|Naslov/)).toHaveValue(title)
+
+  await page.getByRole('button', { name: /^Save$|^Sačuvaj$/ }).click()
+  await expect(page).toHaveURL(/\/notes$/)
+  await page.goto('/notes/new')
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByLabel(/Title|Naslov/)).toHaveValue('')
+})
+
+test('a list that fails to load says so and can be tried again', async ({ page }) => {
+  // a page that has not loaded the notes: the others share the list they already have
+  await page.goto('/contact')
+  await page.waitForLoadState('networkidle')
+  const data = /\/(rest\/v1|api)\/notes/
+  await page.route(data, (route) => route.abort())
+  // moved in the app, so the browser does the loading
+  await page.evaluate(() => {
+    // Vue keeps the app on its root element
+    const root = document.querySelector('#__nuxt') as unknown as Record<
+      string,
+      { config: { globalProperties: { $router: { push: (to: string) => unknown } } } }
+    >
+    void root['__vue_app__']!.config.globalProperties.$router.push('/notes')
+  })
+  await expect(page.getByText(/Loading failed|Učitavanje nije uspelo/)).toBeVisible({
+    timeout: 15_000,
+  })
+  await page.unroute(data)
+  await page.getByRole('button', { name: /^Try again$|^Pokušaj ponovo$/ }).click()
+  await expect(page.getByText(/Loading failed|Učitavanje nije uspelo/)).toHaveCount(0)
+})
+
+test('the keyboard reaches any page', async ({ page }) => {
+  await page.goto('/dashboard')
+  await page.waitForLoadState('networkidle')
+  // the test browser says it is Windows, so it is Ctrl here on any machine
+  await page.keyboard.press('Control+k')
+  const palette = page.getByRole('dialog')
+  await palette.getByRole('textbox').fill('New note')
+  await expect(palette.getByRole('option').first()).toHaveText('New note')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/notes\/new$/)
+})
+
+test('a button that is working cannot be clicked twice', async ({ page }) => {
+  await page.goto('/dashboard')
+  await page.waitForLoadState('networkidle')
+  // never answered, so the sign-out stays under way and the session stays alive
+  await page.route(/\/(auth\/v1\/logout|api\/auth\/sign-out)/, () => {})
+  const logout = page.getByRole('button', { name: /^Log ?out$|^Sign out$|^Odjav/ })
+  await logout.click()
+  await expect(logout).toBeDisabled()
 })

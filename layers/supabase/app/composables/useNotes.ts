@@ -9,6 +9,7 @@ export function useNotes() {
   const {
     data: notes,
     pending,
+    error: loadError,
     refresh,
   } = useAsyncData<Note[]>(
     'notes',
@@ -59,6 +60,7 @@ export function useNotes() {
   return {
     notes: notes as Ref<Note[]>,
     pending,
+    error: loadError,
     refresh,
     getNote,
     createNote,

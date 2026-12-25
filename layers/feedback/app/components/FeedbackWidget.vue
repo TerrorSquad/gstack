@@ -12,6 +12,7 @@ const { submit } = useFeedback()
 const open = ref(false)
 const message = ref('')
 const sending = ref(false)
+const draft = useDraft('feedback', { message })
 
 const enabled = computed(() => cfg.feedbackEnabled && auth.isAuthenticated)
 
@@ -22,6 +23,7 @@ async function send() {
     await submit(message.value, route.fullPath)
     toast.add({ title: t('feedback.sent'), color: 'success' })
     message.value = ''
+    draft.clear()
     open.value = false
   } catch {
     toast.add({ title: t('feedback.error'), color: 'error' })

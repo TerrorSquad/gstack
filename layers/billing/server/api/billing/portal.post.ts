@@ -4,14 +4,14 @@ import { serverSupabaseClient, serverSupabaseServiceRole } from '#supabase/serve
 
 // Return a billing-portal URL for the current tenant's customer (manage/cancel).
 export default defineEventHandler(async (event) => {
-  const provider = useBillingProvider()
-  if (!provider) throw createError({ statusCode: 503, message: 'billing not configured' })
-
   const client = await serverSupabaseClient(event)
   const {
     data: { user },
   } = await client.auth.getUser()
   if (!user) throw createError({ statusCode: 401, message: 'unauthorized' })
+
+  const provider = useBillingProvider()
+  if (!provider) throw createError({ statusCode: 503, message: 'billing not configured' })
 
   const db = serverSupabaseServiceRole<Database>(event)
   const { data: profile } = await db.from('profiles').select('tenant_id').eq('id', user.id).single()

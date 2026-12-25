@@ -8,6 +8,7 @@ export function useNotes() {
   const {
     data: notes,
     pending,
+    error,
     refresh,
     // Empty until the first load: pages read `notes.value` before it returns.
   } = useAsyncData<Note[]>('notes', () => request<Note[]>('/api/notes'), { default: () => [] })
@@ -33,6 +34,7 @@ export function useNotes() {
   return {
     notes: notes as Ref<Note[]>,
     pending,
+    error,
     refresh,
     getNote,
     createNote,

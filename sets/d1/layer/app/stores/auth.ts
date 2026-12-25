@@ -121,6 +121,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout() {
+    clearDrafts()
     halfway.value = null
     await authClient.signOut()
     profile.value = null
