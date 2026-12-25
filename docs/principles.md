@@ -32,6 +32,7 @@ The second part says how each is held, and whether this project already has it.
 | Pattern                                                    | Held by                                      | Here                                    |
 | ---------------------------------------------------------- | -------------------------------------------- | --------------------------------------- |
 | Data behind composables, pages never touch the database    | `kit-check` rule                             | has it                                  |
+| A route refuses strangers and other tenants                | browser tests that ask each one              | has it                                  |
 | Colours from tokens, both themes at WCAG AA                | `kit-check` rule, axe over light and dark    | has it                                  |
 | Feature switched off until configured                      | runtime config flags, `pnpm run doctor`      | has it                                  |
 | Every text is a key in every language                      | `kit-check` i18n                             | has it                                  |

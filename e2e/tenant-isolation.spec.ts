@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test'
 
-import { ACME_SECRET_NOTE_TITLE, ADMIN2 } from '../scripts/seed/fixtures'
+import {
+  ACME_SECRET_NOTE_TITLE,
+  // strip:admin
+  ADMIN,
+  MEMBER,
+  // /strip:admin
+  ADMIN2,
+} from '../scripts/seed/fixtures'
 import { login } from './auth'
 
 // The headline security guarantee: RLS scopes every row to the caller's tenant.
@@ -35,4 +42,35 @@ test.describe('tenant isolation (RLS)', () => {
     })
     expect(body).not.toContain(ACME_SECRET_NOTE_TITLE)
   })
+
+  // strip:admin
+  // the admin routes use the service role, which RLS does not hold back: each one checks the tenant itself
+  test('a Globex admin cannot act on an Acme member', async ({ page }) => {
+    const users = async () =>
+      (await (await page.request.get('/api/admin/users')).json()) as { id: string; email: string }[]
+    // whose id to try: Acme's admin reads it from their own list
+    await login(page, ADMIN.email)
+    const member = (await users()).find((u) => u.email === MEMBER.email)!
+    await page.context().clearCookies()
+
+    await login(page, ADMIN2.email)
+    expect((await users()).map((u) => u.email)).not.toContain(MEMBER.email)
+
+    await page.goto('/admin')
+    const token = await page.locator('meta[name="csrf-token"]').getAttribute('content')
+    for (const [route, data] of [
+      ['ban', { banned: false }],
+      ['set-role', { role: 'member' }],
+      ['impersonate', {}],
+      ['delete-user', {}],
+    ] as const) {
+      // oxlint-disable-next-line no-await-in-loop
+      const response = await page.request.post(`/api/admin/${route}`, {
+        headers: { 'csrf-token': token! },
+        data: { userId: member.id, ...data },
+      })
+      expect.soft(response.status(), route).toBe(404)
+    }
+  })
+  // /strip:admin
 })
