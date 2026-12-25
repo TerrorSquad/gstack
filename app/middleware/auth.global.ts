@@ -3,6 +3,14 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   const auth = useAuthStore()
 
+  // Two-factor login comes before anything else (the backend enforces the same; this routes to the code prompt
+  // instead of showing empty pages). Before the sign-in check: with some backends there is no session until then.
+  if (import.meta.client && (await auth.needsSecondFactor())) {
+    return to.path === '/auth/mfa' ? undefined : navigateTo('/auth/mfa')
+  }
+  // the server cannot see a half-done login, so the code prompt is left to the browser
+  if (import.meta.server && to.path === '/auth/mfa') return
+
   if (!auth.isAuthenticated) {
     return navigateTo('/login')
   }
@@ -11,12 +19,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   if (!auth.profile) {
     return navigateTo('/login')
-  }
-
-  // Two-factor login: an account with an authenticator must pass it before anything else (the database enforces the
-  // same with aal2-only RLS; this routes the user to the code prompt instead of showing empty pages).
-  if (import.meta.client && to.path !== '/auth/mfa' && (await auth.needsSecondFactor())) {
-    return navigateTo('/auth/mfa')
   }
 
   if (to.meta.roles && !to.meta.roles.includes(auth.role!)) {

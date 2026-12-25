@@ -3,6 +3,14 @@ import { defineStore } from 'pinia'
 import type { Profile } from '#shared/types'
 
 export const useAuthStore = defineStore('auth', () => {
+  // What this backend offers, so one set of pages serves them all.
+  const can = {
+    /** sign-up names an organisation, and data belongs to it */
+    tenants: true,
+    /** changing a password, or two-factor login, asks for the current password again */
+    currentPassword: false,
+    oauth: ['github', 'google'] as ('github' | 'google')[],
+  }
   // useSupabaseUser() holds the JWT payload (sub = user id).
   const user = useSupabaseUser()
   const supabase = useSupabaseClient()
@@ -107,7 +115,7 @@ export const useAuthStore = defineStore('auth', () => {
     if (error) throw error
   }
 
-  async function updatePassword(password: string) {
+  async function updatePassword(password: string, _current?: string) {
     const { error } = await supabase.auth.updateUser({ password })
     if (error) throw error
   }
@@ -151,6 +159,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   return {
+    can,
     user,
     profile,
     role,

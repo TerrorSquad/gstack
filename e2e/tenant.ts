@@ -1,3 +1,6 @@
+// Everything the browser tests ask of the database. A project on another database replaces this file.
+import type { APIRequestContext } from '@playwright/test'
+
 import { createClient } from '@supabase/supabase-js'
 import { config } from 'dotenv'
 
@@ -21,4 +24,26 @@ export async function newTenantAdmin(password: string): Promise<string> {
   })
   if (error) throw error
   return email
+}
+
+/** The admin the specs share; the seed makes this one. */
+export async function ensureAdmin(): Promise<void> {}
+
+export async function userOf(email: string) {
+  const { data, error } = await adminDb().from('profiles').select('*').eq('email', email).single()
+  if (error) throw error
+  return { name: data.full_name, avatarUrl: data.avatar_url }
+}
+
+export const canSignIn = async (email: string, password: string) =>
+  !(await adminDb().auth.signInWithPassword({ email, password })).error
+
+/** The token in the reset mail, once it arrives: local Supabase keeps its mail in Mailpit. */
+export async function resetToken(email: string, request: APIRequestContext): Promise<string> {
+  const mail = 'http://127.0.0.1:54324/api/v1'
+  const found = await (await request.get(`${mail}/search?query=to:${email}`)).json()
+  const id = found.messages[0]?.ID
+  if (!id) return ''
+  const { HTML } = await (await request.get(`${mail}/message/${id}`)).json()
+  return /token_hash=([^&"]+)/.exec(HTML)?.[1] ?? ''
 }

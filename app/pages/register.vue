@@ -5,7 +5,8 @@ const auth = useAuthStore()
 const { t } = useI18n()
 
 const step = ref(1)
-const STEPS = 2
+// without organisations there is one step: the person
+const STEPS = auth.can.tenants ? 2 : 1
 
 const fullName = ref('')
 const email = ref('')
@@ -48,7 +49,8 @@ function goNext() {
     error.value = t('register.passwordMismatch')
     return
   }
-  step.value = 2
+  if (auth.can.tenants) step.value = 2
+  else void submit()
 }
 
 function goBack() {
@@ -59,7 +61,7 @@ function goBack() {
 async function submit() {
   error.value = ''
   const company = companyName.value.trim()
-  if (!company) {
+  if (auth.can.tenants && !company) {
     error.value = t('register.error')
     return
   }
@@ -130,7 +132,9 @@ async function resend() {
           <PasswordInput v-model="confirmPassword" autocomplete="new-password" required />
         </UFormField>
         <UAlert v-if="error" color="error" :title="error" />
-        <UButton type="submit" block size="lg">{{ $t('register.next') }}</UButton>
+        <UButton type="submit" block size="lg" :loading="loading">
+          {{ auth.can.tenants ? $t('register.next') : $t('register.submit') }}
+        </UButton>
       </form>
 
       <!-- Step 2: organisation -->

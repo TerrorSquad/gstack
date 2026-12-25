@@ -3,6 +3,9 @@
 const { t } = useI18n()
 const toast = useToast()
 const twoFactor = useTwoFactor()
+const auth = useAuthStore()
+// asked for again by backends that want it before two-factor login is changed
+const password = ref('')
 const factorId = ref<string | null>(null) // verified factor
 const pending = ref<{ id: string; qr: string; secret: string } | null>(null)
 const code = ref('')
@@ -19,7 +22,7 @@ async function load() {
 // Ten one-time codes for when the phone is lost.
 async function newCodes() {
   try {
-    freshCodes.value = await twoFactor.newRecoveryCodes()
+    freshCodes.value = await twoFactor.newRecoveryCodes(password.value)
     codesLeft.value = freshCodes.value.length
   } catch (e) {
     error.value = message(e)
@@ -30,7 +33,7 @@ onMounted(load)
 async function start() {
   error.value = ''
   try {
-    pending.value = await twoFactor.enroll()
+    pending.value = await twoFactor.enroll(password.value)
   } catch (e) {
     error.value = message(e)
   }
@@ -55,7 +58,7 @@ async function confirm() {
 async function disable() {
   if (!factorId.value) return
   try {
-    await twoFactor.disable(factorId.value)
+    await twoFactor.disable(factorId.value, password.value)
   } catch (e) {
     error.value = message(e)
     return
@@ -69,6 +72,17 @@ async function disable() {
   <UCard data-testid="mfa-section">
     <h2 class="mb-1 font-semibold">{{ t('mfa.sectionTitle') }}</h2>
     <p class="mb-3 text-sm text-muted">{{ t('mfa.sectionBody') }}</p>
+    <UFormField
+      v-if="auth.can.currentPassword && !pending"
+      :label="t('account.currentPassword')"
+      class="mb-3 max-w-xs"
+    >
+      <PasswordInput
+        v-model="password"
+        autocomplete="current-password"
+        data-testid="mfa-password"
+      />
+    </UFormField>
     <div v-if="factorId" class="flex items-center gap-3">
       <UBadge color="success" variant="subtle" icon="i-lucide-shield-check" data-testid="mfa-on">{{
         t('mfa.on')

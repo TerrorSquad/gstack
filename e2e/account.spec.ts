@@ -2,20 +2,14 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { PASSWORD } from '../scripts/seed/fixtures'
 import { login, SIGNED_OUT } from './auth'
-import { adminDb, newTenantAdmin } from './tenant'
+import { canSignIn, newTenantAdmin, resetToken, userOf } from './tenant'
+// strip:supabase
+import { adminDb } from './tenant'
+// /strip:supabase
 
 test.use({ storageState: SIGNED_OUT })
 
 const NEW_PASSWORD = 'Changed123!Changed'
-
-const profileOf = async (email: string) => {
-  const { data, error } = await adminDb().from('profiles').select('*').eq('email', email).single()
-  if (error) throw error
-  return data
-}
-
-const signIn = (email: string, password: string) =>
-  adminDb().auth.signInWithPassword({ email, password })
 
 const open = async (page: Page, path: string) => {
   await page.goto(path)
@@ -40,7 +34,14 @@ const setPasswordThere = async (page: Page) => {
   await expect(page.getByText(/at least 12|najmanje 12/)).toBeVisible()
   await fillPasswords(page, NEW_PASSWORD)
   await save.click()
-  await expect(page).toHaveURL(/\/dashboard/)
+  // signed in again, or asked to
+  await expect(page).toHaveURL(/\/(dashboard|login)/)
+}
+
+/** Some backends ask for the current password too. */
+const fillCurrent = async (page: Page, password: string) => {
+  const field = page.getByLabel(/^(Current password|Trenutna lozinka)/).last()
+  if (await field.isVisible()) await field.fill(password)
 }
 
 test('account page: name, avatar, email and password', async ({ page }) => {
@@ -51,7 +52,7 @@ test('account page: name, avatar, email and password', async ({ page }) => {
   await page.getByLabel(/Full name|Ime i prezime/).fill('Renamed Admin')
   await page.getByRole('button', { name: /^(Save|Sačuvaj)$/ }).click()
   await expect(page.getByText(/^(Saved\.|Sačuvano\.)$/).first()).toBeVisible()
-  expect((await profileOf(email)).full_name).toBe('Renamed Admin')
+  expect((await userOf(email)).name).toBe('Renamed Admin')
   // on screen at once, not only after a reload
   await expect(page.getByText('Renamed Admin').first()).toBeVisible()
 
@@ -64,8 +65,9 @@ test('account page: name, avatar, email and password', async ({ page }) => {
     ),
   })
   await expect(page.getByText(/Avatar updated|Avatar je ažuriran/).first()).toBeVisible()
-  expect((await profileOf(email)).avatar_url).toContain('/avatars/')
-  await expect(page.locator('img[src*="/avatars/"]').first()).toBeVisible()
+  const { avatarUrl } = await userOf(email)
+  expect(avatarUrl).toBeTruthy()
+  await expect(page.locator(`img[src="${avatarUrl}"]`).first()).toBeVisible()
 
   await page.getByLabel(/New email|Novi email/).fill(`moved-${email}`)
   await page.getByRole('button', { name: /Update email|Ažuriraj email/ }).click()
@@ -76,10 +78,11 @@ test('account page: name, avatar, email and password', async ({ page }) => {
   await page.getByRole('button', { name: /Update password|Ažuriraj lozinku/ }).click()
   await expect(page.getByText(/at least 12|najmanje 12/).first()).toBeVisible()
 
+  await fillCurrent(page, PASSWORD)
   await fillPasswords(page, NEW_PASSWORD)
   await page.getByRole('button', { name: /Update password|Ažuriraj lozinku/ }).click()
   await expect(page.getByText(/Password updated|Lozinka je ažurirana/).first()).toBeVisible()
-  expect((await signIn(email, NEW_PASSWORD)).error).toBeNull()
+  expect(await canSignIn(email, NEW_PASSWORD)).toBe(true)
 })
 
 test('forgotten password: the mailed link sets a new one', async ({ page, request }) => {
@@ -89,36 +92,27 @@ test('forgotten password: the mailed link sets a new one', async ({ page, reques
   await page.getByRole('button', { name: /Send link|Pošalji link/ }).click()
   await expect(page.getByText(/we sent a reset link|poslali smo link/)).toBeVisible()
 
-  // local Supabase keeps its mail in Mailpit
-  const mail = 'http://127.0.0.1:54324/api/v1'
   let token = ''
-  await expect
-    .poll(async () => {
-      const found = await (await request.get(`${mail}/search?query=to:${email}`)).json()
-      const id = found.messages[0]?.ID
-      if (!id) return ''
-      const { HTML } = await (await request.get(`${mail}/message/${id}`)).json()
-      token = /token_hash=([^&"]+)/.exec(HTML)?.[1] ?? ''
-      return token
-    })
-    .not.toBe('')
+  await expect.poll(async () => (token = await resetToken(email, request))).not.toBe('')
 
   await open(page, `/auth/set-password?token_hash=${token}&type=recovery`)
   await expect(page).toHaveURL(/\/auth\/set-password$/) // the token was accepted
   await setPasswordThere(page)
-  expect((await signIn(email, NEW_PASSWORD)).error).toBeNull()
+  expect(await canSignIn(email, NEW_PASSWORD)).toBe(true)
 })
 
+// strip:supabase
 test('invite-style link: the session in the address is adopted', async ({ page }) => {
   const email = await newTenantAdmin(PASSWORD)
-  const { data, error } = await signIn(email, PASSWORD)
+  const { data, error } = await adminDb().auth.signInWithPassword({ email, password: PASSWORD })
   if (error) throw error
   const { access_token, refresh_token } = data.session
   await open(page, `/auth/set-password#access_token=${access_token}&refresh_token=${refresh_token}`)
   await expect(page).toHaveURL(/\/auth\/set-password$/)
   await setPasswordThere(page)
-  expect((await signIn(email, NEW_PASSWORD)).error).toBeNull()
+  expect(await canSignIn(email, NEW_PASSWORD)).toBe(true)
 })
+// /strip:supabase
 
 test('one other device can be signed out', async ({ page, browser }) => {
   const email = await newTenantAdmin(PASSWORD)
@@ -135,10 +129,16 @@ test('one other device can be signed out', async ({ page, browser }) => {
   await expect(page.getByTestId('session-row')).toHaveCount(1)
 })
 
+// strip:supabase
 test('the bell names who wrote which note', async ({ page }) => {
   const email = await newTenantAdmin(PASSWORD)
-  const me = await profileOf(email)
   const db = adminDb()
+  const { data: me, error: mine } = await db
+    .from('profiles')
+    .select('*')
+    .eq('email', email)
+    .single()
+  if (mine) throw mine
   const note = await db
     .from('notes')
     .insert({ tenant_id: me.tenant_id, user_id: me.id, title: 'Rings the bell', body: '' })
@@ -161,6 +161,7 @@ test('the bell names who wrote which note', async ({ page }) => {
     page.getByText(/E2E Admin (created a note|je kreirao\/la belešku): Rings the bell/),
   ).toBeVisible()
 })
+// /strip:supabase
 
 test('deleting the account ends it', async ({ page }) => {
   const email = await newTenantAdmin(PASSWORD)
@@ -169,12 +170,17 @@ test('deleting the account ends it', async ({ page }) => {
   await page.getByRole('button', { name: /^(Delete account|Obriši nalog)$/ }).click()
   await page.getByRole('button', { name: /^(Confirm|Potvrdi)$/ }).click()
   await expect(page).not.toHaveURL(/\/account/)
-  expect((await signIn(email, PASSWORD)).error).not.toBeNull()
+  expect(await canSignIn(email, PASSWORD)).toBe(false)
 })
 
-test('health and the notification hook answer', async ({ request }) => {
+test('health answers', async ({ request }) => {
   expect(await (await request.get('/api/health')).json()).toMatchObject({ status: 'ok', db: 'ok' })
+})
+
+// strip:supabase
+test('the notification hook takes nothing without its secret', async ({ request }) => {
   // without the shared secret the hook takes nothing
   const hook = await request.post('/api/hooks/notification-email', { data: {} })
   expect(hook.status()).toBe(401)
 })
+// /strip:supabase
