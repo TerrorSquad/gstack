@@ -18,8 +18,6 @@ const confirmSent = ref(false)
 const resending = ref(false)
 const resent = ref(false)
 
-const PASSWORD_MIN = 12 // NIST SP 800-63B
-
 const panelProps = computed(() =>
   step.value === 1
     ? {

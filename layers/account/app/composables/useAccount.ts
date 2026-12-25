@@ -9,7 +9,7 @@ export function useAccount() {
       .update({ full_name: fullName })
       .eq('id', auth.profile!.id)
     if (error) throw error
-    await auth.ensureProfile()
+    await auth.ensureProfile({ fresh: true })
   }
 
   async function uploadAvatar(file: File) {
@@ -21,7 +21,7 @@ export function useAccount() {
     // Cache-bust so the new image shows immediately.
     const url = `${data.publicUrl}?t=${Date.now()}`
     await supabase.from('profiles').update({ avatar_url: url }).eq('id', auth.profile!.id)
-    await auth.ensureProfile()
+    await auth.ensureProfile({ fresh: true })
   }
 
   /** Takes effect once the person confirms it from their mail. */

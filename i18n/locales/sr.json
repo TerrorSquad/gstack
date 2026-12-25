@@ -13,7 +13,7 @@
   "account.newEmail": "Novi email",
   "account.newPassword": "Nova lozinka",
   "account.passwordMismatch": "Lozinke se ne poklapaju.",
-  "account.passwordTooShort": "Lozinka mora imati najmanje 8 karaktera.",
+  "account.passwordTooShort": "Lozinka mora imati najmanje {min} karaktera.",
   "account.passwordUpdated": "Lozinka je ažurirana.",
   "account.profileSection": "Profil",
   "account.role": "Uloga",
@@ -310,7 +310,7 @@
   "setPassword.submit": "Sačuvaj lozinku",
   "setPassword.subtitle": "Izaberite novu lozinku.",
   "setPassword.title": "Postavite lozinku",
-  "setPassword.tooShort": "Lozinka mora imati najmanje 8 karaktera.",
+  "setPassword.tooShort": "Lozinka mora imati najmanje {min} karaktera.",
   "theme.dark": "Tamna tema",
   "theme.label": "Tema",
   "theme.light": "Svetla tema"
