@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "assets": "kit-assets",
     "build": "nuxt build",
     "check:d1": "tsx scripts/check-set.ts d1",
     "check:no-data": "tsx scripts/check-set.ts none",
@@ -25,6 +26,7 @@
     "lint:guards": "kit-check",
     "lint:i18n": "kit-check i18n i18nKeys",
     "lint:i18n-keys": "kit-check i18nKeys",
+    "look": "kit-serve e2e -- kit-look",
     "monkey": "MONKEY=1 playwright test --project=monkey --no-deps",
     "postinstall": "nuxt prepare",
     "prepare": "command -v forge >/dev/null && forge install >/dev/null || echo \"forge not found: git hooks (format, lint, i18n, guards) are NOT installed\"",
@@ -33,6 +35,7 @@
     "seed": "tsx --env-file=.env scripts/seed/seed.ts",
     "serve:built": "node .output/server/index.mjs",
     "setup": "tsx --env-file-if-exists=.env scripts/setup.ts",
+    "ship": "kit-ship",
     "size": "kit-size",
     "smoke:prod": "playwright test -c playwright.prod.config.ts",
     "supabase": "supabase",

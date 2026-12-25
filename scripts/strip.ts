@@ -601,6 +601,15 @@ ${RUN[data].join('\n')}
 
 \`pnpm verify\` runs everything that must be green before a merge.
 
+## Make it yours
+
+The colours, fonts and logo are in \`layers/ui\` (\`DESIGN.md\`, Rebranding); the \`product-branding\` skill helps choose
+them, and \`pnpm assets\` draws the icons from \`public/favicon.svg\`. \`pnpm look\` photographs every screen.
+
+## Never
+
+List here what this app will never do (no tracking, nothing sent without a click, ...), so people can hold it to it.
+
 ## Deploy
 
 ${data === 'none' && host === 'cloudflare' ? CLOUDFLARE_SITE : DEPLOY[data].replace('SLUG', slug)}
