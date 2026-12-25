@@ -73,4 +73,13 @@ test('two-factor login', async ({ page }) => {
   await page.getByTestId('mfa-recover').click()
   await expect(page).toHaveURL(/\/account/)
   await expect(page.getByTestId('mfa-enable')).toBeVisible() // authenticator removed: set up a new one
+
+  // and it can be turned on again, then off
+  await page.waitForLoadState('networkidle')
+  await page.getByTestId('mfa-enable').click()
+  const again = (await page.getByTestId('mfa-secret').innerText()).trim()
+  await page.getByTestId('mfa-enroll-code').fill(await freshCode(page, again, used))
+  await page.getByTestId('mfa-confirm').click()
+  await page.getByTestId('mfa-disable').click()
+  await expect(page.getByTestId('mfa-enable')).toBeVisible()
 })

@@ -29,7 +29,7 @@ export default defineConfig({
     {
       // Authenticated feature flows using the saved admin (Acme) session.
       name: 'app',
-      testMatch: /(feedback|notes|mfa|sessions|prefs|layout|api-keys)\.spec\.ts/,
+      testMatch: /(feedback|notes|mfa|sessions|prefs|layout|api-keys|account)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth.json' },
       dependencies: ['setup'],
     },
@@ -74,12 +74,13 @@ export default defineConfig({
     url: 'http://localhost:3010/login',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    // Enable feedback so the widget + admin page render in the app project.
+    // Enable feedback and the bell, so the specs can reach them.
     env: {
       NUXT_IGNORE_LOCK: '1',
       PORT: '3010',
       NITRO_PORT: '3010',
       NUXT_PUBLIC_FEEDBACK_ENABLED: 'true',
+      NUXT_PUBLIC_NOTIFICATIONS_ENABLED: 'true',
       NUXT_PUBLIC_SHOW_DEMO_ACCOUNTS: 'true',
     },
   },
