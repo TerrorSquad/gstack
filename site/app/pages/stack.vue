@@ -24,7 +24,7 @@ const freeForever = computed(() => [
   'i18n, accessibility checks and the test suite',
 ])
 
-const setupSnippet = `$ pnpm setup
+const setupSnippet = `$ pnpm run setup
 
   Which subsystems do you want?
   ◉ Feedback widget      (no account needed)
@@ -34,7 +34,7 @@ const setupSnippet = `$ pnpm setup
 
   wrote .env
 
-$ pnpm doctor
+$ pnpm run doctor
   ✓ supabase        4 vars set
   ✓ feedback        enabled, no keys required
   ! notifications   disabled`

@@ -4,8 +4,8 @@ import { integrations } from '#manifest'
  * Marries the starter's subsystem manifest to this site's editorial copy.
  *
  * The split matters. FACTS — flag name, category, whether a subsystem needs
- * external keys — come from `scripts/integrations.ts`, the file `pnpm setup`
- * and `pnpm doctor` already read. PROSE lives here, because "what does turning
+ * external keys — come from `scripts/integrations.ts`, the file `pnpm run setup`
+ * and `pnpm run doctor` already read. PROSE lives here, because "what does turning
  * this on actually give me" is marketing copy, not configuration.
  *
  * Before this existed the docs table was hand-maintained and had already

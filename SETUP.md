@@ -48,7 +48,7 @@ Put the Vercel functions in the same region as the database (`nitro.vercel.funct
 
 - `pnpm vercel:keys <project-ref>` copies the hosted Supabase keys into Vercel without printing them.
 - Set `NUXT_CSURF_ENCRYPT_SECRET` (exactly 32 characters: `openssl rand -base64 24`) and `NUXT_APP_SECRET`
-  (32+: `openssl rand -base64 32`; OG images 500 without it) on Vercel. `pnpm doctor` checks both.
+  (32+: `openssl rand -base64 32`; OG images 500 without it) on Vercel. `pnpm run doctor` checks both.
 - `pnpm deploy:prod` pushes migrations, deploys, and runs `pnpm smoke:prod` against `SMOKE_URL`: health, the
   public pages without console errors or raw i18n keys, the OG image, and a round trip to hosted auth.
 

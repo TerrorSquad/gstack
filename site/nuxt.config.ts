@@ -20,7 +20,7 @@ export default defineNuxtConfig({
 
   devtools: { enabled: true },
 
-  // The starter's subsystem manifest — the same file pnpm setup and pnpm doctor
+  // The starter's subsystem manifest — the same file pnpm run setup and pnpm run doctor
   // read. The docs table and /stack derive their FACTS from it (flag names,
   // categories, which keys are required) so they can't drift the way the
   // hand-maintained table did. It lives outside this project on purpose: the

@@ -86,10 +86,10 @@ async function main() {
   writeFileSync(ENV_PATH, next)
 
   consola.success(`Wrote ${ENV_PATH}. Enabled: ${picks.length ? picks.join(', ') : '(none)'}.`)
-  consola.info('Fill in the stubbed blanks, then run `pnpm doctor` to verify.')
+  consola.info('Fill in the stubbed blanks, then run `pnpm run doctor` to verify.')
 }
 
-// Only run the CLI when executed directly (`pnpm setup`), not when imported by
+// Only run the CLI when executed directly (`pnpm run setup`), not when imported by
 // the test. import.meta.main is set by tsx/Node for the entry module.
 if (import.meta.main) {
   main().catch((e) => {

@@ -1,5 +1,5 @@
 import { consola } from 'consola'
-// `pnpm doctor` — config sanity + pre-deploy preflight. Reports which subsystems
+// `pnpm run doctor` — config sanity + pre-deploy preflight. Reports which subsystems
 // are on/off and flags anything half-wired (a subsystem enabled but missing the
 // keys it needs to work). Pure env inspection, no network calls. Loads .env if
 // present (local); in CI/prod it reads the real process env. Exits non-zero when a
@@ -8,6 +8,7 @@ import { consola } from 'consola'
 // local env without erroring in CI/prod where there's no .env file.
 import process from 'node:process'
 
+import { shadowed } from './env-shadow'
 import { integrations } from './integrations'
 
 const env = process.env
@@ -34,6 +35,8 @@ for (const k of [
   if (has(k)) ok(k)
   else fail(`${k} is not set`)
 }
+
+shadowed(env).forEach(warn)
 
 consola.log('')
 consola.info('Security')
@@ -86,7 +89,7 @@ else if (bsToken || bsUrl)
 else info('BetterStack off')
 
 // Flag-gated subsystems, checked generically from the shared manifest so this
-// script and `pnpm setup` never drift. Bespoke pairings (OAuth, BetterStack)
+// script and `pnpm run setup` never drift. Bespoke pairings (OAuth, BetterStack)
 // stay hand-written above; anything with a plain flag + required/optional keys
 // lives in scripts/integrations.ts.
 for (const it of integrations) {

@@ -55,7 +55,7 @@ gh repo create my-app --template TerrorSquad/gstack --private --clone
 cd my-app            # or hit "Use this template" on GitHub
 
 pnpm install
-pnpm setup          # pick your integrations; writes .env
+pnpm run setup      # pick your integrations; writes .env
 pnpm supabase start # local Postgres + Auth (needs Docker)
 pnpm db:reset       # migrate + seed a demo tenant
 pnpm dev            # http://localhost:3000
@@ -131,7 +131,7 @@ Supabase runs locally in Docker.
 Six more — OAuth, notifications, analytics, the onboarding tour, error tracking
 and log forwarding — are on :u-button{to="/stack" variant="link" class="!p-0" label="the stack page"}.
 
-`pnpm setup` writes the flags, `pnpm doctor` verifies them, and both read the
+`pnpm run setup` writes the flags, `pnpm run doctor` verifies them, and both read the
 same manifest — so a subsystem can't be half-configured without one of them
 saying so.
 
