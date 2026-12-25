@@ -283,3 +283,42 @@ await soak(page, { rounds: 8, steps: 50 }) // Chromium: fails when heap, DOM nod
 
 It stays on the app's own address and never follows downloads or new-tab links. Mark what it must not touch with
 `data-monkey="skip"`.
+
+## kit-linux
+
+Runs a command inside Playwright's Linux image of the installed version, so screenshots and browser tests come out the
+same on a Mac as in CI.
+
+```sh
+kit-linux -- pnpm exec playwright test --project=visual --update-snapshots
+```
+
+Needs Docker. The repository is mounted as it is; `node_modules`, `.nuxt` and `.data` are volumes of the checkout's
+own. `linux/amd64` by default, as hosted CI is (`--platform linux/arm64` is faster on an Apple chip). A dev server or a
+database on your machine is at `host.docker.internal`, not `localhost`, from in there.
+
+## kit-ship
+
+From a finished branch to the live site, stopping at the first thing that fails: the checks, pull request, merge,
+version tag, deploy, and a look at what is live.
+
+```ts
+ship: {
+  deploy: 'pnpm cf:deploy',
+  live: 'https://example.com/api/health', // its answer must contain the new version
+  into: ['development', 'main'],          // default ['main']
+  // check: 'pnpm test',                  // default: the `verify` steps
+  // ci: true,                            // wait for the pull request's CI checks
+  // skipCi: true,                        // [skip ci] in what kit-ship commits and merges
+  // release: true,                       // a GitHub release for the tag
+},
+```
+
+```sh
+kit-ship "Title of the change" --dry-run   # which version, which way
+kit-ship "Title of the change"
+```
+
+The version is the one in `package.json` if it has no tag yet; otherwise it is bumped from the commit messages (`feat`
+raises the minor number, a breaking change the major one, before 1.0 the minor one; anything else the patch). Needs
+`gh`, a clean tree, and a branch that has the latest of the one it goes into.
