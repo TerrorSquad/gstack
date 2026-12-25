@@ -37,7 +37,7 @@ The second part says how each is held, and whether this project already has it.
 | Every text is a key in every language                      | `kit-check` i18n                             | has it                                  |
 | Size budget                                                | `pnpm size`                                  | has it                                  |
 | Confirm before destroying                                  | `useConfirm`                                 | has it                                  |
-| Screens photographed and looked at after visual work       | `kit-look`                                   | add                                     |
+| Screens photographed and looked at after visual work       | `pnpm look`                                  | has it                                  |
 | Buttons lock while their click is working                  | `UTheme` in `app.vue`, a browser test        | has it                                  |
 | Drafts survive a reload                                    | `useDraft`, a browser test                   | has it, on notes and feedback           |
 | Undo after delete                                          | `useUndoableDelete`, a browser test          | has it, on notes                        |

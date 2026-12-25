@@ -1,5 +1,10 @@
+// strip:data
+import type { Page } from '@playwright/test'
 // What `kit-test` runs, and for which changes. See packages/kit/README.md.
 import type { Config } from 'gstack-kit/config'
+
+import { existsSync, readFileSync } from 'node:fs'
+// /strip:data
 
 // where the browser tests' server listens; E2E_PORT moves it, so two checkouts can test at once
 const port = process.env.E2E_PORT ?? '3010'
@@ -8,7 +13,61 @@ let warm = '/'
 warm = '/login' // the heaviest page: the dev server compiles it before the first spec
 // /strip:data
 
+// strip:data
+// a screen behind sign-in, with the session `pnpm test:e2e` saved
+const signedIn = (path: string) => ({
+  name: path.slice(1).replaceAll('/', '-'),
+  open: async (page: Page) => {
+    if (existsSync('e2e/.auth.json')) {
+      await page.context().addCookies(JSON.parse(readFileSync('e2e/.auth.json', 'utf8')).cookies)
+    }
+    await page.goto(path)
+  },
+})
+// /strip:data
+
 export default {
+  // `pnpm look`: every screen in both themes into .kit-look/ (sheet.png); `PHONE=1 pnpm look` at phone width.
+  // Add a screen when you add a page.
+  screens: {
+    url: `http://localhost:${port}`,
+    viewport: process.env.PHONE ? { width: 360, height: 780 } : undefined,
+    list: [
+      { name: 'home', open: '/' },
+      // strip:pricing
+      '/pricing',
+      // /strip:pricing
+      '/contact',
+      // strip:docs
+      '/docs',
+      // /strip:docs
+      // strip:changelog
+      '/changelog',
+      // /strip:changelog
+      // strip:roadmap
+      '/roadmap',
+      // /strip:roadmap
+      // strip:data
+      '/login',
+      '/register',
+      signedIn('/dashboard'),
+      signedIn('/notes'),
+      signedIn('/notes/new'),
+      signedIn('/account'),
+      // strip:admin
+      signedIn('/admin'),
+      // /strip:admin
+      // /strip:data
+    ],
+  },
+
+  // `pnpm ship "Title"`: checks, pull request, merge, tag, deploy, and a look that the new version is live.
+  ship: {
+    deploy: 'pnpm deploy:prod',
+    // the address of the live site: its pages carry the version
+    live: '',
+  },
+
   // What `kit-check` looks for. Rules of this project alone go in `forbid` and `require`.
   checks: {
     forbid: [

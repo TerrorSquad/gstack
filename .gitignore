@@ -46,3 +46,5 @@ coverage/
 .wrangler
 # Cloudflare's `cf` (a plain site): what it uploads
 .cloudflare
+# `pnpm look`
+.kit-look
