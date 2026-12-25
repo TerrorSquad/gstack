@@ -45,6 +45,34 @@ export default {
     ],
   },
 
+  // The dev server the browser tests use: `pnpm e2e:server` (re)starts it, and playwright.config.ts takes its env.
+  serve: {
+    e2e: {
+      run: 'pnpm dev --port 3010',
+      url: 'http://localhost:3010/login',
+      env: {
+        NUXT_IGNORE_LOCK: '1',
+        PORT: '3010',
+        NITRO_PORT: '3010',
+        // feedback and the bell are off by default; the specs need to reach them
+        NUXT_PUBLIC_FEEDBACK_ENABLED: 'true',
+        NUXT_PUBLIC_NOTIFICATIONS_ENABLED: 'true',
+        NUXT_PUBLIC_SHOW_DEMO_ACCOUNTS: 'true',
+      },
+      // a long-running dev server's cache can serve modules that are gone
+      clear: ['node_modules/.cache/vite'],
+    },
+  },
+  // Everything green before a merge (`pnpm verify`). Needs the local database up and seeded.
+  verify: [
+    'pnpm lint',
+    'pnpm typecheck',
+    'pnpm test',
+    'pnpm --filter gstack-kit test',
+    'pnpm check:no-data',
+    { serve: 'e2e', run: ['pnpm test:e2e'] },
+  ],
+
   // What `kit-test` runs.
   alias: { '~': 'app', '@': 'app', '#shared': 'shared' },
   everything: ['package.json', 'pnpm-lock.yaml', '*.config.*', 'tsconfig.json', 'i18n/**'],

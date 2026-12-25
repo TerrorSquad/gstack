@@ -135,7 +135,26 @@ export interface Screens {
   out?: string
 }
 
+export interface Server {
+  /** The command that serves, run by the shell at the root of the repository. */
+  run: string
+  /** Up when this answers. */
+  url: string
+  env?: Record<string, string>
+  /** Folders removed before it starts, e.g. a bundler's cache. */
+  clear?: string[]
+  /** Seconds to wait for the first answer. Default 180. */
+  wait?: number
+}
+
+/** A command; commands to run side by side; or steps that need a server from `serve`. */
+export type VerifyStep = string | string[] | { serve: string; run: VerifyStep[] }
+
 export interface Config {
+  /** Servers `kit-serve` and `kit-verify` can start, by name. */
+  serve?: Record<string, Server>
+  /** Everything that must be green before a merge, in order. */
+  verify?: VerifyStep[]
   /** What to compare with. Default: origin/main, else main. */
   base?: string
   /** Import prefixes of the project, e.g. `{ '~': 'app' }`. */

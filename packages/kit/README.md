@@ -225,3 +225,46 @@ than its own name.
 `kit-flatten-json <files>` rewrites locale files as flat, sorted JSON. For a pre-commit hook.
 
 `pnpm test` here type-checks and runs the package's own tests.
+
+## kit-serve
+
+Starts a server in the background, waits until it answers, and stops it with everything it started.
+
+```ts
+serve: {
+  e2e: { run: 'pnpm dev --port 3010', url: 'http://localhost:3010/login', env: { PORT: '3010' }, clear: ['node_modules/.vite'] },
+},
+```
+
+```sh
+kit-serve start e2e                     # (re)start, and leave it running
+kit-serve stop e2e
+kit-serve e2e -- playwright test        # start, run, stop
+```
+
+It refuses when something else already answers at the address: that could be an old build.
+
+## kit-verify
+
+Everything that must be green before a merge. It stops at the first step that fails.
+
+```ts
+verify: [
+  'pnpm typecheck',
+  ['pnpm test', 'pnpm lint'],                                          // side by side
+  { serve: 'e2e', run: [['playwright test --project=app', 'playwright test --project=a11y']] },
+],
+```
+
+## kit-static
+
+`kit-static dist --base /game/ --port 3120` serves a built folder from a subfolder, to test a build the way some hosts
+serve it.
+
+## Temporary folders in tests
+
+```ts
+import { tempDir } from 'gstack-kit/tmp'
+
+const dir = tempDir('my-test-') // removed when the test process ends
+```
