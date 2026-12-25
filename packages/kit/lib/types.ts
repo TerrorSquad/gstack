@@ -150,11 +150,32 @@ export interface Server {
 /** A command; commands to run side by side; or steps that need a server from `serve`. */
 export type VerifyStep = string | string[] | { serve: string; run: VerifyStep[] }
 
+export interface Ship {
+  /** The command that deploys what is checked out. */
+  deploy: string
+  /** An address whose answer contains the version once the deploy is live, e.g. a health endpoint. */
+  live: string
+  /** Branches a change goes through, in order; the last is the released one. Default ['main']. */
+  into?: string[]
+  /** Checks before anything is pushed. Default: the `verify` steps. */
+  check?: string
+  /** Wait for the pull request's CI checks before merging. */
+  ci?: boolean
+  /** Put [skip ci] in the commits and merges kit-ship makes, where CI must not run. */
+  skipCi?: boolean
+  /** Also create a GitHub release for the tag. */
+  release?: boolean
+  /** Seconds to wait for the live site to show the version. Default 120. */
+  wait?: number
+}
+
 export interface Config {
   /** Servers `kit-serve` and `kit-verify` can start, by name. */
   serve?: Record<string, Server>
   /** Everything that must be green before a merge, in order. */
   verify?: VerifyStep[]
+  /** How `kit-ship` takes a branch to live. */
+  ship?: Ship
   /** What to compare with. Default: origin/main, else main. */
   base?: string
   /** Import prefixes of the project, e.g. `{ '~': 'app' }`. */

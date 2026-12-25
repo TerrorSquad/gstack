@@ -23,7 +23,19 @@ export function repo(files: Record<string, string>) {
   const git = (...a: string[]) =>
     execFileSync(
       'git',
-      ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.hooksPath=/dev/null', ...a],
+      [
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@t',
+        '-c',
+        'core.hooksPath=/dev/null',
+        '-c',
+        'commit.gpgsign=false',
+        '-c',
+        'tag.gpgsign=false',
+        ...a,
+      ],
       {
         cwd: dir,
         encoding: 'utf8',
