@@ -12,12 +12,17 @@ Nuxt 4 SSR + Supabase (Postgres + Auth) + Nuxt UI v4 + i18n (`en` default, `sr`)
 
 ## Structure (Nuxt Layers — ADR-0005)
 
-Root project = base/shell (app.vue, layouts, auth pages, stores, base components,
+Root project = base/shell (app.vue, layouts, auth pages, base components,
 composables, shared utils, core `server/`). Features are layers the root
 `extends`: `layers/{marketing,notes,admin,account,billing}`. Add a feature = new
 `layers/<name>/` (with a `nuxt.config.ts`) + list it in the root `extends` — or run
 `pnpm gen:layer <name>` (see the `add-layer` skill).
 
+- **`layers/supabase`** holds what talks to the database from the app: the `@nuxtjs/supabase`
+  module, the auth and notifications stores, the row mappers and the data composables
+  (`useNotes`, `useAccount`, …). Pages call those and never the client; a `kit-check` rule
+  keeps it so. A new data composable goes here, not into the feature's layer. `billing` and
+  `admin` exist only with Supabase and keep their own.
 - **`layers/ui`** is the design-system layer — theme tokens + AA overrides
   (`main.css`), Nuxt UI defaults (`app.config.ts`), fonts, and brand chrome
   (`AppLogo`, `ThemeSwitcher`). It's the single source of truth every app extends,
@@ -36,7 +41,7 @@ composables, shared utils, core `server/`). Features are layers the root
 
 `@nuxtjs/supabase` with `redirect: false` — module redirect disabled.
 
-- `app/stores/auth.ts` (`useAuthStore`) — `login()`, `register()`, `logout()`,
+- `layers/supabase/app/stores/auth.ts` (`useAuthStore`) — `login()`, `register()`, `logout()`,
   `ensureProfile()`, `role`, `isAuthenticated`. `profiles.id` **is** the auth user id.
 - `app/middleware/auth.global.ts` — guards every non-`public` route, enforces
   `definePageMeta({ roles })`.
@@ -74,7 +79,7 @@ service role and MUST filter by the tenant `requireApiKey()` returns.
 
 ## Example CRUD (notes)
 
-`layers/notes/app/composables/useNotes.ts` + `layers/notes/app/pages/notes/*` are the reference pattern:
+`layers/supabase/app/composables/useNotes.ts` + `layers/notes/app/pages/notes/*` are the reference pattern:
 a composable with `useAsyncData` + async mutators that `refresh()`. Owner-scoping
 is done by RLS, not app code.
 
@@ -82,7 +87,7 @@ is done by RLS, not app code.
 
 Off by default (`NUXT_PUBLIC_NOTIFICATIONS_ENABLED`). A DB trigger
 (`notify_admins_on_note`) fans a new note out to tenant admins as `notifications`
-rows; `app/stores/notifications.ts` + `NotificationBell.vue` render the feed;
+rows; `useNotificationsStore` (`layers/supabase`) + `NotificationBell.vue` render the feed;
 a Supabase DB webhook → `server/api/hooks/notification-email.post.ts` mirrors each
 row to email via Resend. Keep the whole thing behind the one flag.
 

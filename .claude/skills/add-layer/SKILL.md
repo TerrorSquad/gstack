@@ -9,7 +9,7 @@ metadata:
 # Adding a feature layer
 
 A feature in this repo is a **Nuxt Layer** under `layers/<name>/`, not a folder in
-the root app. The root project is the base/shell (auth, layouts, stores, core
+the root app. The root project is the base/shell (auth pages, layouts, core
 `server/`); each layer owns its own pages/components/composables/server routes and
 is listed in the root `nuxt.config.ts` `extends[]`. See
 `docs/adr/0005-nuxt-layers.md`.
@@ -34,12 +34,14 @@ and prints the line to add. **Then add that line to the root `nuxt.config.ts`
   (`import type { Note } from '#shared/types'`), not a relative path.
 - **i18n stays centralized** in the root `i18n/locales/{en,sr}.json`. Add every new
   key to **both** files (flat dot-keys), then `pnpm lint:i18n`.
+- **Data code goes to `layers/supabase`** (`app/composables/use<Thing>.ts`), not into the
+  feature's own layer. Pages never use the Supabase client; `kit-check` fails if they do.
 - **Security is RLS, not app code.** Scope rows with `tenant_id` + a policy using
   `current_tenant_id()`; page-meta `roles` are UX only. New table/function → add a
   migration in `supabase/migrations/`, then `pnpm db:types`.
 
 ## The reference pattern
 
-`layers/notes/` is the canonical CRUD example: a `useAsyncData` composable
-(`useNotes.ts`) with async mutators that `refresh()`, owner-scoping done by RLS.
+Notes is the canonical CRUD example: pages in `layers/notes/`, and a `useAsyncData`
+composable (`layers/supabase/app/composables/useNotes.ts`) with async mutators that `refresh()`, owner-scoping done by RLS.
 Copy its shape for a new resource.

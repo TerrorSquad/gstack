@@ -2,8 +2,6 @@ import { defineStore } from 'pinia'
 
 import type { Profile } from '#shared/types'
 
-import { mapProfile } from '~/utils/mappers'
-
 export const useAuthStore = defineStore('auth', () => {
   // useSupabaseUser() holds the JWT payload (sub = user id).
   const user = useSupabaseUser()
@@ -131,6 +129,22 @@ export const useAuthStore = defineStore('auth', () => {
     return true
   }
 
+  /** Signed in with the password, but an authenticator is set up and has not been asked yet. */
+  async function needsSecondFactor() {
+    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+    return data?.nextLevel === 'aal2' && data.currentLevel !== 'aal2'
+  }
+
+  /** The database merges and checks the synced preferences; returns what it kept. */
+  async function savePrefs(partial: Record<string, unknown>) {
+    const { data, error } = await supabase.rpc(
+      'set_ui_prefs' as never,
+      { p_prefs: partial } as never,
+    )
+    if (error) throw error
+    return data as Record<string, unknown> | null
+  }
+
   async function logout() {
     await supabase.auth.signOut()
     profile.value = null
@@ -152,6 +166,8 @@ export const useAuthStore = defineStore('auth', () => {
     updatePassword,
     verifyTotp,
     redeemRecoveryCode,
+    needsSecondFactor,
+    savePrefs,
     logout,
   }
 })

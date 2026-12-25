@@ -21,11 +21,12 @@ foundation); each feature is a layer the root `extends`.
 
 ```
 shared/types/            # layer-agnostic types (#shared alias) — see "Types" below
-app/                     # base: app.vue, layouts, auth pages, stores, base
+app/                     # base: app.vue, layouts, auth pages, base
 server/                  #       components, composables, shared utils, core server
 layers/
+  supabase/   app/stores, app/composables (the data code), app/utils/mappers
   marketing/  app/pages (/,/pricing,/terms,/privacy), app/utils/plans
-  notes/      app/pages/notes, app/composables/useNotes
+  notes/      app/pages/notes
   admin/      app/pages/admin, server/api/admin/*
   account/    app/pages/account, server/api/account/*
 ```
