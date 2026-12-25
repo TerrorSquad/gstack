@@ -91,13 +91,14 @@ headline: Demos
 Two projects, made by one command each
 
 #description
-Both were generated from this template and deployed to Cloudflare. Nothing was written by hand except the names.
+Both were generated from this template and deployed to Cloudflare. By hand: each one's web address and, for the app,
+the id of its database.
 
 #default
 | Demo | Made with |
 | --- | --- |
-| [gstack-site.goranninkovic.com](https://gstack-site.goranninkovic.com) | `pnpm run setup --data none --host cloudflare` |
-| [gstack-app.goranninkovic.com](https://gstack-app.goranninkovic.com) | `pnpm run setup --data d1 --host cloudflare` |
+| [gstack-site.goranninkovic.com](https://gstack-site.goranninkovic.com) | `pnpm run setup --data none --host cloudflare --with all` |
+| [gstack-app.goranninkovic.com](https://gstack-app.goranninkovic.com) | `pnpm run setup --data d1 --host cloudflare --with all` |
 ::
 
 ::u-page-section
