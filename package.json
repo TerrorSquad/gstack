@@ -22,6 +22,7 @@
     "lint:guards": "kit-check",
     "lint:i18n": "kit-check i18n i18nKeys",
     "lint:i18n-keys": "kit-check i18nKeys",
+    "monkey": "MONKEY=1 playwright test --project=monkey --no-deps",
     "postinstall": "nuxt prepare",
     "prepare": "command -v forge >/dev/null && forge install >/dev/null || echo \"forge not found: git hooks (format, lint, i18n, guards) are NOT installed\"",
     "preview": "nuxt preview",

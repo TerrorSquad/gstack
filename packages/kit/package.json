@@ -19,6 +19,10 @@
   "type": "module",
   "exports": {
     "./config": "./lib/types.ts",
+    "./monkey": {
+      "types": "./monkey.d.ts",
+      "default": "./monkey.js"
+    },
     "./tmp": {
       "types": "./tmp.d.ts",
       "default": "./tmp.js"

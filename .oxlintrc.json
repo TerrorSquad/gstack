@@ -39,7 +39,8 @@
         "packages/kit/bin/**",
         "packages/kit/record.js",
         "packages/kit/confirm.js",
-        "packages/kit/tmp.js"
+        "packages/kit/tmp.js",
+        "packages/kit/monkey.js"
       ],
       "rules": { "import/no-unassigned-import": "off" }
     },
