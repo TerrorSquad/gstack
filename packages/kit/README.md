@@ -268,3 +268,18 @@ import { tempDir } from 'gstack-kit/tmp'
 
 const dir = tempDir('my-test-') // removed when the test process ends
 ```
+
+## Monkey walk and soak
+
+Two Playwright helpers. `monkey` clicks and types at random through the app as it is on screen, and fails at the first
+error the page throws, console error or 5xx answer. The same seed against the same app walks the same way again.
+
+```ts
+import { monkey, soak } from 'gstack-kit/monkey'
+
+await monkey(page, { seed: 1, steps: 200, skip: '[data-testid=sign-out]', allow: /expected noise/ })
+await soak(page, { rounds: 8, steps: 50 }) // Chromium: fails when heap, DOM nodes or listeners keep growing
+```
+
+It stays on the app's own address and never follows downloads or new-tab links. Mark what it must not touch with
+`data-monkey="skip"`.

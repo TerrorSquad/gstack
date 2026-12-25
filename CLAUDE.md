@@ -186,6 +186,7 @@ visual-regression baseline — no pixel diffing.
 
 `pnpm verify` runs everything that must be green before a merge (`verify` in `kit.config.ts`).
 `pnpm e2e:server` (re)starts the dev server the browser tests reuse, with their env.
+`pnpm monkey` clicks at random through the signed-in app; not part of `verify`.
 
 ## Docs site (`site/`)
 

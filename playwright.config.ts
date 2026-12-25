@@ -42,6 +42,10 @@ export default defineConfig({
       testMatch: /tenant-isolation\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
+    // Random walks find things, but not the same things every day: run them with `pnpm monkey`, not before a merge.
+    ...(process.env.MONKEY
+      ? [{ name: 'monkey', testMatch: /monkey\.spec\.ts/, use: { ...devices['Desktop Chrome'] } }]
+      : []),
     // README/design screenshots into docs/screenshots/. Opt-in via `pnpm
     // screenshots` (sets SCREENSHOTS) so a bare `pnpm test:e2e` never
     // regenerates PNGs and dirties the working tree.
