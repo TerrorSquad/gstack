@@ -1,0 +1,6 @@
+{
+  "extraKnownMarketplaces": {
+    "upstream-skills": { "source": { "source": "github", "repo": "TerrorSquad/skills" } }
+  },
+  "enabledPlugins": { "web@upstream-skills": true }
+}

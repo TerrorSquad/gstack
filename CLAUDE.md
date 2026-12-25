@@ -203,7 +203,8 @@ adding a subsystem to that manifest without site copy fails the docs build.
 
 Two changelogs: `CHANGELOG.md` is release-please's (**never hand-edit**); the
 user-facing feed is `app/utils/changelog.ts` → `/changelog`. Add a dated entry for
-user-visible changes, one entry per date. See the `changelog` skill.
+user-visible changes, one entry per date. See the `changelog` skill, from the `web`
+plugin of TerrorSquad/skills that `.claude/settings.json` turns on.
 
 ## Formatting / lint
 
