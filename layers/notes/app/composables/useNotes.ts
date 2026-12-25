@@ -10,14 +10,19 @@ export function useNotes() {
     data: notes,
     pending,
     refresh,
-  } = useAsyncData<Note[]>('notes', async () => {
-    const { data, error } = await supabase
-      .from('notes')
-      .select('*')
-      .order('updated_at', { ascending: false })
-    if (error) throw error
-    return (data ?? []).map(mapNote)
-  })
+  } = useAsyncData<Note[]>(
+    'notes',
+    async () => {
+      const { data, error } = await supabase
+        .from('notes')
+        .select('*')
+        .order('updated_at', { ascending: false })
+      if (error) throw error
+      return (data ?? []).map(mapNote)
+      // Empty until the first load: pages read `notes.value` before it returns.
+    },
+    { default: () => [] },
+  )
 
   async function getNote(id: string): Promise<Note | null> {
     const { data, error } = await supabase.from('notes').select('*').eq('id', id).single()
