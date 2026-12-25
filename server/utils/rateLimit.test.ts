@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { hit } from './rateLimit'
+import { clientIp, hit } from './rateLimit'
 
 // Each test uses its own keys, so the module-level window map doesn't leak
 // between them - no reset hook needed.
@@ -36,5 +36,24 @@ describe('rateLimit hit()', () => {
     expect(hit('sweep-trigger', opts, 2000)).toEqual({ ok: true })
     // A previously-expired key now behaves as fresh (was swept / rolled over).
     expect(hit('sweep-0', opts, 2000)).toEqual({ ok: true })
+  })
+})
+
+describe('clientIp', () => {
+  // Cloudflare adds the real address after whatever x-forwarded-for the caller sent
+  it("takes Cloudflare's own header there, not the caller's x-forwarded-for", () => {
+    expect(clientIp(true, '9.9.9.9', '1.2.3.4')).toBe('9.9.9.9')
+  })
+  it('ignores a cf-connecting-ip that Cloudflare did not set', () => {
+    expect(clientIp(false, '1.2.3.4', '9.9.9.9')).toBe('9.9.9.9')
+  })
+})
+
+describe('the in-memory windows', () => {
+  it('stay bounded when every request brings a new key', () => {
+    const opts = { limit: 1, windowMs: 1000 }
+    hit('first', opts, 0)
+    for (let i = 0; i < 20_000; i++) hit(`flood-${i}`, opts, 0)
+    expect(hit('first', opts, 0)).toEqual({ ok: true }) // pushed out, so counted afresh
   })
 })
