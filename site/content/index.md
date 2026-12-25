@@ -1,6 +1,6 @@
 ---
 seo:
-  title: GStack — RLS-first Nuxt + Supabase SaaS starter
+  title: GStack, one Nuxt starter for every web project
   # Two constraints, both from docus's formatOgDescription:
   #  - Stay under its 150-char budget minus the title (~103 here) and do NOT end
   #    in a period, or it truncates back onto a sentence boundary keeping the
@@ -8,7 +8,7 @@ seo:
   #    landing page with no OG card at all. The prerender:generate hook in
   #    nuxt.config.ts fails the build if that recurs.
   #  - It strips commas, so separate clauses with · to keep the card readable.
-  description: Multi-tenant SaaS starter for Nuxt 4 + Supabase · auth · RLS · billing · email · all flag-gated
+  description: Nuxt 4 starter made for agents · a site or an app · Supabase or D1 or no database
 ---
 
 ::u-page-hero
@@ -17,15 +17,15 @@ orientation: horizontal
 class: grid-surface
 ---
 #headline
-Free · MIT · Nuxt 4 · Supabase · Postgres RLS
+Free · MIT · Nuxt 4 · Supabase or Cloudflare D1 · or no database
 
 #title
-Ship multi-tenant SaaS, not scaffolding.
+One starting point for every web project.
 
 #description
-A free, MIT-licensed Nuxt 4 + Supabase starter where access control lives in the
-database, every subsystem is wired but off by default, and one tenant can never
-read another's rows — proven by a test, not a promise.
+A free, MIT-licensed Nuxt 4 starter made for coding agents. Say whether it is a site or an app, where the data
+lives, where it is hosted and which features it keeps; the rest is removed. The rules, the lessons and the checks
+come along, so they are not explained again in every project.
 
 #links
   :::u-button
@@ -56,10 +56,48 @@ cd my-app            # or hit "Use this template" on GitHub
 
 pnpm install
 pnpm run setup      # pick data, hosting and features; removes the rest
-pnpm supabase start # local Postgres + Auth (needs Docker)
-pnpm db:reset       # migrate + seed a demo tenant
-pnpm dev            # http://localhost:3000
+pnpm dev            # http://localhost:3000 (the README it wrote lists the database steps)
 ```
+::
+
+::u-page-section
+---
+headline: Made for agents
+---
+#title
+What you would otherwise repeat
+
+#description
+An agent reads `CLAUDE.md` and finds how to work here, the principles and the traps already met. Rules that a
+machine can check are checks, run by a git hook and by `pnpm verify`, so they do not depend on being read.
+
+#default
+| Written down | Held by |
+| --- | --- |
+| Ask only what changes the result, say what was not run | `CLAUDE.md` |
+| What is typed survives a reload; a delete can be undone | composables, with browser tests |
+| Colours from tokens, both themes readable | `pnpm lint:guards`, axe |
+| Every page reachable by keyboard | Ctrl+K, from the same list as the sidebar |
+| A new route refuses strangers | a test that asks every route signed out |
+| Screens are looked at after visual work | `pnpm look` |
+| From a branch to the live site | `pnpm ship` |
+::
+
+::u-page-section
+---
+headline: Demos
+---
+#title
+Two projects, made by one command each
+
+#description
+Both were generated from this template and deployed to Cloudflare. Nothing was written by hand except the names.
+
+#default
+| Demo | Made with |
+| --- | --- |
+| [gstack-site.goranninkovic.com](https://gstack-site.goranninkovic.com) | `pnpm run setup --data none --host cloudflare` |
+| [gstack-app.goranninkovic.com](https://gstack-app.goranninkovic.com) | `pnpm run setup --data d1 --host cloudflare` |
 ::
 
 ::u-page-section
@@ -85,7 +123,7 @@ test('a Globex admin cannot see Acme notes', async ({ page }) => {
 })
 ```
 
-Every table carries a `tenant_id`, and RLS scopes rows through a
+With Supabase, every table carries a `tenant_id`, and RLS scopes rows through a
 `current_tenant_id()` security-definer helper that reads the caller's own
 profile. Page-level role gates are UX only — a bug in a component cannot leak
 another tenant's data, because the component never had the rows.
@@ -167,7 +205,7 @@ changelog is curated separately, so shipping a refactor doesn't spam your users.
 ---
 headline: 05 — What else is in the box
 title: The parts you would otherwise build twice
-description: Ten independent Nuxt layers over a shared design system, and the unglamorous work that usually gets deferred until it hurts.
+description: Independent Nuxt layers over a shared design system, and the unglamorous work that usually gets deferred until it hurts.
 features:
   - title: Type-safe end to end
     description: Postgres schema → generated types → composables → UI. No ORM. Change a column and the build tells you every call site that cared.
@@ -182,7 +220,7 @@ features:
     description: English and Serbian, with key parity enforced in CI. Dynamic keys are written so the usage checker can still resolve them.
     icon: i-lucide-languages
   - title: Portable deploy
-    description: Nitro output, so Vercel is the default and not a lock-in. Supabase runs locally in Docker for development and CI alike.
+    description: Vercel with Supabase, Cloudflare Workers with D1 or for a plain site. Both databases run locally.
     icon: i-lucide-cloud
   - title: Decisions on the record
     description: The reversible-but-significant choices — Polar over Stripe, no ORM yet, layers over a monorepo — are written down as ADRs with their trade-offs.

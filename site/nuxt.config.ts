@@ -53,7 +53,7 @@ export default defineNuxtConfig({
   site: {
     url: SITE_URL,
     name: 'GStack',
-    description: 'An opinionated, RLS-first, type-safe Nuxt + Supabase stack for shipping multi-tenant SaaS.',
+    description: 'One opinionated Nuxt starter for every web project: a site or an app, Supabase, D1 or no database.',
   },
 
   robots: {
