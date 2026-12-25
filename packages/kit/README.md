@@ -5,7 +5,7 @@ types under `node_modules`, so each command in `bin/` loads `lib/ts.js`, which d
 
 ```json
 "devDependencies": {
-  "gstack-kit": "github:TerrorSquad/gstack#kit-v0.3.0&path:/packages/kit"
+  "gstack-kit": "github:TerrorSquad/gstack#kit-v0.4.0&path:/packages/kit"
 }
 ```
 
@@ -162,6 +162,32 @@ kit-bench --strict      # exit 1 when something got slower
 Measured: start time, each request, and per page first and largest paint, blocking time, and how busy it is when idle.
 For a Node server it started, also peak memory and event loop delay. A value counts as slower past 25 % (`slower`), and
 only against runs from the same processor. Commit `bench.json` to keep the history.
+
+## kit-look
+
+Visits every screen of the app, light and dark, with the project's own Playwright.
+
+```ts
+// in kit.config.ts
+screens: {
+  url: 'http://localhost:3000', // a server you have running
+  list: [
+    '/', // a path, or a name and the steps that get there
+    { name: 'editor', open: async (page) => { await page.goto('/app'); await page.getByRole('button', { name: 'New' }).click() } },
+  ],
+  before: (page) => page.route('**/api/**', (r) => r.fulfill({ status: 401, json: {} })),
+},
+```
+
+```sh
+kit-look                  # .kit-look/: one picture per screen and theme, and sheet.png with all of them
+kit-look editor           # only that screen
+kit-look --contrast       # text at 4.5:1 (3:1 large) and field edges at 3:1; exits 1 when something is too faint
+```
+
+Each screen starts in a fresh browser context. Also: `themes`, `viewport`, `scale`, `locale`, `settle` (ms to wait once
+open), `launch` (Chromium arguments), `ignore` (a selector `--contrast` skips), `out`. An app that keeps its theme in
+its own setting rather than following the system sets it in `before`, which gets the theme.
 
 ## kit-flatten-json
 
