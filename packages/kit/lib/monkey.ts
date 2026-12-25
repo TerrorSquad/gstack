@@ -1,5 +1,7 @@
 // A monkey walk over a running app: seeded random clicking and typing, so a walk that broke something can be walked
 // again. `monkey` fails at the first error the page shows; `soak` walks longer and fails when memory keeps growing.
+import { DEVTOOLS } from './devtools.ts'
+
 // @ts-ignore: the project's own Playwright; the package stays usable without it
 type Page = import('@playwright/test').Page
 
@@ -124,7 +126,7 @@ async function walk(
 ) {
   const home = page.url()
   const { origin } = new URL(home)
-  const skip = ['[data-monkey=skip]', how.skip].filter(Boolean).join(', ')
+  const skip = ['[data-monkey=skip]', DEVTOOLS, how.skip].filter(Boolean).join(', ')
   const seen = watch(page, how.allow)
   const fail = (step: number) => {
     throw new Error(

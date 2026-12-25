@@ -22,8 +22,8 @@ export function useTwoFactor() {
   async function enroll() {
     // a half-finished enrolment from before blocks a new one: clear it
     const { data: all } = await supabase.auth.mfa.listFactors()
-    for (const f of all?.all ?? [])
-      if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
+    const halfDone = (all?.all ?? []).filter((f) => f.status !== 'verified')
+    await Promise.all(halfDone.map((f) => supabase.auth.mfa.unenroll({ factorId: f.id })))
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: 'totp',
       friendlyName: `GStack ${todayIso()}`,

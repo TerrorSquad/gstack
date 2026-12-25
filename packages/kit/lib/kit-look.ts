@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util'
 import type { Screen } from './types.ts'
 
 import { faint } from './audit.ts'
+import { DEVTOOLS } from './devtools.ts'
 import { loadProject } from './project.ts'
 
 const { values: opt, positionals: asked } = parseArgs({
@@ -50,9 +51,7 @@ const browser = await chromium.launch({ args: launch })
 const directory = join(root, out)
 if (!opt.contrast) mkdirSync(directory, { recursive: true })
 
-const skipped = ['[disabled]', 'nuxt-devtools-frame', '#nuxt-devtools-container', ignore]
-  .filter(Boolean)
-  .join(', ')
+const skipped = ['[disabled]', DEVTOOLS, ignore].filter(Boolean).join(', ')
 const taken: { name: string; theme: string; file: string }[] = []
 let found = 0
 let failed = 0

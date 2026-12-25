@@ -64,7 +64,11 @@ test('films each scene, with its caption and a still, and cuts them in order', {
       { name: 'blue', open: 'blue.html', seconds: 1.5, act: (page) => page.mouse.move(40, 40) },
     ]`,
     {
-      'red.html': PAGE('#f00', '<h1 style="background:#000">away</h1>'),
+      'red.html': PAGE(
+        '#f00',
+        // the second is what Nuxt's dev tools put on every page of a dev server
+        '<h1 style="background:#000">away</h1><devframes-onboard style="position:fixed;left:0;top:100px;width:60px;height:60px;display:block;background:#000"></devframes-onboard>',
+      ),
       'blue.html': PAGE('#00f'),
     },
   )
@@ -73,6 +77,7 @@ test('films each scene, with its caption and a still, and cuts them in order', {
   near(dot(p.at('red.png'), 5, 5), [255, 0, 0])
   // hidden on camera
   near(dot(p.at('red.png'), 20, 30), [255, 0, 0])
+  near(dot(p.at('red.png'), 30, 120), [255, 0, 0])
   // the caption's dark box, low in the middle
   assert.ok(dot(p.at('red.png'), 160, 160)[0]! < 200)
   assert.ok(Math.abs(seconds(p.at('film.mp4')) - 3.5) < 0.4, String(seconds(p.at('film.mp4'))))

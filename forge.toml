@@ -58,4 +58,3 @@ enabled = true
 command = "pnpm"
 args = ["exec", "kit-test", "--hook"]
 type = "system"
-

@@ -9,6 +9,7 @@ import { createRequire } from 'node:module'
 import { join, relative } from 'node:path'
 import { parseArgs } from 'node:util'
 
+import { DEVTOOLS } from './devtools.ts'
 import { loadProject } from './project.ts'
 import { tap } from './tap.ts'
 
@@ -95,7 +96,10 @@ if (!values.cut) {
     const context = await browser.newContext({ viewport: size, locale, colorScheme: theme })
     const page = await context.newPage()
     if (!page.screencast) fail('needs Playwright 1.59 or newer')
-    await page.addInitScript(overlay, { caption: scene.caption, hide: scene.hide })
+    await page.addInitScript(overlay, {
+      caption: scene.caption,
+      hide: [DEVTOOLS, scene.hide].filter(Boolean).join(', '),
+    })
     if (sound) await page.addInitScript(tap)
     await before?.(page)
     if (typeof scene.open === 'string') await page.goto(new URL(scene.open, url).href)
