@@ -184,6 +184,9 @@ route in both themes at 1920×1080 plus a Pixel 7 mobile pass into
 `docs/screenshots/`. Opt-in so a bare `pnpm test:e2e` never dirties the tree. Not a
 visual-regression baseline — no pixel diffing.
 
+`pnpm verify` runs everything that must be green before a merge (`verify` in `kit.config.ts`).
+`pnpm e2e:server` (re)starts the dev server the browser tests reuse, with their env.
+
 ## Docs site (`site/`)
 
 The showcase site at **gstack.goranninkovic.com**: a **standalone** Nuxt project extending `docus`, with

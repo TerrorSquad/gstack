@@ -11,6 +11,7 @@
     "deploy:prod": "supabase db push --yes && pnpm dlx vercel deploy --prod --yes && pnpm smoke:prod",
     "dev": "nuxt dev",
     "doctor": "tsx --env-file-if-exists=.env scripts/doctor.ts",
+    "e2e:server": "kit-serve start e2e",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "gen:auth-templates": "tsx scripts/gen-auth-templates.ts",
@@ -35,7 +36,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "typecheck": "nuxt typecheck",
-    "vercel:keys": "node scripts/vercel-keys.mjs"
+    "vercel:keys": "node scripts/vercel-keys.mjs",
+    "verify": "kit-verify"
   },
   "dependencies": {
     "@formkit/auto-animate": "^0.10.0",

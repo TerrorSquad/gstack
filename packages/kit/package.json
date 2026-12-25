@@ -9,13 +9,20 @@
     "kit-flatten-json": "bin/kit-flatten-json.js",
     "kit-keep-assets": "bin/kit-keep-assets.js",
     "kit-look": "bin/kit-look.js",
+    "kit-serve": "bin/kit-serve.js",
     "kit-size": "bin/kit-size.js",
     "kit-sql": "bin/kit-sql.js",
-    "kit-test": "bin/kit-test.js"
+    "kit-static": "bin/kit-static.js",
+    "kit-test": "bin/kit-test.js",
+    "kit-verify": "bin/kit-verify.js"
   },
   "type": "module",
   "exports": {
     "./config": "./lib/types.ts",
+    "./tmp": {
+      "types": "./tmp.d.ts",
+      "default": "./tmp.js"
+    },
     "./record": {
       "types": "./record.d.ts",
       "default": "./record.js"

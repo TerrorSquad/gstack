@@ -35,7 +35,12 @@
     },
     {
       // Importing lib/ts.js for what it does is the point of these.
-      "files": ["packages/kit/bin/**", "packages/kit/record.js", "packages/kit/confirm.js"],
+      "files": [
+        "packages/kit/bin/**",
+        "packages/kit/record.js",
+        "packages/kit/confirm.js",
+        "packages/kit/tmp.js"
+      ],
       "rules": { "import/no-unassigned-import": "off" }
     },
     {

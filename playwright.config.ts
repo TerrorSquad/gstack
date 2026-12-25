@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
+import kit from './kit.config'
+
 // e2e runs against a seeded local Supabase. Locally it starts `nuxt dev` on
 // 3010 (so it coexists with `pnpm dev` on 3000); CI serves the production build.
 export default defineConfig({
@@ -71,17 +73,9 @@ export default defineConfig({
         ? 'node .output/server/index.mjs'
         : 'pnpm dev --port 3010',
     // Dev compiles routes on first hit; warm /login to pre-compile the heaviest.
-    url: 'http://localhost:3010/login',
+    url: kit.serve.e2e.url,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    // Enable feedback and the bell, so the specs can reach them.
-    env: {
-      NUXT_IGNORE_LOCK: '1',
-      PORT: '3010',
-      NITRO_PORT: '3010',
-      NUXT_PUBLIC_FEEDBACK_ENABLED: 'true',
-      NUXT_PUBLIC_NOTIFICATIONS_ENABLED: 'true',
-      NUXT_PUBLIC_SHOW_DEMO_ACCOUNTS: 'true',
-    },
+    env: kit.serve.e2e.env,
   },
 })
