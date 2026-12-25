@@ -12,24 +12,30 @@ export default defineConfig({
       provider: 'v8',
       all: true, // count every included file, even ones no test imports
       // Gate covers PURE-LOGIC units only (CLAUDE.md: unit tests are pure logic,
-      // no DOM/Supabase). Platform-bound files (Vue/H3/Supabase/browser APIs) and
+      // no DOM, no database). Platform-bound files (Vue/H3/database/browser APIs) and
       // CLI script entrypoints are covered by e2e or manual run, not unit tests,
       // so they're excluded rather than fake-mocked to hit a number.
       include: [
         'app/utils/**/*.ts',
+        // strip:data
         'layers/supabase/app/utils/**/*.ts',
+        // /strip:data
         'server/utils/**/*.ts',
         'layers/**/server/utils/**/*.ts',
       ],
       exclude: [
         '**/*.test.ts',
         'app/utils/download.ts', // browser DOM (createElement/click)
+        // strip:data
         'layers/supabase/server/utils/requireAdmin.ts', // H3 + Supabase server client
+        // /strip:data
         'server/utils/rateLimit.ts', // getRedis/getLimiter/rateLimit need H3+Upstash; pure hit() is tested
         'layers/email/server/utils/emails.ts', // renders .vue templates
         'layers/billing/server/utils/billing.ts', // fetch/runtimeConfig methods; pure webhook logic is tested
         'app/utils/uiLocale.ts', // Nuxt UI locale objects (extendLocale)
+        // strip:data
         'layers/supabase/server/utils/apiKey.ts', // H3 + Supabase service role; covered by e2e/api-keys.spec.ts
+        // /strip:data
       ],
       thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },
     },

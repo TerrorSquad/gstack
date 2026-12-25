@@ -18,6 +18,7 @@ export interface Integration {
 }
 
 export const integrations: Integration[] = [
+  // strip:data
   {
     id: 'supabase',
     label: 'Supabase (core — always on)',
@@ -29,6 +30,8 @@ export const integrations: Integration[] = [
       { key: 'NUXT_SUPABASE_SECRET_KEY' },
     ],
   },
+  // /strip:data
+  // strip:data
   {
     id: 'github-oauth',
     label: 'GitHub OAuth login',
@@ -38,6 +41,8 @@ export const integrations: Integration[] = [
       { key: 'SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET' },
     ],
   },
+  // /strip:data
+  // strip:data
   {
     id: 'google-oauth',
     label: 'Google OAuth login',
@@ -47,6 +52,7 @@ export const integrations: Integration[] = [
       { key: 'SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET' },
     ],
   },
+  // /strip:data
   {
     id: 'sentry',
     label: 'Sentry error tracking',
@@ -60,6 +66,7 @@ export const integrations: Integration[] = [
     category: 'observability',
     required: [{ key: 'NUXT_BETTERSTACK_SOURCE_TOKEN' }, { key: 'NUXT_BETTERSTACK_INGEST_URL' }],
   },
+  // strip:data
   {
     id: 'notifications',
     label: 'Email notifications',
@@ -70,6 +77,8 @@ export const integrations: Integration[] = [
       { key: 'NUXT_NOTIFICATION_WEBHOOK_SECRET', hint: 'Supabase DB webhook secret' },
     ],
   },
+  // /strip:data
+  // strip:data
   {
     id: 'feedback',
     label: 'Feedback widget (self-hosted → DB)',
@@ -78,6 +87,8 @@ export const integrations: Integration[] = [
     // No external keys — submits to the feedback table via Supabase (core).
     required: [],
   },
+  // /strip:data
+  // strip:data
   {
     id: 'tour',
     label: 'Onboarding tour (driver.js)',
@@ -86,6 +97,7 @@ export const integrations: Integration[] = [
     // No external keys — a client-side first-run product tour.
     required: [],
   },
+  // /strip:data
   {
     id: 'posthog',
     label: 'PostHog product analytics + feature flags',
@@ -97,6 +109,7 @@ export const integrations: Integration[] = [
       { key: 'NUXT_PUBLIC_POSTHOG_SESSION_REPLAY', hint: 'true to record session replays' },
     ],
   },
+  // strip:data
   {
     id: 'billing',
     label: 'Billing (Polar)',
@@ -108,4 +121,5 @@ export const integrations: Integration[] = [
       { key: 'NUXT_POLAR_PRICE_ENTERPRISE', hint: 'price id for the Enterprise plan' },
     ],
   },
+  // /strip:data
 ]

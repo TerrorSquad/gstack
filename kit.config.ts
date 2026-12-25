@@ -1,6 +1,13 @@
 // What `kit-test` runs, and for which changes. See packages/kit/README.md.
 import type { Config } from 'gstack-kit/config'
 
+// where the browser tests' server listens; E2E_PORT moves it, so two checkouts can test at once
+const port = process.env.E2E_PORT ?? '3010'
+let warm = '/'
+// strip:data
+warm = '/login' // the heaviest page: the dev server compiles it before the first spec
+// /strip:data
+
 export default {
   // What `kit-check` looks for. Rules of this project alone go in `forbid` and `require`.
   checks: {
@@ -16,6 +23,7 @@ export default {
         pattern: /pnpm (setup|doctor)\b/,
         why: 'write `pnpm run setup` / `pnpm run doctor`: without `run`, pnpm runs its own command',
       },
+      // strip:data
       {
         files: '{app,layers}/**/*.vue',
         pattern: /useSupabase|database\.types/,
@@ -28,12 +36,17 @@ export default {
         pattern: /useSupabase|serverSupabase|#supabase|database\.types/,
         why: 'Supabase code lives in layers/supabase, which a project on another database replaces',
       },
+      // /strip:data
     ],
     envExample: true,
     ignoreFile: { file: '.vercelignore', lines: ['.env*'] },
+    // strip:data
     migrationOrder: true,
+    // /strip:data
+    // strip:data
     supabaseHoles: true,
     apiKeysReveal: true,
+    // /strip:data
     i18n: { reference: 'sr' },
     i18nKeys: true,
     intlLocale: true,
@@ -42,7 +55,14 @@ export default {
     layerImports: true,
     // formFieldIds is left off: the pages here with a top-level await label their fields correctly in a production
     // build (checked 2026-12-25), so the bug it guards against does not happen here.
-    e2eProjects: { configs: ['playwright.config.ts', 'playwright.prod.config.ts'] },
+    e2eProjects: {
+      configs: [
+        'playwright.config.ts',
+        // strip:data
+        'playwright.prod.config.ts',
+        // /strip:data
+      ],
+    },
     changelogDupes: true,
   },
 
@@ -60,29 +80,33 @@ export default {
   // The dev server the browser tests use: `pnpm e2e:server` (re)starts it, and playwright.config.ts takes its env.
   serve: {
     e2e: {
-      run: 'pnpm dev --port 3010',
-      url: 'http://localhost:3010/login',
+      run: `pnpm dev --port ${port}`,
+      url: `http://localhost:${port}${warm}`,
       env: {
         NUXT_IGNORE_LOCK: '1',
-        PORT: '3010',
-        NITRO_PORT: '3010',
+        PORT: port,
+        NITRO_PORT: port,
+        // strip:data
         // feedback and the bell are off by default; the specs need to reach them
         NUXT_PUBLIC_FEEDBACK_ENABLED: 'true',
         NUXT_PUBLIC_NOTIFICATIONS_ENABLED: 'true',
         NUXT_PUBLIC_SHOW_DEMO_ACCOUNTS: 'true',
+        // /strip:data
       },
       // a long-running dev server's cache can serve modules that are gone
       clear: ['node_modules/.cache/vite'],
     },
   },
-  // Everything green before a merge (`pnpm verify`). Needs the local database up and seeded.
+  // Everything green before a merge (`pnpm verify`).
   verify: [
     'pnpm fmt:check',
     'pnpm lint',
     'pnpm typecheck',
     'pnpm test',
     'pnpm --filter gstack-kit test',
+    // strip:data
     'pnpm check:no-data',
+    // /strip:data
     // a production build hydrates differently from the dev server: ids once changed there and labels came loose
     'pnpm build',
     'CI=1 pnpm exec playwright test --project=a11y',
@@ -130,12 +154,14 @@ export default {
       tests: ['{app,server,shared,layers,scripts}/**/*.test.ts', 'e2e/*.test.ts'],
     },
     { name: 'types', run: ['pnpm', 'typecheck'] },
+    // strip:data
     // The app must still build with the database taken out.
     {
       name: 'no-data',
       run: ['pnpm', 'check:no-data'],
       when: ['{app,layers,shared,server}/**', 'scripts/{strip,check-no-data}.ts', 'nuxt.config.ts'],
     },
+    // /strip:data
     { name: 'kit', run: ['pnpm', '--filter', 'gstack-kit', 'test'], when: ['packages/kit/**'] },
     // Needs the local database up and seeded, so not in the pre-push hook.
     {

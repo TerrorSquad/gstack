@@ -1,9 +1,10 @@
 import * as Sentry from '@sentry/nuxt'
 
-import { scrubSentryEvent } from './app/utils/scrubSentryEvent'
+import { scrubSentryEvent } from './app/utils/scrubSentryEvent.ts'
 
 Sentry.init({
-  dsn: useRuntimeConfig().public.sentryDsn,
+  // `nuxt generate` runs this file as it is, outside the app, where Nuxt's helpers do not exist
+  dsn: typeof useRuntimeConfig === 'function' ? useRuntimeConfig().public.sentryDsn : '',
   environment: import.meta.dev ? 'development' : 'production',
   tracesSampleRate: 0.1,
   enabled: !import.meta.dev,

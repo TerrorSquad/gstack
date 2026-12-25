@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { dropLayers, stripBlocks } from './strip'
+import { dropLayers, dropPackageEntries, dropTexts, stripBlocks } from './strip'
 
 describe('stripBlocks', () => {
   it('removes what a marked block holds, markers too, in script and template', () => {
@@ -16,6 +16,11 @@ describe('stripBlocks', () => {
       'keep 3',
     ].join('\n')
     expect(stripBlocks(source, 'data')).toBe('keep 1\nkeep 2\nkeep 3')
+  })
+
+  it('reads the comments of env and toml files too', () => {
+    const source = 'keep\n# strip:data\nSUPABASE_URL=\n# /strip:data\nkeep too'
+    expect(stripBlocks(source, 'data')).toBe('keep\nkeep too')
   })
 
   it('leaves blocks of another tag alone', () => {
@@ -41,5 +46,41 @@ describe('dropLayers', () => {
     expect(dropLayers(config, ['supabase'])).toBe(
       ['  extends: [', "    './layers/ui',", "    './layers/marketing',", '  ],'].join('\n'),
     )
+  })
+})
+
+describe('dropPackageEntries', () => {
+  it('takes packages out of both lists, and scripts, and leaves the rest as it was', () => {
+    const pkg = JSON.stringify({
+      name: 'x',
+      scripts: { dev: 'nuxt dev', seed: 'tsx seed' },
+      dependencies: { nuxt: '1', pinia: '1' },
+      devDependencies: { supabase: '1', vitest: '1' },
+    })
+    expect(JSON.parse(dropPackageEntries(pkg, ['pinia', 'supabase'], ['seed']))).toEqual({
+      name: 'x',
+      scripts: { dev: 'nuxt dev' },
+      dependencies: { nuxt: '1' },
+      devDependencies: { vitest: '1' },
+    })
+  })
+})
+
+describe('dropTexts', () => {
+  it('takes whole groups of texts out and gives others new words', () => {
+    const texts = JSON.stringify({
+      'auth.a': '1',
+      'auth.b': '2',
+      'authors.c': '3',
+      'footer.line': 'old',
+    })
+    expect(JSON.parse(dropTexts(texts, ['auth'], { 'footer.line': 'new' }))).toEqual({
+      'authors.c': '3',
+      'footer.line': 'new',
+    })
+  })
+
+  it('refuses new words for a text that is not there, so a renamed key is noticed', () => {
+    expect(() => dropTexts('{}', [], { gone: 'x' })).toThrow(/gone/)
   })
 })
