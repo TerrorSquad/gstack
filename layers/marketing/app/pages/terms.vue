@@ -55,7 +55,8 @@ useSeoMeta({
       <section>
         <h2 class="text-xl font-semibold">5. Contact</h2>
         <p class="mt-2 text-sm/relaxed">
-          Questions about these terms? Add your contact address here.
+          Questions about these terms? Use the
+          <ULink to="/contact" class="underline">contact page</ULink>.
         </p>
       </section>
     </div>

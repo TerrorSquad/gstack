@@ -29,6 +29,7 @@ const PUBLIC = [
   '/terms',
   // /strip:terms
   '/privacy',
+  '/contact',
   // strip:changelog
   '/changelog',
   // /strip:changelog

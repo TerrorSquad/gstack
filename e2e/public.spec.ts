@@ -10,6 +10,7 @@ const PAGES = [
   '/terms',
   // /strip:terms
   '/privacy',
+  '/contact',
   // strip:changelog
   '/changelog',
   // /strip:changelog
@@ -27,8 +28,21 @@ for (const path of PAGES) {
     await page.waitForLoadState('networkidle')
     // a text that was removed, or never written, shows as its key
     await expect(page.locator('body')).not.toContainText(
-      /\b(nav|footer|landing|pricing|common|error|changelog|roadmap)\.[a-z][A-Za-z]*\b/,
+      /\b(nav|footer|landing|pricing|common|contact|error|changelog|roadmap)\.[a-z][A-Za-z]*\b/,
     )
     expect(errors).toEqual([])
   })
 }
+
+test('an unknown address says so, with a way back that works in every variant', async ({
+  page,
+}) => {
+  expect((await page.goto('/no-such-page'))?.status()).toBe(404)
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await page
+    .getByRole('button', { name: 'Back home' })
+    .or(page.getByRole('link', { name: 'Back home' }))
+    .click()
+  await expect(page).toHaveURL(/:\d+\/$/)
+})

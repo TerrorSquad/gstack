@@ -17,6 +17,7 @@ const PAGES = [
   '/login',
   '/register',
   '/privacy',
+  '/contact',
   // strip:terms
   '/terms',
   // /strip:terms

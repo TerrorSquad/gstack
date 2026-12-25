@@ -1,5 +1,7 @@
 export default defineNuxtRouteMiddleware(async (to) => {
   if (to.meta.public) return
+  // no such page: say so, instead of sending the visitor to sign in
+  if (!to.matched.length) return
 
   const auth = useAuthStore()
 

@@ -18,7 +18,7 @@ const description = computed(() =>
         <h1 class="text-2xl font-semibold">{{ title }}</h1>
         <p class="text-muted">{{ description }}</p>
       </div>
-      <UButton :label="t('error.goHome')" to="/dashboard" icon="i-lucide-house" />
+      <UButton :label="t('error.goHome')" to="/" icon="i-lucide-house" />
     </div>
   </UApp>
 </template>

@@ -55,4 +55,9 @@ describe('envFor', () => {
     expect(made).toMatch(/^NUXT_AUTH_SECRET=[\w+/=]{32,}$/m)
     expect(envFor('NUXT_AUTH_SECRET=mine\n', [], [])).toContain('NUXT_AUTH_SECRET=mine\n')
   })
+
+  it('gives the social images their signing secret, which the example only names in a comment', () => {
+    expect(envFor('# NUXT_APP_SECRET=\n', [], [])).toMatch(/^NUXT_APP_SECRET=[\w+/=]{32,}$/m)
+    expect(envFor('NUXT_APP_SECRET=mine\n', [], [])).toContain('NUXT_APP_SECRET=mine\n')
+  })
 })

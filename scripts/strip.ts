@@ -520,6 +520,8 @@ export function leaveTemplate(dir: string, { name, choice, kit, today }: Project
   if (choice.features.includes('changelog'))
     edit('app/utils/changelog.ts', (text) => firstChangelog(text, name, today))
   if (choice.features.includes('roadmap')) edit('app/utils/roadmap.ts', firstRoadmap)
+  // the starter keeps search engines out of its own demo; a project wants its public pages found
+  writeFileSync(join(dir, 'public/robots.txt'), 'User-Agent: *\nDisallow: /api/\n')
   const slug: string = JSON.parse(files(dir).read('package.json')).name
   writeFileSync(join(dir, 'README.md'), readme(name, slug, choice))
 }
@@ -586,4 +588,7 @@ ${RUN[data].join('\n')}
 ## Deploy
 
 ${DEPLOY[data].replace('SLUG', slug)}
+
+Where it is hosted, set \`NUXT_PUBLIC_CONTACT_EMAIL\` (the contact page shows it) and \`NUXT_APP_SECRET\` (social
+images are signed with it; the one in \`.env\` will do).
 `
