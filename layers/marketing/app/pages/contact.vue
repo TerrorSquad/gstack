@@ -2,7 +2,8 @@
 definePageMeta({ public: true, layout: 'marketing' })
 
 const { t } = useI18n()
-const { contactEmail } = useRuntimeConfig().public
+// `.env` lists the setting with nothing after it, which arrives here as an empty string
+const contactEmail = useRuntimeConfig().public.contactEmail || 'hello@example.com'
 
 useSeoMeta({ title: () => t('contact.title'), description: () => t('contact.body') })
 </script>

@@ -19,8 +19,10 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 
+import { envFor } from './setup'
 import { applyChoice, type Data, featuresFor, type Host, HOSTS, leaveTemplate } from './strip'
 
 /** Every kind of data with all features and with none, and each host once. */
@@ -40,7 +42,7 @@ const SWEPT =
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8' }).split('\n').filter(Boolean)
 
-function check(data: Data, host: Host, { bare = false, keep = false, full = false }) {
+async function check(data: Data, host: Host, { bare = false, keep = false, full = false }) {
   const label = `${data} on ${host}, ${bare ? 'no optional features' : 'every feature'}`
   const dir = mkdtempSync(join(tmpdir(), `gstack-${data}-`))
   // a port of its own, so a dev server left running does not get tested in its place
@@ -96,15 +98,18 @@ function check(data: Data, host: Host, { bare = false, keep = false, full = fals
     run('pnpm', 'install', '--no-frozen-lockfile', '--prefer-offline')
     // as `setup` does
     run('pnpm', 'fmt')
-    if (data === 'd1') {
-      // what `setup` writes: the signing secret, and nothing the tests need beyond kit.config.ts
-      writeFileSync(join(dir, '.env'), `NUXT_AUTH_SECRET=${'only-for-this-check-'.repeat(2)}\n`)
-      run('pnpm', 'db:migrate')
-    }
+    // the .env `setup` writes, empty lines and switched-on features included
+    const { integrations } = (await import(
+      pathToFileURL(join(dir, 'scripts/integrations.ts')).href
+    )) as { integrations: Parameters<typeof envFor>[2] }
+    let envFile = envFor(readFileSync(join(dir, '.env.example'), 'utf8'), features, integrations)
     if (data === 'supabase') {
       if (!existsSync('.env')) throw new Error('needs .env with the local Supabase keys')
-      cpSync('.env', join(dir, '.env'))
+      // the later line wins
+      envFile += `\n${readFileSync('.env', 'utf8')}`
     }
+    writeFileSync(join(dir, '.env'), envFile)
+    if (data === 'd1') run('pnpm', 'db:migrate')
     if (full) {
       // exactly what the project's owner will run, dev server and all; it sets CI itself where it wants it
       run('pnpm', 'lint:guards')
@@ -148,7 +153,7 @@ if (what === 'all')
       stdio: 'inherit',
     })
 else if (what && what in HOSTS)
-  check(what as Data, (values.host ?? HOSTS[what as Data][0]) as Host, values)
+  await check(what as Data, (values.host ?? HOSTS[what as Data][0]) as Host, values)
 else
   throw new Error(
     'usage: tsx scripts/check-set.ts supabase|d1|none|all [--host h] [--bare] [--full] [--keep]',

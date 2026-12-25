@@ -49,3 +49,8 @@ test('an unknown address says so, with a way back that works in every variant', 
     .click()
   await expect(page).toHaveURL(/:\d+\/$/)
 })
+
+test('the contact page gives an address, also with the setting left empty', async ({ page }) => {
+  await page.goto('/contact')
+  await expect(page.locator('a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:.+@.+/)
+})

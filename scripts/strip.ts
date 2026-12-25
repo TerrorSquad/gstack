@@ -597,6 +597,7 @@ ${RUN[data].join('\n')}
 
 ${DEPLOY[data].replace('SLUG', slug)}
 
-Where it is hosted, set \`NUXT_PUBLIC_CONTACT_EMAIL\` (the contact page shows it) and \`NUXT_APP_SECRET\` (social
-images are signed with it; the one in \`.env\` will do).
+Where it is built and hosted, set \`NUXT_PUBLIC_SITE_URL\` (the sitemap and shared links use it),
+\`NUXT_PUBLIC_CONTACT_EMAIL\` (the contact page shows it) and \`NUXT_APP_SECRET\` (social images are signed with it;
+the one in \`.env\` will do).
 `

@@ -161,8 +161,8 @@ export default defineNuxtConfig({
     },
     // /strip:billing
     public: {
-      // shown on /contact; set NUXT_PUBLIC_CONTACT_EMAIL
-      contactEmail: 'hello@example.com',
+      // shown on /contact
+      contactEmail: '',
       // One-click demo logins on /login (the seeded demo tenant; NUXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true). Off by default.
       showDemoAccounts: false,
       version,
