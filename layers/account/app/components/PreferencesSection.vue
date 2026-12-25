@@ -54,11 +54,14 @@ const opts = <T extends string | number>(key: string, values: readonly T[]) =>
           @update:model-value="(v) => set('theme', v as UiPrefs['theme'])"
         />
       </UFormField>
-      <UFormField :label="t('prefs.accentLabel')" class="sm:col-span-2">
+      <div class="text-sm sm:col-span-2">
+        <p id="pref-accent-label" class="mb-1 font-medium text-default">
+          {{ t('prefs.accentLabel') }}
+        </p>
         <div
           class="flex flex-wrap gap-2"
           role="radiogroup"
-          :aria-label="t('prefs.accentLabel')"
+          aria-labelledby="pref-accent-label"
           data-testid="pref-accent"
         >
           <UTooltip v-for="a in ACCENTS" :key="a" :text="t(`prefs.accent.${a}`)">
@@ -80,13 +83,16 @@ const opts = <T extends string | number>(key: string, values: readonly T[]) =>
             </button>
           </UTooltip>
         </div>
-      </UFormField>
+      </div>
       <!-- each sample sets its own data-font, so it is drawn in the typeface it offers -->
-      <UFormField :label="t('prefs.fontLabel')" class="sm:col-span-2">
+      <div class="text-sm sm:col-span-2">
+        <p id="pref-font-label" class="mb-1 font-medium text-default">
+          {{ t('prefs.fontLabel') }}
+        </p>
         <div
           class="grid grid-cols-2 gap-2 sm:grid-cols-3"
           role="radiogroup"
-          :aria-label="t('prefs.fontLabel')"
+          aria-labelledby="pref-font-label"
           data-testid="pref-font"
         >
           <button
@@ -112,7 +118,7 @@ const opts = <T extends string | number>(key: string, values: readonly T[]) =>
             <span class="block text-xs text-muted tabular-nums">0123456789</span>
           </button>
         </div>
-      </UFormField>
+      </div>
       <UFormField :label="t('prefs.textSizeLabel')">
         <USelect
           :model-value="prefs.textSize"
