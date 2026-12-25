@@ -13,6 +13,9 @@ type Decision = { ok: true } | { ok: false; retryAfter: number }
 
 const windows = new Map<string, { count: number; resetAt: number }>()
 
+// ponytail: a flood of made-up keys pushes the oldest windows out, so it buys its sender a fresh count; Upstash holds
+const MAX_KEYS = 10_000
+
 // Pure in-memory core, unit-tested without an H3 event.
 export function hit(
   key: string,
@@ -20,8 +23,10 @@ export function hit(
   now: number = Date.now(),
 ): Decision {
   // Opportunistic sweep so the map can't grow unbounded over an instance's life.
-  if (windows.size > 10_000) {
+  if (windows.size >= MAX_KEYS) {
     for (const [k, v] of windows) if (now >= v.resetAt) windows.delete(k)
+    // a Map lists keys oldest first
+    if (windows.size >= MAX_KEYS) windows.delete(windows.keys().next().value!)
   }
 
   const w = windows.get(key)
@@ -63,13 +68,27 @@ function getLimiter(limit: number, windowMs: number): Ratelimit {
   return limiter
 }
 
+/** Who is calling. Cloudflare appends to whatever x-forwarded-for the caller sent, so there its first entry is the
+ *  caller's own choice; Vercel replaces that header, and anyone may send cf-connecting-ip to it. */
+export function clientIp(
+  onCloudflare: boolean,
+  connecting: string | undefined,
+  forwarded: string | undefined,
+): string {
+  return (onCloudflare && connecting) || forwarded || 'unknown'
+}
+
 // Throws a 429 (with Retry-After) once an IP exceeds `limit` requests per
 // `windowMs` on this route. Call at the top of a public event handler.
 export async function rateLimit(
   event: H3Event,
   opts: { limit: number; windowMs: number },
 ): Promise<void> {
-  const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'unknown'
+  const ip = clientIp(
+    !!event.context.cloudflare,
+    getRequestHeader(event, 'cf-connecting-ip'),
+    getRequestIP(event, { xForwardedFor: true }),
+  )
   const key = `${event.path}:${ip}`
 
   if (getRedis()) {
