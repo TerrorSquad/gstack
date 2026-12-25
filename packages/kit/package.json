@@ -7,6 +7,7 @@
     "kit-assets": "bin/kit-assets.js",
     "kit-bench": "bin/kit-bench.js",
     "kit-check": "bin/kit-check.js",
+    "kit-claude-hook": "bin/kit-claude-hook.js",
     "kit-film": "bin/kit-film.js",
     "kit-flatten-json": "bin/kit-flatten-json.js",
     "kit-keep-assets": "bin/kit-keep-assets.js",
