@@ -46,6 +46,92 @@ function lines(ctx: Context, paths: string[], test: (line: string) => boolean) {
 // A `g` flag would make `test` remember where it was in the last line.
 const once = (pattern: RegExp) => new RegExp(pattern.source, pattern.flags.replace('g', ''))
 
+/**
+ * What the migrations, read in order, leave open. Read from their text, not from a database: a change made by hand
+ * there does not show.
+ */
+function holes(migrations: string[][], allow: string[]) {
+  const name = (word: string) =>
+    word
+      .replaceAll('"', '')
+      .replace(/^public\./i, '')
+      .toLowerCase()
+  const functions = new Map<string, [path: string, body: string]>()
+  const privileged = new Map<string, [path: string, column: string]>()
+  const writable = new Set<string>()
+  const revoked = new Set<string>()
+  const found: string[] = []
+  const PRIVILEGE = /[(,]\s*"?(role|is_admin|is_staff|is_superuser)"?\s/i
+  const TRUSTED =
+    /user_metadata[^;]{0,40}?->>?\s*'(tenant_id|org_id|organisation_id|organization_id|role|is_admin)'/i
+
+  for (const [path, raw] of migrations as [string, string][]) {
+    let sql = raw.replace(/\/\*[\s\S]*?\*\/|--.*$/gm, '')
+    // function bodies hold their own semicolons: take them out first
+    sql = sql.replace(
+      /create\s+(?:or\s+replace\s+)?function\s+([\w."]+)[\s\S]*?\bas\s+(\$\w*\$)([\s\S]*?)\2[^;]*;/gi,
+      (_, fn: string, _quote, body: string) => (functions.set(name(fn), [path, body]), ''),
+    )
+    for (const statement of sql.split(';').map((s) => s.trim())) {
+      let m
+      if (
+        (m = /^create\s+table\s+(?:if\s+not\s+exists\s+)?([\w."]+)\s*(\([\s\S]*)/i.exec(statement))
+      ) {
+        const column = PRIVILEGE.exec(m[2]!)?.[1]
+        if (column) privileged.set(name(m[1]!), [path, column])
+      } else if (
+        (m =
+          /^alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?([\w."]+)\s+add\s+(?:column\s+)?(?:if\s+not\s+exists\s+)?"?(role|is_admin|is_staff|is_superuser)"?\s/i.exec(
+            statement,
+          ))
+      ) {
+        privileged.set(name(m[1]!), [path, m[2]!])
+      } else if (
+        (m = /^create\s+policy\s+("[^"]*"|\w+)\s+on\s+([\w."]+)([\s\S]*)/i.exec(statement))
+      ) {
+        const [, policy, table, rest] = m as unknown as [string, string, string, string]
+        // Without a `for`, a policy covers updates too; a restrictive one only takes away. It is a person's own role
+        // that matters: a rule about their own row, or any rule on the table of people.
+        const updates =
+          !/\bfor\s+(select|insert|delete)\b|\bas\s+restrictive\b|\bto\s+service_role\b/i.test(rest)
+        if (
+          updates &&
+          (/auth\.uid\(\)/i.test(rest) || /^(profiles?|users?|members?)$/.test(name(table)))
+        )
+          writable.add(name(table))
+        if (TRUSTED.test(rest))
+          found.push(
+            `${path}: policy ${policy} believes user_metadata, which users write about themselves`,
+          )
+      } else if (
+        (m =
+          /^revoke\s+[^;]*?\b(?:update|all)\b[^;]*?\bon\s+(?:table\s+)?([\w."]+)\s+from\s+[^;]*\bauthenticated\b/i.exec(
+            statement,
+          ))
+      ) {
+        revoked.add(name(m[1]!))
+      }
+    }
+  }
+  for (const [table, [path, column]] of privileged)
+    if (writable.has(table) && !revoked.has(table) && !allow.includes(table))
+      found.push(
+        `${path}: ${table} has a \`${column}\` column and users may update rows, so also that column: ` +
+          `revoke update on ${table} from authenticated, then grant update on the columns they may change`,
+      )
+  for (const [fn, [path, body]] of functions) {
+    const trusted =
+      /raw_user_meta_data\s*->>?\s*'(tenant_id|org_id|organisation_id|organization_id|role|is_admin)'/i.exec(
+        body,
+      )
+    if (trusted)
+      found.push(
+        `${path}: ${fn}() takes ${trusted[1]} from sign-up data, which whoever signs up writes`,
+      )
+  }
+  return found
+}
+
 /** Leaf keys of a locale, nested ones joined with dots. */
 export function flatten(value: object, prefix = '', out: Record<string, unknown> = {}) {
   for (const [key, v] of Object.entries(value)) {
@@ -141,6 +227,16 @@ export const checks: { [K in keyof Checks]-?: (ctx: Context, options: Options<K>
     return names('diff', '--cached', '--name-only', '--diff-filter=A', '--', `${dir}/`)
       .filter((m) => m < latest)
       .map((m) => `${m}: dated before ${latest}; rename it to a later timestamp`)
+  },
+
+  // Two holes found in projects made from a template that had since closed them: a fix in a template reaches nobody.
+  supabaseHoles(ctx, { dir = 'supabase/migrations', allow = [] }) {
+    return holes(
+      pick(ctx, `${dir}/*.sql`)
+        .toSorted()
+        .map((path) => [path, ctx.read(path)]),
+      list(allow),
+    )
   },
 
   // Masked keys went to the host as placeholders and every database call failed.

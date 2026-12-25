@@ -100,6 +100,7 @@ can be rewritten (`emDash`, `changelogDupes`).
 | `envExample`, `ignoreFile`    | `.env.example` ignored; a deploy that would upload `.env`                          |
 | `migrationOrder`              | a new migration dated before a committed one                                       |
 | `apiKeysReveal`               | Supabase keys read without `--reveal` come back masked                             |
+| `supabaseHoles`               | a user can change their own role; a sign-up or a policy trusts what users write    |
 | `i18n`, `i18nKeys`            | locales out of step, duplicate keys, HTML in a message; a used key that is missing |
 | `localeImports`, `intlLocale` | app code importing a locale file; an i18n code passed to `Intl`                    |
 | `layerImports`                | `~` or `@` inside a Nuxt layer                                                     |

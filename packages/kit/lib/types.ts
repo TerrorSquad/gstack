@@ -50,6 +50,8 @@ export interface Checks {
   ignoreFile?: true | { file?: string; lines?: string[] }
   migrationOrder?: true | { dir?: string }
   apiKeysReveal?: true | Files
+  /** Known security holes in Supabase migrations. `allow`: tables whose rows may be updated whole. */
+  supabaseHoles?: true | { dir?: string; allow?: string | string[] }
   i18n?: true | { dir?: string; reference?: string }
   i18nKeys?: true | { sources?: string; locales?: string }
   localeImports?: true | Files
