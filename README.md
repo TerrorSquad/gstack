@@ -50,8 +50,8 @@ CRUD (`notes`) shows the pattern to copy for your own domain.
 - **Testing** — vitest (pure logic, **100% coverage gate** on the logic layer) +
   Playwright (e2e + a11y via axe, both themes). Includes a **tenant-isolation e2e**
   that proves one tenant can never read another's rows through RLS.
-- **DX** — `pnpm run setup` (pick your integrations, it writes `.env`), `pnpm run doctor`
-  (verifies them — both driven by one manifest), `pnpm gen:layer <name>` to scaffold
+- **DX** — `pnpm run setup` (pick the data, hosting and features; it removes the rest),
+  `pnpm run doctor` (checks `.env`), `pnpm gen:layer <name>` to scaffold
   a feature, and Claude Code skills: its own in `.claude/skills/`, web skills from the
   [`web` plugin](https://github.com/TerrorSquad/skills).
 - **CI/release** — GitHub Actions (lint/test/typecheck, scheduled a11y, PR visual
@@ -76,16 +76,23 @@ it rather than forking:
 gh repo create my-app --template TerrorSquad/gstack --private --clone && cd my-app
 
 # or, no GitHub account needed (downloads the files, no git history)
-pnpm dlx degit TerrorSquad/gstack my-app && cd my-app && git init
+pnpm dlx degit TerrorSquad/gstack my-app && cd my-app && git init && git add -A && git commit -m "chore: start"
 ```
 
 Then:
 
 ```bash
 pnpm install
+pnpm run setup      # site or app? Supabase or D1? which features? It removes the rest.
+```
+
+`setup` writes a README for what you picked, with the commands to run it. See [`SETUP.md`](SETUP.md).
+
+To run the starter itself, with everything in it (Supabase, needs Docker):
+
+```bash
 cp .env.example .env          # fill in after `pnpm supabase start`
-pnpm run setup                # pick which integrations to enable + stub their env vars
-pnpm supabase start           # local Postgres + Auth (needs Docker)
+pnpm supabase start           # local Postgres + Auth
 pnpm db:reset                 # apply the migration + seed
 pnpm db:types                 # regenerate the typed client from the live schema
 pnpm dev                      # http://localhost:3000
@@ -130,9 +137,8 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
 
 ## Notes
 
-- Branding is generic ("GStack", indigo theme). `node scripts/rename.mjs "My App"`
-  swaps the display name everywhere; brand palette (`layers/ui/app/assets/css/main.css`),
-  favicon and LICENSE are by hand — see [`SETUP.md`](SETUP.md).
+- Branding is generic ("GStack"). `pnpm run setup` puts your project's name in its place;
+  brand palette (`layers/ui/app/assets/css/main.css`), favicon and LICENSE are by hand.
 - Auth email templates (`supabase/templates/*.html`) are **generated** from the same
   shell as the app's own mail — edit `scripts/gen-auth-templates.ts`, not the HTML,
   then `pnpm gen:auth-templates`. A unit test fails if the committed files drift.
