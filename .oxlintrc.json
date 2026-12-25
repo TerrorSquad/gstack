@@ -22,7 +22,7 @@
       // Leading **/ so this reaches site/scripts too, not just the root ones —
       // a build script is a build script wherever it lives, and the nested copy
       // was failing CI on rules the root copy is exempt from.
-      "files": ["**/scripts/**", "**/tools/**", "**/bin/**"],
+      "files": ["**/scripts/**", "**/tools/**", "**/packages/kit/**"],
       "rules": {
         "no-console": "off",
         "no-await-in-loop": "off",
@@ -32,6 +32,11 @@
         "typescript/no-explicit-any": "off",
         "unicorn/prefer-node-protocol": "off"
       }
+    },
+    {
+      // Importing lib/ts.js for what it does is the point of these.
+      "files": ["packages/kit/bin/**"],
+      "rules": { "import/no-unassigned-import": "off" }
     },
     {
       // UI steps run one after another on purpose; page.evaluate callbacks run in the browser, so they must be

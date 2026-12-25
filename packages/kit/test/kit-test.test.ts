@@ -1,14 +1,13 @@
 // Each test builds a real git repo, changes something on a branch and asks the real command what it ran.
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { after, test } from 'node:test'
+import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { test } from 'node:test'
+
+import { repo as base, type Repo } from './repo.ts'
 
 const BIN = join(import.meta.dirname, '../bin/kit-test.js')
-const made = []
-after(() => made.forEach((d) => rmSync(d, { recursive: true, force: true })))
 
 const CONFIG = `export default {
   alias: { '#shared': 'shared' },
@@ -43,34 +42,15 @@ if (existsSync('.git/fail-' + process.argv[2])) process.exit(1)
   'README.md': 'hello\n',
 }
 
-function write(dir, path, text) {
-  mkdirSync(dirname(join(dir, path)), { recursive: true })
-  writeFileSync(join(dir, path), text)
-}
-
 /** A repo on a branch off main, holding FILES plus `extra`. */
-function repo(extra = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'kit-'))
-  made.push(dir)
-  for (const [path, text] of Object.entries({ ...FILES, ...extra })) write(dir, path, text)
-  const git = (...a) =>
-    execFileSync(
-      'git',
-      ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.hooksPath=/dev/null', ...a],
-      {
-        cwd: dir,
-        encoding: 'utf8',
-      },
-    )
-  git('init', '-q', '-b', 'main')
-  git('add', '-A')
-  git('commit', '-qm', 'base')
-  git('switch', '-qc', 'work')
-  return { dir, git, write: (path, text) => write(dir, path, text) }
+function repo(extra: Record<string, string> = {}) {
+  const r = base({ ...FILES, ...extra })
+  r.git('switch', '-qc', 'work')
+  return r
 }
 
 /** Runs the command; returns its exit code, output and the suites it started, sorted arguments. */
-function run(r, ...args) {
+function run(r: Repo, ...args: string[]) {
   const log = join(r.dir, '.git/ran.log')
   rmSync(log, { force: true })
   const out = spawnSync('node', [BIN, ...args], { cwd: r.dir, encoding: 'utf8' })
@@ -179,7 +159,7 @@ test('an edit of the same size in the same second is still a new tree', () => {
   const r = repo()
   // Git decides by size and time whether to read a file again; a wrong tree hash would skip tests.
   // Never the base's own content (1), or there would be nothing to test.
-  const set = (n) => r.write('shared/money.ts', `export const money = ${n}\n`)
+  const set = (n: number) => r.write('shared/money.ts', `export const money = ${n}\n`)
   for (let i = 0; i < 12; i++) {
     const [first, second] = [2 + (i % 4), 6 + (i % 4)]
     set(first)

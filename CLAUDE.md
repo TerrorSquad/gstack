@@ -123,12 +123,9 @@ another project's: two local stacks on the same port).
 
 ## Guards and production checks
 
-`scripts/guards.ts` (pre-commit, `pnpm lint:guards`) fails on mistakes already made
-once: Intl given plain 'sr' (Cyrillic), HTML-looking i18n messages, an ignored
-.env.example, .vercelignore without `.env*`, `api-keys` without `--reveal`, a migration
-dated before a committed one, a .vue file that doesn't parse (the formatter split
-`@click="a; b"`), a space between elements moved onto its own line (Vue drops it), and
-client code importing locale JSON. Add a check whenever a new class of bug slips through.
+`kit-check` (pre-commit, `pnpm lint:guards`) runs the checks turned on in `kit.config.ts`; `packages/kit/README.md`
+lists them. They catch mistakes already made once. When a new class of bug slips through, add a `forbid` or `require`
+rule there, or a check to the kit if other projects could make the same mistake.
 `pnpm smoke:prod` (SMOKE_URL) checks a deployment; `pnpm deploy:prod` runs it last.
 
 ## Seeding
@@ -147,7 +144,7 @@ share the one manifest, so adding a subsystem there wires up both scripts.
 
 ## Testing
 
-`pnpm test:changed` (`kit-test`, `kit.config.mjs`) runs only what a change can affect and skips a tree that already
+`pnpm test:changed` (`kit-test`, `kit.config.ts`) runs only what a change can affect and skips a tree that already
 passed; the pre-push hook uses it. `packages/kit` is shared with other projects, installed by git tag.
 
 - `**/*.test.ts` (vitest) — pure logic only, no DOM/Supabase.

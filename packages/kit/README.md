@@ -1,10 +1,11 @@
 # gstack-kit
 
-Scripts shared by web projects. Plain JavaScript, no dependencies, Node 24 or newer.
+Scripts shared by web projects. TypeScript, no dependencies, no build step, Node 24 or newer. Node will not strip
+types under `node_modules`, so each command in `bin/` loads `lib/ts.js`, which does it for this package's own files.
 
 ```json
 "devDependencies": {
-  "gstack-kit": "github:TerrorSquad/gstack#kit-v0.1.0&path:/packages/kit"
+  "gstack-kit": "github:TerrorSquad/gstack#kit-v0.2.0&path:/packages/kit"
 }
 ```
 
@@ -20,9 +21,11 @@ kit-test --list     says what would run
 kit-test --base X
 ```
 
-It reads `kit.config.mjs` from the root of the repository:
+It reads `kit.config.ts` (or `.mjs`) from the root of the repository:
 
 ```js
+import type { Config } from 'gstack-kit/config'
+
 export default {
   // import prefixes of this project
   alias: { '~': 'app', '#shared': 'shared' },
@@ -44,7 +47,7 @@ export default {
       hook: false,
     },
   ],
-}
+} satisfies Config
 ```
 
 `when: [globs]` on a suite runs it only if one of those files changed.
@@ -59,4 +62,34 @@ export default {
   the tree: use `--all` when they change.
 - `map` is a promise you make: a changed file that it lists runs only those specs.
 
-`pnpm test` here runs the package's own tests.
+## kit-check
+
+Runs the checks turned on under `checks` in the config. `kit-check i18n pii` runs only those; `--fix` rewrites what
+can be rewritten (`emDash`, `changelogDupes`).
+
+| Check                         | Catches                                                                            |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| `forbid`, `require`           | your own rules: a pattern that may not appear, or must                             |
+| `envExample`, `ignoreFile`    | `.env.example` ignored; a deploy that would upload `.env`                          |
+| `migrationOrder`              | a new migration dated before a committed one                                       |
+| `apiKeysReveal`               | Supabase keys read without `--reveal` come back masked                             |
+| `i18n`, `i18nKeys`            | locales out of step, duplicate keys, HTML in a message; a used key that is missing |
+| `localeImports`, `intlLocale` | app code importing a locale file; an i18n code passed to `Intl`                    |
+| `layerImports`                | `~` or `@` inside a Nuxt layer                                                     |
+| `formFieldIds`                | a control in `<UFormField>` with no `id`                                           |
+| `vueTemplates`                | a template that does not parse; a space between elements moved onto its own line   |
+| `e2eProjects`                 | a spec no Playwright project runs                                                  |
+| `pii`                         | words from an ignored file (`.pii`) found in tracked files                         |
+| `emDash`                      | a spaced em dash in copy                                                           |
+| `changelogDupes`              | an entry release-please logged twice through a merge commit                        |
+
+In a `forge.toml` hook set `pass_files = false`: forge adds the staged file names, and `kit-check` takes arguments
+as names of checks.
+
+`true` takes a check's defaults; the options are in [lib/types.ts](lib/types.ts).
+
+## kit-flatten-json
+
+`kit-flatten-json <files>` rewrites locale files as flat, sorted JSON. For a pre-commit hook.
+
+`pnpm test` here type-checks and runs the package's own tests.
