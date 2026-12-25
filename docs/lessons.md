@@ -62,6 +62,8 @@ issue upstream and link it here.
   password hashing is the usual cost.
 - **Test settings do not reach the Worker**: Wrangler passes process variables only with
   `CLOUDFLARE_INCLUDE_PROCESS_ENV=true`.
+- **One of two quick saves disappears**: the route read the row, merged in code and wrote it back. Merge in the
+  statement (`json_patch`, `returning`) so the database does it.
 
 <!-- /strip:d1 -->
 
