@@ -18,4 +18,6 @@ Sentry.init({
     stackFrameVariables: false,
   },
   beforeSend: scrubSentryEvent,
+  // traces carry addresses too
+  beforeSendTransaction: scrubSentryEvent,
 })
