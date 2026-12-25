@@ -4,7 +4,7 @@ import { driver, type DriveStep } from 'driver.js'
 // time a signed-in user lands, once per browser. Off unless NUXT_PUBLIC_TOUR_
 // ENABLED. start() is idempotent-safe; hasSeen()/markSeen() gate the auto-start.
 //
-// Steps target nav links by href — robust to restyling, no markup hooks needed.
+// Steps target nav links by href, robust to restyling, no markup hooks needed.
 const SEEN_KEY = 'tour:onboarding:seen'
 
 const steps: DriveStep[] = [
@@ -19,7 +19,7 @@ const steps: DriveStep[] = [
     element: 'a[href="/notes"]',
     popover: {
       title: 'Notes',
-      description: 'Create and manage notes — the reference CRUD in this starter.',
+      description: 'Create and manage notes: the reference CRUD in this starter.',
     },
   },
   {

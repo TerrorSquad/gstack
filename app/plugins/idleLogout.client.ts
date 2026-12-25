@@ -1,5 +1,5 @@
 /**
- * Signs out a session idle for 30 minutes unless the user chose "stay signed in" (ui_prefs.staySignedIn) — the
+ * Signs out a session idle for 30 minutes unless the user chose "stay signed in" (ui_prefs.staySignedIn), the
  * threat is a walked-away tab on a shared computer. Any interaction restarts the timer; open tabs keep each other
  * alive. Not session security: the session itself is unaffected.
  */

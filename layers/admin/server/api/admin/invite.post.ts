@@ -1,7 +1,7 @@
 // Invite someone to the admin's tenant. The invite is a tenant_invites row (only the
 // service role writes it; signup metadata is client-controlled and never trusted);
 // inviteUserByEmail emails a link via GoTrue, and handle_new_user joins the new
-// account to the tenant its e-mail was invited to, as a member. redirectTo is load-bearing — it must
+// account to the tenant its e-mail was invited to, as a member. redirectTo is load-bearing, it must
 // point at the set-password page or the invitee lands on "/" ("link expired").
 export default defineEventHandler(async (event) => {
   const { db, admin } = await requireAdmin(event)

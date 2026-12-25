@@ -9,7 +9,7 @@ export default defineNuxtPlugin(() => {
   const { public: cfg } = useRuntimeConfig()
   if (!cfg.tourEnabled) return
 
-  // Named useOnboardingTour, not useTour — Nuxt UI v4 ships its own useTour.
+  // Named useOnboardingTour, not useTour, Nuxt UI v4 ships its own useTour.
   const { start, hasSeen } = useOnboardingTour()
   const auth = useAuthStore()
   const route = useRoute()

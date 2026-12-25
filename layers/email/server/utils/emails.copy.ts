@@ -1,6 +1,6 @@
 import type { NotificationType } from '#shared/types'
 
-// Pure copy logic for transactional emails — no .vue imports, so it's unit-
+// Pure copy logic for transactional emails, no .vue imports, so it's unit-
 // testable under the project's minimal vitest (pure logic only, no DOM).
 // emails.ts pairs this with the Vue templates + render().
 
@@ -18,7 +18,7 @@ export interface NotificationProps {
   actionUrl: string
 }
 
-// Copy variants per notification type — data, not markup. One variant today;
+// Copy variants per notification type, data, not markup. One variant today;
 // the map keeps room for more notification types.
 const notificationVariants: Record<
   NotificationType,

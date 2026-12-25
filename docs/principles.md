@@ -29,22 +29,22 @@ The second part says how each is held, and whether this project already has it.
 
 ## How they are held
 
-| Pattern                                                    | Held by                                 | Here                                    |
-| ---------------------------------------------------------- | --------------------------------------- | --------------------------------------- |
-| Data behind composables, pages never touch the database    | `kit-check` rule                        | has it                                  |
-| Colours from tokens, both themes at WCAG AA                | axe over light and dark                 | has it                                  |
-| Feature switched off until configured                      | runtime config flags, `pnpm run doctor` | has it                                  |
-| Every text is a key in every language                      | `kit-check` i18n                        | has it                                  |
-| Size budget                                                | `pnpm size`                             | has it                                  |
-| Confirm before destroying                                  | `useConfirm`                            | has it                                  |
-| Screens photographed and looked at after visual work       | `kit-look`                              | add                                     |
-| Buttons lock while their click is working                  | app config default                      | add                                     |
-| Drafts survive a reload                                    | a draft composable                      | add                                     |
-| Undo after delete                                          | a toast with Undo                       | add                                     |
-| Every list has loading, empty, no-results and error states | the notes list as the pattern           | add                                     |
-| Actions reachable by keyboard                              | command palette                         | add                                     |
-| Trash with a timed purge                                   | a `deleted_at` column and one purge job | add when data is hard to make again     |
-| Mail that must arrive goes through an outbox               | a table drained on a schedule           | add when a lost mail costs something    |
-| Demo data is marked by a column, never an id pattern       | `demo` column, cleanup deletes by it    | add with demo data in production        |
-| Money is a decimal type                                    | database type and a decimal library     | add with money                          |
-| Speed budget                                               | timed loads against a seeded database   | add once there is something big to load |
+| Pattern                                                    | Held by                                      | Here                                    |
+| ---------------------------------------------------------- | -------------------------------------------- | --------------------------------------- |
+| Data behind composables, pages never touch the database    | `kit-check` rule                             | has it                                  |
+| Colours from tokens, both themes at WCAG AA                | `kit-check` rule, axe over light and dark    | has it                                  |
+| Feature switched off until configured                      | runtime config flags, `pnpm run doctor`      | has it                                  |
+| Every text is a key in every language                      | `kit-check` i18n                             | has it                                  |
+| Size budget                                                | `pnpm size`                                  | has it                                  |
+| Confirm before destroying                                  | `useConfirm`                                 | has it                                  |
+| Screens photographed and looked at after visual work       | `kit-look`                                   | add                                     |
+| Buttons lock while their click is working                  | `UTheme` in `app.vue`, a browser test        | has it                                  |
+| Drafts survive a reload                                    | `useDraft`, a browser test                   | has it, on notes and feedback           |
+| Undo after delete                                          | `useUndoableDelete`, a browser test          | has it, on notes                        |
+| Every list has loading, empty, no-results and error states | the notes list as the pattern                | has it                                  |
+| Pages and actions reachable by keyboard                    | Ctrl+K, from the same entries as the sidebar | has it                                  |
+| Trash with a timed purge                                   | a `deleted_at` column and one purge job      | add when data is hard to make again     |
+| Mail that must arrive goes through an outbox               | a table drained on a schedule                | add when a lost mail costs something    |
+| Demo data is marked by a column, never an id pattern       | `demo` column, cleanup deletes by it         | add with demo data in production        |
+| Money is a decimal type                                    | database type and a decimal library          | add with money                          |
+| Speed budget                                               | timed loads against a seeded database        | add once there is something big to load |

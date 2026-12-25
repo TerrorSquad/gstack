@@ -6,7 +6,7 @@ export interface RoadmapItem {
   description?: string
 }
 
-// Hand-curated public roadmap rendered at /roadmap — the forward-looking sibling
+// Hand-curated public roadmap rendered at /roadmap, the forward-looking sibling
 // of the changelog. When an item ships, flip its status to 'shipped' here and add
 // a dated entry to app/utils/changelog.ts. No dates, no promises; order within a
 // status column is priority. See the `add-layer`/`changelog` skills.
@@ -19,7 +19,7 @@ export const ROADMAP_ITEMS: RoadmapItem[] = [
   {
     status: 'in-progress',
     title: 'Public roadmap',
-    description: 'This page — a static, i18n-ready board mirroring the changelog.',
+    description: 'This page: a static, i18n-ready board mirroring the changelog.',
   },
   {
     status: 'shipped',

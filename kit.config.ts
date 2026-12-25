@@ -13,6 +13,28 @@ export default {
   checks: {
     forbid: [
       {
+        files: '{app,layers/*/app}/**/*.vue',
+        except: 'app/components/OgImage/**',
+        pattern:
+          /\b(?:text|bg|border|ring|fill|stroke|from|via|to)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b|#[0-9a-fA-F]{6}\b/,
+        why: 'take the colour from a token (text-muted, text-primary, color="error"): a fixed one is right in one theme only',
+      },
+      {
+        files: '{app,layers/*/app}/**/*.{vue,css}',
+        pattern: /\btransition-all\b|transition:\s*all\b/,
+        why: 'name the properties that change',
+      },
+      {
+        files: '{app,layers/*/app,i18n}/**/*.{ts,vue,json}',
+        pattern: / — /,
+        why: 'no spaced long dashes in what people read: use a full stop, colon or comma',
+      },
+      {
+        files: 'i18n/locales/*.json',
+        pattern: /(?<!\{')@(?!'\})/,
+        why: "vue-i18n reads @ as a link to another message and fails: write {'@'}",
+      },
+      {
         // pnpm has commands of its own by these names, and they win: `pnpm setup` edits the shell's profile
         files: '{README,SETUP,CLAUDE,CONTRIBUTING}.md',
         pattern: /pnpm (setup|doctor)\b/,

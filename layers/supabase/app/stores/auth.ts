@@ -15,7 +15,7 @@ export const useAuthStore = defineStore('auth', () => {
   const user = useSupabaseUser()
   const supabase = useSupabaseClient()
 
-  // useState so SSR serialises the resolved profile into the payload — a plain
+  // useState so SSR serialises the resolved profile into the payload, a plain
   // ref resets to null on the client before hydration middleware runs, racing
   // any page that reads the profile on mount.
   const profile = useState<Profile | null>('auth_profile', () => null)

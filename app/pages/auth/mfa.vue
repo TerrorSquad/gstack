@@ -7,7 +7,7 @@ const code = ref('')
 const error = ref('')
 const loading = ref(false)
 const recovery = ref(false)
-// the 6th digit submits — no extra click after typing the code
+// the 6th digit submits, no extra click after typing the code
 watch(code, (v) => {
   if (v.trim().length === 6 && !loading.value) void verify()
 })

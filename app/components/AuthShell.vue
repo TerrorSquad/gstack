@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Generic landing/back link target — set to your marketing site.
+// Generic landing/back link target, set to your marketing site.
 const SITE_URL = 'https://example.com'
 
 const props = withDefaults(
@@ -140,7 +140,7 @@ const features = computed(() => [
   content: '';
   position: absolute;
   inset: 0;
-  /* color-mix, not `var(--x) / 12%` — the alpha shorthand only works on a raw
+  /* color-mix, not `var(--x) / 12%`, the alpha shorthand only works on a raw
      color value, not on a custom property holding one. */
   background: radial-gradient(
     ellipse 40% 34% at 50% 38%,

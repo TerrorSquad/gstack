@@ -1,7 +1,7 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// The design-system layer — the single source of truth for look & feel: theme
+// The design-system layer, the single source of truth for look & feel: theme
 // tokens + the WCAG-AA overrides (app/assets/css/main.css), the Nuxt UI component
 // defaults (app/app.config.ts), the brand fonts, and the brand chrome (AppLogo,
 // ThemeSwitcher). Every app extends THIS instead of copying tokens around, so a
