@@ -39,7 +39,6 @@ export const DATA_FILES = [
   'playwright.prod.config.ts',
   'scripts/seed',
   'scripts/gen-auth-templates.ts',
-  'scripts/regen-db-types.mjs',
 ]
 
 /** Files that stay, with lines of their own to drop. */

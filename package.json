@@ -7,7 +7,7 @@
     "build": "nuxt build",
     "check:no-data": "tsx scripts/check-no-data.ts",
     "db:reset": "supabase db reset && pnpm seed",
-    "db:types": "supabase gen types typescript --local --schema public > shared/types/database.types.ts",
+    "db:types": "kit-db-types",
     "deploy:prod": "supabase db push --yes && pnpm dlx vercel deploy --prod --yes && pnpm smoke:prod",
     "dev": "nuxt dev",
     "doctor": "tsx --env-file-if-exists=.env scripts/doctor.ts",

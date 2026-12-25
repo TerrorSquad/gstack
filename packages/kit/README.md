@@ -395,3 +395,13 @@ database while a Playwright run is using it. In `.claude/settings.json`:
   }
 }
 ```
+
+## kit-db-types and kit-db-backup
+
+`kit-db-types` writes the typed database client from the local Supabase (`dbTypes` in `kit.config` for another path).
+It refuses a schema that keeps under half of the tables the file has now: that is another project's database on the same
+port. As a pre-commit hook on migrations, `kit-db-types --hook` stages the file and only warns when it cannot.
+
+`kit-db-backup <table...>` saves the rows of chosen tables to `backups/` before something wipes them, when getting them
+again is slow or costs money (embeddings, imports); `kit-db-backup --restore <file>` puts them back in one
+transaction. It uses this project's own Supabase container, or `DATABASE_URL`.
