@@ -2,8 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 import kit from './kit.config'
 
-// e2e runs against a seeded local Supabase. Locally it starts `nuxt dev` on
-// 3010 (so it coexists with `pnpm dev` on 3000); CI serves the production build.
+// Locally the browser tests start `nuxt dev` on 3010 (so it coexists with `pnpm dev` on 3000); CI serves the
+// production build. The specs that sign in need a seeded local database.
 export default defineConfig({
   testDir: './e2e',
   workers: process.env.CI ? 2 : 1,
@@ -11,23 +11,33 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   expect: { timeout: 15_000 },
   use: {
-    baseURL: 'http://localhost:3010',
+    baseURL: new URL(kit.serve.e2e.url).origin,
     trace: 'retain-on-failure',
   },
   projects: [
+    // strip:data
     { name: 'setup', testMatch: /global\.setup\.ts/ },
+    // /strip:data
     {
       // Public smoke — no saved session.
       name: 'chromium',
-      testMatch: /\/smoke\.spec\.ts$/, // not prod-smoke: that one checks production
+      testMatch: /\/(smoke|public)\.spec\.ts$/, // not prod-smoke: that one checks production
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'a11y',
       testMatch: /a11y\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth.json' },
+      use: {
+        ...devices['Desktop Chrome'],
+        // strip:data
+        storageState: 'e2e/.auth.json',
+        // /strip:data
+      },
+      // strip:data
       dependencies: ['setup'],
+      // /strip:data
     },
+    // strip:data
     {
       // Authenticated feature flows using the saved admin (Acme) session.
       name: 'app',
@@ -46,6 +56,8 @@ export default defineConfig({
     ...(process.env.MONKEY
       ? [{ name: 'monkey', testMatch: /monkey\.spec\.ts/, use: { ...devices['Desktop Chrome'] } }]
       : []),
+    // /strip:data
+    // strip:data
     // README/design screenshots into docs/screenshots/. Opt-in via `pnpm
     // screenshots` (sets SCREENSHOTS) so a bare `pnpm test:e2e` never
     // regenerates PNGs and dirties the working tree.
@@ -66,6 +78,7 @@ export default defineConfig({
           },
         ]
       : []),
+    // /strip:data
   ],
   webServer: {
     // Screenshots always run against the production build, never `nuxt dev`: dev

@@ -65,7 +65,7 @@ async function main() {
       .map((it) => it.id),
   )
 
-  consola.info('Pick the subsystems to enable. Supabase core is always on.')
+  consola.info('Pick the subsystems to enable. The core is always on.')
   const picks = (await consola.prompt('Enable which subsystems?', {
     type: 'multiselect',
     required: false,

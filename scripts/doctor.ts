@@ -8,7 +8,9 @@ import { consola } from 'consola'
 // local env without erroring in CI/prod where there's no .env file.
 import process from 'node:process'
 
+// strip:data
 import { shadowed } from './env-shadow'
+// /strip:data
 import { integrations } from './integrations'
 
 const env = process.env
@@ -25,6 +27,7 @@ const fail = (m: string) => {
 }
 
 consola.log('')
+// strip:data
 consola.info('Core (required)')
 for (const k of [
   'SUPABASE_URL',
@@ -37,6 +40,7 @@ for (const k of [
 }
 
 shadowed(env).forEach(warn)
+// /strip:data
 
 consola.log('')
 consola.info('Security')
@@ -66,6 +70,7 @@ if (has('UPSTASH_REDIS_REST_URL') && has('UPSTASH_REDIS_REST_TOKEN'))
   ok('Rate limiting: Upstash (distributed)')
 else info('Rate limiting: in-memory fallback — set Upstash for serverless/multi-instance')
 
+// strip:data
 consola.log('')
 consola.info('Auth providers')
 for (const p of ['GITHUB', 'GOOGLE']) {
@@ -75,6 +80,7 @@ for (const p of ['GITHUB', 'GOOGLE']) {
   else if (id || secret) fail(`${p} OAuth half-configured — set both CLIENT_ID and SECRET`)
   else info(`${p} OAuth off`)
 }
+// /strip:data
 
 consola.log('')
 consola.info('Observability')

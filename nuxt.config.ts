@@ -35,15 +35,16 @@ export default defineNuxtConfig({
   ],
   modules: [
     '@nuxt/ui',
+    // strip:data
     '@pinia/nuxt',
+    // /strip:data
     '@nuxtjs/i18n',
     '@nuxtjs/sitemap',
     'nuxt-og-image',
     'nuxt-security',
     '@sentry/nuxt/module',
-    // Vercel telemetry: no-op off Vercel.
-    '@vercel/speed-insights',
-    '@vercel/analytics',
+    // Vercel telemetry, only in Vercel's builds: anywhere else its scripts are not served, and every page logs 404s
+    ...(process.env.VERCEL ? ['@vercel/speed-insights', '@vercel/analytics'] : []),
   ],
   // Security headers + CSP (nuxt-security). CSP is nonce-based for scripts; the
   // external hosts our stack talks to are allowlisted per-directive. Its own

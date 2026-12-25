@@ -1,19 +1,23 @@
 import { expect, type Page, test } from '@playwright/test'
 import { checkA11y, injectAxe } from 'axe-playwright'
 
-// Runs as the seeded admin (storageState set at the project level). Scans the
-// public marketing pages + core authenticated pages for WCAG violations.
+// Scans the public pages, and as the seeded admin (storageState set at the project level) the signed-in ones,
+// for WCAG violations.
 const PAGES = [
   '/',
   '/pricing',
   '/terms',
   '/privacy',
+  '/changelog',
+  '/roadmap',
+  // strip:data
   '/dashboard',
   '/notes',
   '/notes/new',
   '/billing',
   '/admin',
   '/account',
+  // /strip:data
 ]
 
 /**
@@ -76,6 +80,7 @@ for (const theme of ['light', 'dark'] as const) {
   })
 }
 
+// strip:data
 /**
  * Auth pages, scanned signed-OUT. They're absent from PAGES above because the
  * project's saved admin session redirects them away — which meant the most
@@ -108,3 +113,4 @@ for (const theme of ['light', 'dark'] as const) {
     })
   }
 }
+// /strip:data
