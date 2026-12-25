@@ -76,6 +76,33 @@ export default {
   // `kit-assets` draws the icons from public/favicon.svg. The social image is nuxt-og-image's here, so no card.
   assets: { background: '#d97706' },
 
+  // `pnpm film`: a short video of the public pages into .kit-film/film.mp4.
+  film: {
+    url: 'http://localhost:3010',
+    scenes: [
+      {
+        name: 'home',
+        open: '/',
+        seconds: 4,
+        caption: 'One starting point for a web project',
+        still: true,
+        act: async (page) => {
+          await page.mouse.move(640, 400, { steps: 20 })
+          for (let i = 0; i < 12; i++)
+            // a scroll the eye can follow: one step after another
+            // oxlint-disable-next-line no-await-in-loop
+            await page.mouse.wheel(0, 90).then(() => page.waitForTimeout(160))
+        },
+      },
+      {
+        name: 'pricing',
+        open: '/pricing',
+        seconds: 3,
+        caption: 'Keep what you need, remove the rest',
+      },
+    ],
+  },
+
   // What `kit-test` runs.
   alias: { '~': 'app', '@': 'app', '#shared': 'shared' },
   everything: ['package.json', 'pnpm-lock.yaml', '*.config.*', 'tsconfig.json', 'i18n/**'],

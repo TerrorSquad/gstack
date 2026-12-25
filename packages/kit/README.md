@@ -338,3 +338,36 @@ kit-assets
 
 The card is an ordinary page; it can point at the project's own fonts and pictures by relative path. Other paths:
 `assets: { icon, card, out, background }` in `kit.config`. Uses the project's Playwright. Commit what it makes.
+
+## kit-film
+
+Films named scenes of the running app, with a visible pointer and captions, and cuts them into one `film.mp4`: a
+trailer, a store's cover and preview, a short post.
+
+```ts
+film: {
+  url: 'http://localhost:3000',
+  // size: { width: 1920, height: 1080 }, sound: true, theme: 'dark', locale: 'sr-RS', before: signIn,
+  scenes: [
+    { name: 'home', open: '/', seconds: 4, caption: 'Plan a room', still: true },
+    { name: 'draw', open: '/app', hide: '.toast', act: async (page) => page.getByRole('button', { name: 'Draw' }).click() },
+  ],
+},
+```
+
+```sh
+kit-serve e2e -- kit-film     # every scene, then the cut
+kit-film draw                 # film one again, keep the others, cut again
+kit-film --cut
+```
+
+`still` also saves the scene's last moment as a picture (a cover). With `sound`, what the page plays through Web Audio is
+recorded, and each scene's loudness printed. The cut needs ffmpeg; without it the scenes stay as `.webm`. The output
+folder, `.kit-film/`, ignores itself. Screenshots of every screen are `kit-look`; icons and the social image
+`kit-assets`.
+
+## kit-pdf
+
+`kit-pdf <url or file> <out.pdf> --pages 2` prints a page as the browser would (backgrounds on, the page's own `@page`
+rule), and fails when it runs over the pages: a résumé, an offer. With a server: `kit-serve dev -- kit-pdf
+http://localhost:3000/resume public/resume.pdf`.

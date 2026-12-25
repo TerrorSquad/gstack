@@ -180,11 +180,46 @@ export interface Assets {
   background?: string
 }
 
+export interface Scene {
+  name: string
+  /** A path under `url`, or steps that get the page where the scene begins. */
+  open: string | ((page: Page) => Promise<unknown>)
+  /** How long it is on screen. Default 5. */
+  seconds?: number
+  caption?: string
+  /** What happens on camera. */
+  act?: (page: Page) => Promise<unknown>
+  /** What the camera does not need: a CSS selector. */
+  hide?: string
+  /** Also save the last moment as a picture, e.g. a cover. */
+  still?: boolean
+}
+
+export interface Film {
+  /** Where the running app is. */
+  url: string
+  scenes: Scene[]
+  /** Default 1920x1080. */
+  size?: { width: number; height: number }
+  /** Record what the page plays through Web Audio. */
+  sound?: boolean
+  /** Runs before each scene is opened: sign in, fake routes, stored settings. */
+  before?: (page: Page) => Promise<unknown>
+  theme?: 'light' | 'dark'
+  locale?: string
+  /** Extra Chromium arguments, such as the ones that turn the GPU on. */
+  launch?: string[]
+  /** Default '.kit-film'. */
+  out?: string
+}
+
 export interface Config {
   /** Servers `kit-serve` and `kit-verify` can start, by name. */
   serve?: Record<string, Server>
   /** Everything that must be green before a merge, in order. */
   verify?: VerifyStep[]
+  /** What `kit-film` films. */
+  film?: Film
   /** What `kit-assets` draws from and where to. */
   assets?: Assets
   /** How `kit-ship` takes a branch to live. */

@@ -12,6 +12,7 @@
     "dev": "nuxt dev",
     "doctor": "tsx --env-file-if-exists=.env scripts/doctor.ts",
     "e2e:server": "kit-serve start e2e",
+    "film": "kit-serve e2e -- kit-film",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "gen:auth-templates": "tsx scripts/gen-auth-templates.ts",
