@@ -1,4 +1,3 @@
-
 [[rule]]
 name = "forge"
 include = ["**/forge.toml"]

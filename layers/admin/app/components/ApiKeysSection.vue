@@ -72,9 +72,7 @@ const when = (v: string | null) => formatDateTime(v)
     <ul class="mt-3 divide-y divide-default text-sm">
       <li v-for="k in rows" :key="k.id" class="flex items-center gap-3 py-2">
         <div class="min-w-0 flex-1">
-          <p>
-            {{ k.name }} <code class="text-muted">{{ k.prefix }}…</code>
-          </p>
+          <p>{{ k.name }} <code class="text-muted">{{ k.prefix }}…</code></p>
           <p class="text-muted">{{ t('apiKeys.lastUsed') }}: {{ when(k.lastUsedAt) }}</p>
         </div>
         <UBadge v-if="k.revokedAt" color="neutral" variant="subtle">{{

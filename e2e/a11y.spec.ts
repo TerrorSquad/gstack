@@ -44,8 +44,8 @@ const unnamed = (page: Page) =>
 // Everything the app controls (contrast, names, titles, lang, headings) stays on.
 const DISABLED_RULES = ['region', 'landmark-unique']
 
-// Nuxt DevTools floats its own panel over every page in dev; it is not the app, so axe skips it.
-const DEVTOOLS = 'nuxt-devtools-frame'
+// Nuxt DevTools floats its own panels over every page in dev; they are not the app, so axe skips them.
+const DEVTOOLS = 'nuxt-devtools-frame, devframes-onboard'
 
 // Passed as checkA11y's `axeOptions` option (the axe-core run config).
 const axeRunOptions = {

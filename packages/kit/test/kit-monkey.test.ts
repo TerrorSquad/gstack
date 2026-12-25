@@ -25,7 +25,8 @@ async function open(body: string): Promise<Page> {
 const CLEAN = `<button id="a">one</button><button id="b">two</button><input id="c" aria-label="name">
 <select id="d" aria-label="kind"><option>x</option><option>y</option></select><input type="checkbox" id="e" aria-label="ok">
 <a href="https://other.test/">away</a><button data-monkey="skip" onclick="window.touched = true">never</button>
-<button class="danger" onclick="window.touched = true">delete all</button>`
+<button class="danger" onclick="window.touched = true">delete all</button>
+<devframes-onboard><button onclick="window.touched = true">dev tool</button></devframes-onboard>`
 
 test('walks a healthy page, the same way for the same seed', async () => {
   const walk = async (seed: number) => {
