@@ -21,6 +21,7 @@ import { parseArgs } from 'node:util'
 
 import { everything, select } from './affected.ts'
 import { gitList, loadProject } from './project.ts'
+import { age, load, save } from './recording.ts'
 
 const { values: opt } = parseArgs({
   options: {
@@ -91,9 +92,22 @@ for (const suite of config.suites ?? []) {
     say('this tree already passed')
     continue
   }
+  let recording = suite.record ? load(suite.name) : undefined
+  if (recording) {
+    const limit = (suite.record !== true && suite.record?.maxAge) || 50
+    const commits = age(recording)
+    if (commits === undefined || commits > limit) {
+      say(
+        commits === undefined
+          ? 'the recording is of a commit that is gone'
+          : `the recording is ${commits} commits old`,
+      )
+      recording = undefined
+    }
+  }
   const picked = opt.all
     ? everything(suite, tracked)
-    : select({ root, config, suite, tracked, changed })
+    : select({ root, config, suite, tracked, changed, recording })
   if (!picked) {
     say('nothing it covers changed')
     continue
@@ -104,7 +118,16 @@ for (const suite of config.suites ?? []) {
     continue
   }
   const [command, ...args] = suite.run
-  const { status } = spawnSync(command!, [...args, ...picked.files], { stdio: 'inherit' })
+  // A whole run of a recording suite notes what each spec ran, for the next time.
+  const notes =
+    suite.record && !picked.files.length ? mkdtempSync(join(tmpdir(), 'kit-record-')) : undefined
+  const env = notes ? { ...process.env, KIT_RECORD_DIR: notes } : process.env
+  const { status } = spawnSync(command!, [...args, ...picked.files], { stdio: 'inherit', env })
+  if (notes) {
+    const specs = save(suite.name, notes, tracked, tree)
+    if (specs) say(`recorded what ${specs} specs ran`)
+    rmSync(notes, { recursive: true, force: true })
+  }
   if (status !== 0) process.exit(status ?? 1)
   stamps[suite.name] = { tree, base: opt.all ? 'all' : base }
   writeFileSync(stampFile, JSON.stringify(stamps))

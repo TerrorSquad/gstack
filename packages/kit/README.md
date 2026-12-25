@@ -5,7 +5,7 @@ types under `node_modules`, so each command in `bin/` loads `lib/ts.js`, which d
 
 ```json
 "devDependencies": {
-  "gstack-kit": "github:TerrorSquad/gstack#kit-v0.2.0&path:/packages/kit"
+  "gstack-kit": "github:TerrorSquad/gstack#kit-v0.3.0&path:/packages/kit"
 }
 ```
 
@@ -50,7 +50,34 @@ export default {
 } satisfies Config
 ```
 
-`when: [globs]` on a suite runs it only if one of those files changed.
+`when: [globs]` on a suite says which files it is about: it runs only if one of them changed, and other files are not
+its concern.
+
+### Recording what each browser spec runs
+
+For a suite with `record: true`, every full run notes which `.vue` files each spec ran code from. Afterwards, a change
+to one of those runs only those specs. It takes two things from the project:
+
+```ts
+// e2e/test.ts, which the specs import `test` from
+import { test as base } from '@playwright/test'
+import { recording } from 'gstack-kit/record'
+
+export const test = base.extend(recording)
+```
+
+```ts
+// nuxt.config.ts: client source maps, only while recording
+sourcemap: { client: process.env.KIT_RECORD_DIR ? 'hidden' : false },
+```
+
+The recording lives in `.git`, so it is per machine and nothing is committed. It errs towards running more:
+
+- only `.vue` files are narrowed. A `.ts` constant can be read without any function of its file running.
+- a spec that failed, opens pages of its own (`newContext`, `newPage`), or is newer than the recording always runs.
+- a component that another one started using since the recording brings that one's specs along.
+- after 50 commits (`record: { maxAge }`) the recording is not trusted until the next full run.
+- a component picked at run time (`<component :is>`) since the recording is not seen.
 
 ### What it can and cannot see
 
