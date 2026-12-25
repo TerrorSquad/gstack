@@ -45,7 +45,11 @@ const nameFiles = [
   'app/app.vue',
   'app/layouts/marketing.vue',
   'layers/email/emails/NotificationEmail.ts',
-  'server/api/hooks/notification-email.post.ts',
+  'layers/email/server/utils/emailShell.ts',
+  'layers/email/server/utils/emailShell.test.ts',
+  // the name an authenticator app shows
+  'layers/supabase/app/composables/useTwoFactor.ts',
+  'layers/supabase/server/api/hooks/notification-email.post.ts',
   'nuxt.config.ts',
   'i18n/locales/en.json',
   'i18n/locales/sr.json',

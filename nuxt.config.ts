@@ -117,8 +117,6 @@ export default defineNuxtConfig({
     resendKey: '',
     // Canonical public origin for building email links; empty = request origin.
     siteUrl: '',
-    // Shared secret the Supabase DB webhook must send to the notification hook.
-    notificationWebhookSecret: '',
     // Billing (Polar). Empty = billing off. See layers/billing + ADR-0001.
     polar: {
       accessToken: '',

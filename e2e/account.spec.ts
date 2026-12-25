@@ -161,3 +161,20 @@ test('the bell names who wrote which note', async ({ page }) => {
     page.getByText(/E2E Admin (created a note|je kreirao\/la belešku): Rings the bell/),
   ).toBeVisible()
 })
+
+test('deleting the account ends it', async ({ page }) => {
+  const email = await newTenantAdmin(PASSWORD)
+  await login(page, email)
+  await open(page, '/account')
+  await page.getByRole('button', { name: /^(Delete account|Obriši nalog)$/ }).click()
+  await page.getByRole('button', { name: /^(Confirm|Potvrdi)$/ }).click()
+  await expect(page).not.toHaveURL(/\/account/)
+  expect((await signIn(email, PASSWORD)).error).not.toBeNull()
+})
+
+test('health and the notification hook answer', async ({ request }) => {
+  expect(await (await request.get('/api/health')).json()).toMatchObject({ status: 'ok', db: 'ok' })
+  // without the shared secret the hook takes nothing
+  const hook = await request.post('/api/hooks/notification-email', { data: {} })
+  expect(hook.status()).toBe(401)
+})

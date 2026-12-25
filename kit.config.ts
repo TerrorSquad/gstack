@@ -11,10 +11,10 @@ export default {
         why: 'a page reaches data through a composable or a store, so it does not care which database there is',
       },
       {
-        files: '{app,layers/*/app}/**/*.{ts,vue}',
+        files: '{app,server,layers/*/app,layers/*/server}/**/*.{ts,vue}',
         // the database layer, and the two features that exist only with it
         except: 'layers/{supabase,admin,billing}/**',
-        pattern: /useSupabase|database\.types/,
+        pattern: /useSupabase|serverSupabase|#supabase|database\.types/,
         why: 'Supabase code lives in layers/supabase, which a project on another database replaces',
       },
     ],

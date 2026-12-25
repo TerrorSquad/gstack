@@ -13,14 +13,14 @@ Nuxt 4 SSR + Supabase (Postgres + Auth) + Nuxt UI v4 + i18n (`en` default, `sr`)
 ## Structure (Nuxt Layers — ADR-0005)
 
 Root project = base/shell (app.vue, layouts, auth pages, base components,
-composables, shared utils, core `server/`). Features are layers the root
+composables, shared utils, `server/` without database code). Features are layers the root
 `extends`: `layers/{marketing,notes,admin,account,billing}`. Add a feature = new
 `layers/<name>/` (with a `nuxt.config.ts`) + list it in the root `extends` — or run
 `pnpm gen:layer <name>` (see the `add-layer` skill).
 
 - **`layers/supabase`** holds what talks to the database from the app: the `@nuxtjs/supabase`
   module, the auth and notifications stores, the row mappers and the data composables
-  (`useNotes`, `useAccount`, …). Pages call those and never the client; a `kit-check` rule
+  (`useNotes`, `useAccount`, …) and the server routes that use the database. Pages call those and never the client; a `kit-check` rule
   keeps it so. A new data composable goes here, not into the feature's layer. `billing` and
   `admin` exist only with Supabase and keep their own.
 - **`layers/ui`** is the design-system layer — theme tokens + AA overrides
@@ -74,7 +74,7 @@ user has a factor, `mfa_ok()` hides every tenant table from an aal1 session. Ses
 list/end (`SessionsSection`). Idle sign-out after 30 minutes unless `ui_prefs.staySignedIn`.
 Preferences (`app/utils/uiPrefs.ts`, `set_ui_prefs`): language, theme, accent, typeface,
 text size, contrast, motion — cookies carry the look into SSR (`<html data-*>`).
-API keys (`create_api_key`, `server/utils/apiKey.ts`): `/api/v1/*` handlers use the
+API keys (`create_api_key`, `layers/supabase/server/utils/apiKey.ts`): `/api/v1/*` handlers use the
 service role and MUST filter by the tenant `requireApiKey()` returns.
 
 ## Example CRUD (notes)
@@ -88,7 +88,7 @@ is done by RLS, not app code.
 Off by default (`NUXT_PUBLIC_NOTIFICATIONS_ENABLED`). A DB trigger
 (`notify_admins_on_note`) fans a new note out to tenant admins as `notifications`
 rows; `useNotificationsStore` (`layers/supabase`) + `NotificationBell.vue` render the feed;
-a Supabase DB webhook → `server/api/hooks/notification-email.post.ts` mirrors each
+a Supabase DB webhook → `layers/supabase/server/api/hooks/notification-email.post.ts` mirrors each
 row to email via Resend. Keep the whole thing behind the one flag.
 
 ## Feedback
