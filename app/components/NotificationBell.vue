@@ -4,37 +4,16 @@ import { formatDistanceToNow, parseISO } from 'date-fns'
 import type { Notification } from '#shared/types'
 
 const store = useNotificationsStore()
-const supabase = useSupabaseClient()
 const { t } = useI18n()
 const NuxtLink = resolveComponent('NuxtLink')
 
 await store.ensureLoaded()
-
-// Resolve actor names + note titles without typed embeds (the hand-written DB
-// types carry no relationships). Two lightweight `.in()` lookups, RLS-scoped.
-const actorNames = ref<Record<string, string>>({})
-const noteTitles = ref<Record<string, string>>({})
-
-async function resolveRefs() {
-  const actorIds = [
-    ...new Set(store.notifications.map((n) => n.actorId).filter(Boolean)),
-  ] as string[]
-  const noteIds = [...new Set(store.notifications.map((n) => n.noteId).filter(Boolean))] as string[]
-  if (actorIds.length) {
-    const { data } = await supabase.from('profiles').select('id, full_name').in('id', actorIds)
-    actorNames.value = Object.fromEntries((data ?? []).map((p) => [p.id, p.full_name]))
-  }
-  if (noteIds.length) {
-    const { data } = await supabase.from('notes').select('id, title').in('id', noteIds)
-    noteTitles.value = Object.fromEntries((data ?? []).map((n) => [n.id, n.title]))
-  }
-}
-await resolveRefs()
+const { actorNames, noteTitles } = await store.lookupRefs()
 
 function message(n: Notification) {
   return t('notifications.noteCreated', {
-    name: n.actorId ? (actorNames.value[n.actorId] ?? '?') : '?',
-    title: n.noteId ? (noteTitles.value[n.noteId] ?? '') : '',
+    name: n.actorId ? (actorNames[n.actorId] ?? '?') : '?',
+    title: n.noteId ? (noteTitles[n.noteId] ?? '') : '',
   })
 }
 

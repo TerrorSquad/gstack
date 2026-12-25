@@ -85,6 +85,50 @@ export const useAuthStore = defineStore('auth', () => {
     if (error) throw error
   }
 
+  // The steps of the auth pages. Each throws what the provider says.
+  async function requestPasswordReset(email: string, redirectTo: string) {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
+    if (error) throw error
+  }
+
+  // A recovery link carries a token hash. Exchanging it here works in ANY browser (no PKCE verifier needed),
+  // unlike the module's automatic ?code= exchange, which only succeeds in the browser that asked for the reset.
+  async function openRecoveryLink(tokenHash: string) {
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' })
+    if (error) throw error
+  }
+
+  // An invite link carries the session itself, in the address; the pkce client ignores it, so adopt it.
+  async function adoptSession(accessToken: string, refreshToken: string) {
+    const { error } = await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    })
+    if (error) throw error
+  }
+
+  async function updatePassword(password: string) {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) throw error
+  }
+
+  // The second step of a two-factor login. With no verified authenticator there is nothing to check.
+  async function verifyTotp(code: string) {
+    const { data: factors } = await supabase.auth.mfa.listFactors()
+    const totp = factors?.totp.find((f) => f.status === 'verified')
+    if (!totp) return
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: totp.id, code })
+    if (error) throw error
+  }
+
+  // Lost phone: a recovery code removes the authenticator. False when the code is not accepted.
+  async function redeemRecoveryCode(code: string) {
+    const { data, error } = await supabase.rpc('use_recovery_code', { p_code: code })
+    if (error || !data) return false
+    await supabase.auth.refreshSession()
+    return true
+  }
+
   async function logout() {
     await supabase.auth.signOut()
     profile.value = null
@@ -100,6 +144,12 @@ export const useAuthStore = defineStore('auth', () => {
     loginWithOAuth,
     register,
     resendConfirmation,
+    requestPasswordReset,
+    openRecoveryLink,
+    adoptSession,
+    updatePassword,
+    verifyTotp,
+    redeemRecoveryCode,
     logout,
   }
 })

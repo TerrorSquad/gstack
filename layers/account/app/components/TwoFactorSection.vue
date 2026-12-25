@@ -2,7 +2,7 @@
 // Two-factor login with an authenticator app (TOTP): enable by scanning a QR code and confirming one code; disable.
 const { t } = useI18n()
 const toast = useToast()
-const supabase = useSupabaseClient()
+const twoFactor = useTwoFactor()
 const factorId = ref<string | null>(null) // verified factor
 const pending = ref<{ id: string; qr: string; secret: string } | null>(null)
 const code = ref('')
@@ -10,52 +10,42 @@ const busy = ref(false)
 const error = ref('')
 const codesLeft = ref(0)
 const freshCodes = ref<string[]>([])
+const message = (e: unknown) => (e as Error).message
 
 async function load() {
-  const { data } = await supabase.auth.mfa.listFactors()
-  factorId.value = data?.totp.find((f) => f.status === 'verified')?.id ?? null
-  if (factorId.value) codesLeft.value = (await supabase.rpc('recovery_codes_left')).data ?? 0
+  factorId.value = await twoFactor.verifiedFactorId()
+  if (factorId.value) codesLeft.value = await twoFactor.recoveryCodesLeft()
 }
-// Ten one-time codes for when the phone is lost; shown once, only their hashes are stored.
+// Ten one-time codes for when the phone is lost.
 async function newCodes() {
-  const { data, error: e } = await supabase.rpc('generate_recovery_codes')
-  if (e) {
-    error.value = e.message
-    return
+  try {
+    freshCodes.value = await twoFactor.newRecoveryCodes()
+    codesLeft.value = freshCodes.value.length
+  } catch (e) {
+    error.value = message(e)
   }
-  freshCodes.value = data
-  codesLeft.value = data.length
 }
 onMounted(load)
 
 async function start() {
   error.value = ''
-  // a half-finished enrolment from before blocks a new one: clear it
-  const { data: all } = await supabase.auth.mfa.listFactors()
-  for (const f of all?.all ?? [])
-    if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
-  const { data, error: e } = await supabase.auth.mfa.enroll({
-    factorType: 'totp',
-    friendlyName: `GStack ${todayIso()}`,
-  })
-  if (e || !data) {
-    error.value = e?.message ?? ''
-    return
+  try {
+    pending.value = await twoFactor.enroll()
+  } catch (e) {
+    error.value = message(e)
   }
-  pending.value = { id: data.id, qr: data.totp.qr_code, secret: data.totp.secret }
 }
 async function confirm() {
   if (!pending.value) return
   busy.value = true
   error.value = ''
-  const { error: e } = await supabase.auth.mfa.challengeAndVerify({
-    factorId: pending.value.id,
-    code: code.value.trim(),
-  })
-  busy.value = false
-  if (e) {
+  try {
+    await twoFactor.confirm(pending.value.id, code.value.trim())
+  } catch {
     error.value = t('mfa.wrongCode')
     return
+  } finally {
+    busy.value = false
   }
   pending.value = null
   code.value = ''
@@ -64,9 +54,10 @@ async function confirm() {
 }
 async function disable() {
   if (!factorId.value) return
-  const { error: e } = await supabase.auth.mfa.unenroll({ factorId: factorId.value })
-  if (e) {
-    error.value = e.message
+  try {
+    await twoFactor.disable(factorId.value)
+  } catch (e) {
+    error.value = message(e)
     return
   }
   await load()

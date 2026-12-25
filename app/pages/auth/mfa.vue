@@ -2,7 +2,7 @@
 // Second step of a two-factor login: the 6-digit code from the authenticator app.
 definePageMeta({ layout: false })
 const { t } = useI18n()
-const supabase = useSupabaseClient()
+const auth = useAuthStore()
 const code = ref('')
 const error = ref('')
 const loading = ref(false)
@@ -17,13 +17,12 @@ const recoveryCode = ref('')
 async function recover() {
   loading.value = true
   error.value = ''
-  const { data, error: e } = await supabase.rpc('use_recovery_code', { p_code: recoveryCode.value })
+  const ok = await auth.redeemRecoveryCode(recoveryCode.value)
   loading.value = false
-  if (e || !data) {
+  if (!ok) {
     error.value = t('mfa.wrongRecovery')
     return
   }
-  await supabase.auth.refreshSession()
   await navigateTo('/account?mfa=recovered')
 }
 
@@ -32,14 +31,7 @@ async function verify() {
   loading.value = true
   error.value = ''
   try {
-    const { data: factors } = await supabase.auth.mfa.listFactors()
-    const totp = factors?.totp.find((f) => f.status === 'verified')
-    if (!totp) return navigateTo('/dashboard')
-    const { error: e } = await supabase.auth.mfa.challengeAndVerify({
-      factorId: totp.id,
-      code: code.value.trim(),
-    })
-    if (e) throw e
+    await auth.verifyTotp(code.value.trim())
     await navigateTo('/dashboard')
   } catch {
     error.value = t('mfa.wrongCode')
