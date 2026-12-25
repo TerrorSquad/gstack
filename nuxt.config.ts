@@ -21,6 +21,8 @@ export default defineNuxtConfig({
     // of truth every app (this one, plus any future marketing/docs deploy) shares
     // so the UI can't drift. See DESIGN.md.
     './layers/ui',
+    // The database: client, stores and data composables. Swap it to use another one.
+    './layers/supabase',
     './layers/marketing',
     './layers/notes',
     './layers/admin',
@@ -34,7 +36,6 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/ui',
     '@pinia/nuxt',
-    '@nuxtjs/supabase',
     '@nuxtjs/i18n',
     '@nuxtjs/sitemap',
     'nuxt-og-image',
@@ -60,28 +61,11 @@ export default defineNuxtConfig({
         'script-src': ["'self'", "'nonce-{{nonce}}'", "'strict-dynamic'"],
         'connect-src': [
           "'self'",
-          'https://*.supabase.co',
-          'wss://*.supabase.co',
-          'http://127.0.0.1:54321',
-          'ws://127.0.0.1:54321',
-          // Whatever Supabase this server talks to (another port, or http://192.168.x.y:54321 from another device).
-          ...(process.env.SUPABASE_URL
-            ? [process.env.SUPABASE_URL, process.env.SUPABASE_URL.replace(/^http/, 'ws')]
-            : []),
           'https://vitals.vercel-insights.com',
           // PostHog ingest + assets (analytics layer). Harmless when disabled.
           'https://*.posthog.com',
         ],
-        'img-src': [
-          "'self'",
-          'data:',
-          'blob:',
-          'https://*.supabase.co',
-          // avatars come from the same Supabase as above, hosted or not
-          'http://127.0.0.1:54321',
-          ...(process.env.SUPABASE_URL ? [process.env.SUPABASE_URL] : []),
-          'https://*.posthog.com',
-        ],
+        'img-src': ["'self'", 'data:', 'blob:', 'https://*.posthog.com'],
         // PostHog session replay records via a web worker.
         'worker-src': ["'self'", 'blob:'],
         'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
@@ -109,10 +93,6 @@ export default defineNuxtConfig({
   sitemap: {
     excludeAppSources: true,
     urls: ['/', '/pricing', '/terms', '/privacy', '/changelog', '/roadmap'],
-  },
-  supabase: {
-    redirect: false,
-    types: '~~/shared/types/database.types.ts',
   },
   i18n: {
     locales: [

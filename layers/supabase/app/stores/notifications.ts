@@ -2,8 +2,6 @@ import { defineStore } from 'pinia'
 
 import type { Notification } from '#shared/types'
 
-import { mapNotification } from '~/utils/mappers'
-
 // In-app notification feed. Rows are created by the notify_admins_on_note DB
 // trigger; this store only reads them and marks them read. Guarded by the
 // notificationsEnabled flag so the whole subsystem is one switch.

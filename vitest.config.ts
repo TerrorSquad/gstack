@@ -15,7 +15,12 @@ export default defineConfig({
       // no DOM/Supabase). Platform-bound files (Vue/H3/Supabase/browser APIs) and
       // CLI script entrypoints are covered by e2e or manual run, not unit tests,
       // so they're excluded rather than fake-mocked to hit a number.
-      include: ['app/utils/**/*.ts', 'server/utils/**/*.ts', 'layers/**/server/utils/**/*.ts'],
+      include: [
+        'app/utils/**/*.ts',
+        'layers/supabase/app/utils/**/*.ts',
+        'server/utils/**/*.ts',
+        'layers/**/server/utils/**/*.ts',
+      ],
       exclude: [
         '**/*.test.ts',
         'app/utils/download.ts', // browser DOM (createElement/click)

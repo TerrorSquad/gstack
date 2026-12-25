@@ -23,7 +23,7 @@ CRUD (`notes`) shows the pattern to copy for your own domain.
 - **Multi-tenancy** — every table is tenant-scoped by RLS via a `current_tenant_id()`
   helper. Self-service registration creates a tenant with the registrant as admin.
 - **Roles** — `member` / `admin`, enforced by RLS (the real gate) + page meta (UX).
-- **Example CRUD** — `notes`, RLS-scoped. `layers/notes/app/composables/useNotes.ts` + `layers/notes/app/pages/notes/*`.
+- **Example CRUD** — `notes`, RLS-scoped. `layers/supabase/app/composables/useNotes.ts` + `layers/notes/app/pages/notes/*`.
 - **Notifications** — in-app feed + bell + transactional email (Resend). A DB trigger
   fans a new note out to tenant admins; a DB webhook mirrors it to email. Off by
   default — flip `NUXT_PUBLIC_NOTIFICATIONS_ENABLED=true`.
