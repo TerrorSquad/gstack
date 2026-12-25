@@ -141,6 +141,10 @@ async function check(data: Data, host: Host, { bare = false, keep = false, full 
       if (host === 'cloudflare') run('pnpm', 'exec', 'cf', 'deploy', '.output/public', '--dry-run')
     }
     console.log(`ok: ${label}`)
+  } catch (error) {
+    // a failure that does not repeat is only explained by what it left behind
+    keep = true
+    throw error
   } finally {
     if (keep) console.log(`kept in ${dir}`)
     else rmSync(dir, { recursive: true, force: true })
