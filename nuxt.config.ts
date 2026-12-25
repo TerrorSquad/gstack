@@ -32,6 +32,7 @@ export default defineNuxtConfig({
     './layers/analytics',
     './layers/feedback',
     './layers/tour',
+    './layers/docs',
   ],
   modules: [
     '@nuxt/ui',
@@ -114,6 +115,9 @@ export default defineNuxtConfig({
       // /strip:terms
       '/privacy',
       '/contact',
+      // strip:docs
+      '/docs',
+      // /strip:docs
       // strip:changelog
       '/changelog',
       // /strip:changelog

@@ -63,6 +63,7 @@
     "consola": "^3.4.2",
     "date-fns": "^4.4.0",
     "driver.js": "^1.14.0",
+    "marked": "^18.4.4",
     "nuxt": "^4.7.1",
     "nuxt-og-image": "^7.4.1",
     "nuxt-security": "^2.7.0",

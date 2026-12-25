@@ -13,6 +13,9 @@ const PAGES = [
   // /strip:terms
   '/privacy',
   '/contact',
+  // strip:docs
+  '/docs',
+  // /strip:docs
   // strip:changelog
   '/changelog',
   // /strip:changelog

@@ -42,6 +42,8 @@ CRUD (`notes`) shows the pattern to copy for your own domain.
   (`layers/tour`). Off by default.
 - **Analytics & flags** — PostHog pageviews + `useFeatureFlag()` that degrades to
   a fallback when PostHog is off (`layers/analytics`). Off by default.
+- **Help pages** — Markdown files at `/docs`, one folder per language, no database
+  (`layers/docs`).
 - **Observability** — Sentry (client + server + 5xx forwarding + tunnel), BetterStack
   log forwarding, Vercel Analytics + Speed Insights. All no-op until configured.
 - **Seeding** — `pnpm seed` builds a demo tenant (admin + members + notes) with

@@ -88,6 +88,14 @@ export const FEATURES = {
     layers: ['tour'],
     packages: ['driver.js'],
   },
+  docs: {
+    label: 'Help pages written in Markdown',
+    with: EVERY,
+    layers: ['docs'],
+    files: ['e2e/docs.spec.ts'],
+    packages: ['marked'],
+    texts: ['docs', 'footer.help', 'nav.help'],
+  },
   admin: {
     label: 'Admin page: people, invites, API keys',
     with: ['supabase'],
