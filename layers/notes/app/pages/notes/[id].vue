@@ -17,11 +17,14 @@ const error = ref('')
 
 const { confirm } = useConfirm()
 const saved = ref(false)
+const draft = useDraft(`note:${id}`, { title, body })
 
 onBeforeRouteLeave(async () => {
   if (saved.value) return true
   if (title.value === note.title && body.value === note.body) return true
-  return await confirm(t('notes.unsavedConfirm'))
+  const discard = await confirm(t('notes.unsavedConfirm'))
+  if (discard) draft.clear()
+  return discard
 })
 
 async function submit() {
@@ -34,6 +37,7 @@ async function submit() {
   try {
     await updateNote(id, title.value.trim(), body.value)
     saved.value = true
+    draft.clear()
     await navigateTo('/notes')
   } catch {
     error.value = t('common.saveError')

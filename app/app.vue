@@ -40,9 +40,12 @@ defineOgImage('NuxtSeoSatori')
 
 <template>
   <UApp :locale="UI_LOCALES[locale as 'en' | 'sr']">
-    <NuxtLayout>
-      <NuxtPage />
-    </NuxtLayout>
+    <!-- a button whose click is still working shows it and cannot be clicked again -->
+    <UTheme :props="{ button: { loadingAuto: true } }">
+      <NuxtLayout>
+        <NuxtPage />
+      </NuxtLayout>
+    </UTheme>
     <!-- strip:data -->
     <!-- strip:feedback -->
     <FeedbackWidget />

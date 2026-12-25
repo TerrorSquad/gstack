@@ -73,6 +73,31 @@ const accountItem = computed<NavigationMenuItem[]>(() => [
   // /strip:docs
 ])
 
+// Ctrl/Cmd+K: the same entries as the sidebar, so a new page is added to both at once
+const command = ({ label, icon, to, onSelect }: NavigationMenuItem) => ({
+  label,
+  icon,
+  to,
+  onSelect,
+})
+const commands = computed(() => [
+  {
+    id: 'pages',
+    label: t('palette.pages'),
+    items: [...links.value, ...accountItem.value].map(command),
+  },
+  {
+    id: 'actions',
+    label: t('palette.actions'),
+    items: [
+      { label: t('notes.new'), icon: 'i-lucide-plus', to: '/notes/new' },
+      ...themeItem.value.map(command),
+      ...localeItem.value.map(command),
+      { label: t('nav.logout'), icon: 'i-lucide-log-out', onSelect: logout },
+    ],
+  },
+])
+
 const pageTitle = computed(() => {
   const match = links.value
     .filter((l) => typeof l.to === 'string' && route.path.startsWith(l.to))
@@ -95,7 +120,8 @@ const pageTitle = computed(() => {
         <UDashboardSidebarCollapse :class="collapsed ? 'mx-auto' : 'ms-auto'" />
       </template>
 
-      <template #default>
+      <template #default="{ collapsed }">
+        <UDashboardSearchButton :collapsed="collapsed" :label="t('palette.open')" />
         <UNavigationMenu :items="links" orientation="vertical" variant="pill" />
       </template>
 
@@ -155,6 +181,9 @@ const pageTitle = computed(() => {
         </footer>
       </template>
     </UDashboardSidebar>
+
+    <!-- the theme is one of our own actions, so its built-in one is off -->
+    <UDashboardSearch :groups="commands" :color-mode="false" :title="t('palette.open')" />
 
     <UDashboardPanel>
       <template #header>

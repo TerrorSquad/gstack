@@ -2,18 +2,15 @@
 const { t } = useI18n()
 useHead({ title: () => t('nav.notes') })
 
-const { notes, pending, deleteNote } = useNotes()
-const { confirm } = useConfirm()
-
-async function remove(id: string) {
-  if (await confirm(t('notes.confirmDelete'))) await deleteNote(id)
-}
+const { notes, pending, error, refresh, deleteNote } = useNotes()
+const { hidden, undoableRemove } = useUndoableDelete(deleteNote)
+const listed = computed(() => notes.value.filter((n) => !hidden.value.includes(n.id)))
 
 const query = ref('')
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase()
-  if (!q) return notes.value
-  return notes.value.filter(
+  if (!q) return listed.value
+  return listed.value.filter(
     (n) => n.title.toLowerCase().includes(q) || n.body?.toLowerCase().includes(q),
   )
 })
@@ -27,7 +24,7 @@ const filtered = computed(() => {
     </div>
 
     <UInput
-      v-if="notes.length"
+      v-if="listed.length"
       v-model="query"
       icon="i-lucide-search"
       :placeholder="$t('notes.search')"
@@ -42,8 +39,16 @@ const filtered = computed(() => {
       </div>
     </div>
 
+    <UAlert
+      v-else-if="error"
+      class="mt-8"
+      color="error"
+      :title="$t('common.loadError')"
+      :actions="[{ label: $t('common.retry'), onClick: () => refresh() }]"
+    />
+
     <div
-      v-else-if="!notes.length"
+      v-else-if="!listed.length"
       class="mt-8 flex flex-col items-center gap-3 py-16 text-center text-muted"
     >
       <UIcon name="i-lucide-notebook-pen" class="size-10" />
@@ -54,7 +59,10 @@ const filtered = computed(() => {
     </div>
 
     <div v-else-if="!filtered.length" class="mt-8 py-16 text-center text-muted">
-      {{ $t('notes.noResults') }}
+      <p>{{ $t('notes.noResults') }}</p>
+      <UButton variant="link" class="mt-2" @click="query = ''">{{
+        $t('notes.clearSearch')
+      }}</UButton>
     </div>
 
     <div v-else v-auto-animate class="mt-8 flex flex-col gap-3">
@@ -70,7 +78,7 @@ const filtered = computed(() => {
             color="error"
             icon="i-lucide-trash-2"
             :aria-label="$t('common.delete')"
-            @click="remove(note.id)"
+            @click="undoableRemove(note.id, $t('notes.deleted'))"
           />
         </div>
       </UCard>

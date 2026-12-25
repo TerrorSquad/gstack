@@ -82,6 +82,17 @@ async function updatePassword() {
   }
 }
 
+// --- My data ---
+const { notes } = useNotes()
+// add what you keep about a person here
+function exportData() {
+  const data = { profile: auth.profile, notes: notes.value }
+  downloadBlob(
+    new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+    'my-data.json',
+  )
+}
+
 // --- Danger zone ---
 const deleting = ref(false)
 async function deleteAccount() {
@@ -175,6 +186,17 @@ async function deleteAccount() {
     <PreferencesSection />
     <TwoFactorSection />
     <SessionsSection />
+
+    <!-- My data -->
+    <UCard>
+      <template #header>
+        <h2 class="font-semibold">{{ $t('account.dataSection') }}</h2>
+      </template>
+      <p class="mb-4 text-sm text-muted">{{ $t('account.exportDataHint') }}</p>
+      <UButton variant="outline" color="neutral" icon="i-lucide-download" @click="exportData">{{
+        $t('account.exportData')
+      }}</UButton>
+    </UCard>
 
     <!-- Danger zone -->
     <UCard :ui="{ root: 'ring-1 ring-error/40' }">

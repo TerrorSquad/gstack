@@ -156,6 +156,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout() {
+    clearDrafts()
     await supabase.auth.signOut()
     profile.value = null
   }

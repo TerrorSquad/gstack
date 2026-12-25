@@ -5,14 +5,14 @@ import { serverSupabaseClient, serverSupabaseServiceRole } from '#supabase/serve
 // Create a checkout session for a plan and return its URL. Auth'd; the tenant id
 // + plan ride along as metadata so the webhook can attribute the subscription.
 export default defineEventHandler(async (event) => {
-  const provider = useBillingProvider()
-  if (!provider) throw createError({ statusCode: 503, message: 'billing not configured' })
-
   const client = await serverSupabaseClient(event)
   const {
     data: { user },
   } = await client.auth.getUser()
   if (!user) throw createError({ statusCode: 401, message: 'unauthorized' })
+
+  const provider = useBillingProvider()
+  if (!provider) throw createError({ statusCode: 503, message: 'billing not configured' })
 
   const { plan } = await readBody<{ plan?: string }>(event)
   const config = useRuntimeConfig(event).polar

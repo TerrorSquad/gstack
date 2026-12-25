@@ -51,7 +51,7 @@ async function check(page: Page, path: string) {
 
 for (const [label, viewport] of [
   ['desktop', { width: 1280, height: 800 }],
-  ['phone', { width: 390, height: 844 }],
+  ['phone', { width: 360, height: 780 }],
 ] as const) {
   test.describe(label, () => {
     test.use({ viewport })
