@@ -8,7 +8,7 @@ if (!ref) throw new Error('usage: node scripts/vercel-keys.mjs <project-ref>')
 const keys = JSON.parse(
   execFileSync(
     'pnpm',
-    ['-s', 'supabase', 'projects', 'api-keys', '--project-ref', ref, '--reveal', '-o', 'json'],
+    ['-s', 'supabase', 'projects', 'api-keys', `--remote=${ref}`, '--reveal', '-o', 'json'],
     { encoding: 'utf8' },
   ),
 )
