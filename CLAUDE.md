@@ -11,6 +11,7 @@ Read `docs/principles.md` before adding a feature, setting or button, `docs/less
   owner can know. Say what you assumed.
 - **Nothing left behind**: what you leave out or half do goes into the roadmap or a ticket at once, marked if it
   needs the owner. A report that reads "done" means everything doable is done.
+- **A feature someone can see or use** is added to the README's "What it does" in the same change.
 - **A change to how the main task is done** (not a button or a layout fix) gets a sketch or a plain walkthrough
   before it is built.
 - **Every fix gets a regression test.** No throwaway scripts to check behaviour: write the test that stays.

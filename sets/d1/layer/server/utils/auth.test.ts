@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { describe, expect, it, vi } from 'vitest'
 
-import { authOptions } from './authOptions'
+import { authOptions, type AuthSettings } from './authOptions'
 
 const dir = join(import.meta.dirname, '../../../../migrations')
 
@@ -15,14 +15,28 @@ function migrated() {
   return db
 }
 
-const options = (database: DatabaseSync) =>
+const options = (database: DatabaseSync, mail: AuthSettings['mail'] = async () => {}) =>
   authOptions({
     database,
     secret: 'a-secret-for-tests-only-0123456789abcdef',
     baseURL: 'http://localhost:3000',
     rateLimit: false,
-    mail: async () => {},
+    mail,
   })
+
+describe('the mails sign-in sends', () => {
+  it('go to the person, with the link they were given', async () => {
+    const mail = vi.fn<AuthSettings['mail']>(async () => {})
+    const { emailAndPassword, emailVerification } = options(migrated(), mail)
+    const sent = { user: { email: 'ada@example.com' }, url: 'https://app.test/link', token: 't' }
+    await emailAndPassword.sendResetPassword(sent as never)
+    await emailVerification.sendVerificationEmail(sent as never)
+    expect(mail.mock.calls.map(([to, , link]) => [to, link])).toEqual([
+      ['ada@example.com', 'https://app.test/link'],
+      ['ada@example.com', 'https://app.test/link'],
+    ])
+  })
+})
 
 describe('the migrations', () => {
   it('hold every table and column Better Auth expects', async () => {

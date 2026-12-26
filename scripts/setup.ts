@@ -2,6 +2,7 @@
 //
 //   pnpm run setup
 //   pnpm run setup --data d1 --host cloudflare --with feedback,changelog --name "My App" --yes
+//     --description "What it is, in one line" --public
 //
 // `--data supabase|d1|none` (none is a plain site), `--with` a list of features or `all`; with `--yes`, what `--with`
 // does not name is removed. Run it once, on a fresh copy with nothing uncommitted: git is the way back.
@@ -95,6 +96,23 @@ export function envFor(
     .replace(/^# NUXT_APP_SECRET=$/m, () => `NUXT_APP_SECRET=${secret()}`)
 }
 
+/** `owner/name` of the GitHub remote, when the project already has one. */
+export const repoFrom = (remote: string): string | undefined =>
+  /github\.com[:/]([^/\s]+\/[^/\s]+?)(?:\.git)?\s*$/.exec(remote)?.[1]
+
+function githubRepo() {
+  try {
+    return repoFrom(
+      execFileSync('git', ['remote', 'get-url', 'origin'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }),
+    )
+  } catch {
+    return undefined
+  }
+}
+
 const pick = async <T extends string>(question: string, options: [T, string][]): Promise<T> =>
   (await consola.prompt(question, {
     type: 'select',
@@ -121,6 +139,8 @@ async function main() {
       host: { type: 'string' },
       with: { type: 'string' },
       name: { type: 'string' },
+      description: { type: 'string' },
+      public: { type: 'boolean' },
       yes: { type: 'boolean' },
     },
   })
@@ -169,6 +189,27 @@ async function main() {
           }),
         ).trim())
 
+  const description =
+    values.description ??
+    (values.yes
+      ? ''
+      : String(
+          await consola.prompt('One line: what is it?', {
+            type: 'text',
+            default: '',
+            cancel: 'reject',
+          }),
+        ).trim())
+  const open =
+    values.public ??
+    (values.yes
+      ? false
+      : await consola.prompt('Will the code be public (open source)?', {
+          type: 'confirm',
+          initial: false,
+          cancel: 'reject',
+        }))
+
   const choice: Choice = { data, host, features }
   const errors = checkChoice(choice)
   if (errors.length) throw new Error(errors.join('; '))
@@ -196,6 +237,7 @@ async function main() {
     choice,
     kit,
     today: new Date().toISOString().slice(0, 10),
+    about: { description, open, repo: githubRepo() },
   })
 
   // read now, so it lists what is left

@@ -25,6 +25,13 @@ const PAGES = [
 for (const path of PAGES) {
   test(`${path} renders without errors`, async ({ page }) => {
     const errors: string[] = []
+    // the README's promise: out of the box no page asks another company's server for anything
+    const outside: string[] = []
+    page.on('request', (r) => {
+      const { protocol, hostname } = new URL(r.url())
+      if (protocol.startsWith('http') && !['localhost', '127.0.0.1'].includes(hostname))
+        outside.push(r.url())
+    })
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
     expect((await page.goto(path))?.status()).toBe(200)
@@ -34,6 +41,7 @@ for (const path of PAGES) {
       /\b(nav|footer|landing|pricing|common|contact|error|changelog|roadmap)\.[a-z][A-Za-z]*\b/,
     )
     expect(errors).toEqual([])
+    expect(outside).toEqual([])
     // what a shared link shows
     for (const property of ['og:title', 'og:description'])
       // oxlint-disable-next-line no-await-in-loop

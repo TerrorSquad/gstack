@@ -1,148 +1,162 @@
+<div align="center">
+
+<img src="public/favicon.svg" alt="" width="96" height="96">
+
 # GStack
 
-A batteries-included starting point for a multi-tenant, role-aware SSR app:
-Nuxt 4, Supabase (Postgres + Auth), Nuxt UI v4, i18n (English + Serbian), plus
-observability, notifications, seeding, and release tooling wired up. One example
-CRUD (`notes`) shows the pattern to copy for your own domain.
+**One starting point for every web project, made for agents to build on.**
 
-> **Using this as a template?** Click **"Use this template"** on GitHub, then
-> follow [`SETUP.md`](SETUP.md) — one rename command and env setup and it's yours.
+Nuxt 4 with Supabase on Vercel, with Better Auth and D1 on Cloudflare, or a static site with no database. One command
+asks which, removes the rest, and leaves a project with its tests, its rules and its guides already in place.
+
+[Docs](https://gstack.goranninkovic.com) · [Live app](https://gstack-app.goranninkovic.com) · [Live site](https://gstack-site.goranninkovic.com) · [Quick start](#quick-start) · [What it does](#what-it-does) · [Never](#what-it-will-never-do) · [Releases](../../releases) · [Contributing](#contributing)
+
+![Licence](https://img.shields.io/github/license/TerrorSquad/gstack)
+![Latest release](https://img.shields.io/github/v/release/TerrorSquad/gstack?filter=gstack-*)
+![Node 26](https://img.shields.io/badge/node-26-339933)
+
+</div>
 
 |                                                |                                                   |
 | ---------------------------------------------- | ------------------------------------------------- |
 | ![Landing](docs/screenshots/landing-light.png) | ![Dashboard](docs/screenshots/dashboard-dark.png) |
 | ![Notes](docs/screenshots/notes-light.png)     | ![Admin](docs/screenshots/admin-dark.png)         |
 
-<sub>Regenerate with `pnpm screenshots` — every route, both themes, plus a mobile pass.</sub>
+## Why
 
-## What's included
+A new idea should not start with the same decisions again: how people sign in, who may see what, where a secret goes,
+what a button does while it works. GStack holds those decisions, taken from apps that shipped, as code, checks and
+written rules an agent reads before it changes anything. Most starters give you the code and leave the rules to you.
 
-- **Auth** — email/password + social login (GitHub, Google via Supabase OAuth),
-  registration, password reset, email confirmation. Global role-aware middleware
-  (`app/middleware/auth.global.ts`), not the module redirect.
-- **Multi-tenancy** — every table is tenant-scoped by RLS via a `current_tenant_id()`
-  helper. Self-service registration creates a tenant with the registrant as admin.
-- **Roles** — `member` / `admin`, enforced by RLS (the real gate) + page meta (UX).
-- **Example CRUD** — `notes`, RLS-scoped. `layers/supabase/app/composables/useNotes.ts` + `layers/notes/app/pages/notes/*`.
-- **Notifications** — in-app feed + bell + transactional email (Resend). A DB trigger
-  fans a new note out to tenant admins; a DB webhook mirrors it to email. Off by
-  default — flip `NUXT_PUBLIC_NOTIFICATIONS_ENABLED=true`.
-- **Billing** — Polar checkout + customer portal + webhook, plan gating via
-  `useSubscription()` (`layers/billing`). Off until keys are set.
-- **Account & admin** — self-serve account deletion; admin user list with
-  invite / set-role / ban / delete / impersonate (`layers/{account,admin}`); two-factor
-  login with recovery codes (enforced by RLS), signed-in sessions, idle sign-out,
-  synced preferences (language, theme, accent, typeface, text size, contrast, motion),
-  API keys for a read-only `/api/v1` and an MCP server at `/mcp`, so agents can use the app.
-- **Transactional email** — Resend + a typed template layer with a dev preview
-  route at `/dev/emails` (`layers/email`).
-- **Feedback** — self-hosted in-app widget, RLS-scoped, no third-party script
-  (`layers/feedback`). Off by default.
-- **Onboarding tour** — driver.js first-run product tour targeting nav by `href`
-  (`layers/tour`). Off by default.
-- **Analytics & flags** — PostHog pageviews + `useFeatureFlag()` that degrades to
-  a fallback when PostHog is off (`layers/analytics`). Off by default.
-- **Help pages** — Markdown files at `/docs`, one folder per language, no database
-  (`layers/docs`).
-- **Observability** — Sentry (client + server + 5xx forwarding + tunnel), BetterStack
-  log forwarding, Vercel Analytics + Speed Insights. All no-op until configured.
-- **Seeding** — `pnpm seed` builds a demo tenant (admin + members + notes) with
-  `@faker-js/faker`. Idempotent; wipes the `@example.com` demo domain first.
-- **i18n** — `en` (default) + `sr`, parity-checked in CI.
-- **Testing** — vitest (pure logic, **100% coverage gate** on the logic layer) +
-  Playwright (e2e + a11y via axe, both themes). Includes a **tenant-isolation e2e**
-  that proves one tenant can never read another's rows through RLS.
-- **DX** — `pnpm run setup` (pick the data, hosting and features; it removes the rest),
-  `pnpm run doctor` (checks `.env`), `pnpm gen:layer <name>` to scaffold
-  a feature, and Claude Code skills: its own in `.claude/skills/`, web skills from the
-  [`web` plugin](https://github.com/TerrorSquad/skills).
-- **CI/release** — GitHub Actions (lint/test/typecheck, scheduled a11y, PR visual
-  regression) + release-please + a user-facing `/changelog`.
+What it is and why: [docs/gstack.md](docs/gstack.md). What is built and what is next: [docs/roadmap.md](docs/roadmap.md).
 
-## Direction
+## Quick start
 
-📖 **[Documentation → gstack.goranninkovic.com](https://gstack.goranninkovic.com)**
-— getting started, architecture, and the reasoning. Source in [`site/`](site/).
-
-This is the **GStack**. What it is and why: [`docs/gstack.md`](docs/gstack.md).
-What's built and what's next: [`docs/roadmap.md`](docs/roadmap.md). Key decisions
-(payments, data layer, Redis, distribution): [`docs/adr/`](docs/adr/).
-
-## Setup
-
-Get the code — it's a GitHub **template repository**, so make your own repo from
-it rather than forking:
+It is a GitHub **template repository**, so make your own repository from it rather than forking:
 
 ```bash
-# GitHub CLI: creates your repo from the template and clones it
 gh repo create my-app --template TerrorSquad/gstack --private --clone && cd my-app
-
-# or, no GitHub account needed (downloads the files, no git history)
-pnpm dlx degit TerrorSquad/gstack my-app && cd my-app && git init && git add -A && git commit -m "chore: start"
-```
-
-Then:
-
-```bash
+# or without a GitHub account: pnpm dlx degit TerrorSquad/gstack my-app && cd my-app && git init
 pnpm install
-pnpm run setup      # site or app? Supabase or D1? which features? It removes the rest.
+pnpm run setup      # site or app? Supabase or D1? which features? public or private?
 ```
 
-`setup` writes a README for what you picked, with the commands to run it. See [`SETUP.md`](SETUP.md).
+`setup` removes what you did not pick and writes a README with the commands for what is left. An agent answers it with
+flags: see [SETUP.md](SETUP.md).
 
 To run the starter itself, with everything in it (Supabase, needs Docker):
 
 ```bash
 cp .env.example .env          # fill in after `pnpm supabase start`
 pnpm supabase start           # local Postgres + Auth
-pnpm db:reset                 # apply the migration + seed
-pnpm db:types                 # regenerate the typed client from the live schema
+pnpm db:reset                 # migrations and a demo organisation
+pnpm db:types                 # the typed client, from the live schema
 pnpm dev                      # http://localhost:3000
 ```
 
-Demo logins after `pnpm db:reset`: `admin@example.com` / `member@example.com`,
-password `Demo123!Demo123`.
+Demo logins: `admin@example.com` and `member@example.com`, password `Demo123!Demo123`.
 
-The typed client (`shared/types/database.types.ts`) ships hand-written so `pnpm dev`
-and typecheck work before Supabase is up. Run `pnpm db:types` to regenerate it.
+## What it does
 
-## Commands
+### Sign-in and accounts
+
+<img src="docs/screenshots/account-light.png" alt="The account page: profile, password, two-factor login and sessions" width="720">
+
+- **Sign-in**: email and password, GitHub and Google, confirmation and reset.
+- **Two-factor login** with recovery codes, signed-in sessions, idle sign-out.
+- **Preferences** that follow the account: language, theme, accent, typeface, text size, contrast, motion.
+- **Leaving**: account export and deletion, by the person themself.
+
+### Data, roles and organisations
+
+<img src="docs/screenshots/notes-light.png" alt="The notes list, the example of data each organisation keeps to itself" width="720">
+
+- **Organisations**: on Supabase every table is walled off by row rules, proven by a tenant-isolation test.
+- **Roles**: member and admin, decided where the data is, never by the page.
+- **One example to copy**: `notes`, with its list, form, drafts that survive a reload, and undo.
+- **D1**: Better Auth and Cloudflare D1 on Workers, one account per person.
+
+### Running it
+
+<img src="docs/screenshots/admin-light.png" alt="The admin page: people, their roles and invitations" width="720">
+
+- **Admin**: invite, set a role, ban, delete, sign in as.
+- **Billing**: Polar checkout, customer portal, webhook and plan gating.
+- **Notifications and mail**: an in-app feed, and email through Resend with a preview page.
+- **Feedback** from inside the app, with a picture of the screen; `pnpm inbox` reads it.
+- **Seeing what happens**: Sentry, log forwarding, PostHog and feature flags.
+
+### Public pages
+
+<img src="docs/screenshots/changelog-light.png" alt="The page that says what is new" width="720">
+
+- **Pages**: landing, pricing, terms, privacy, contact, what is new, roadmap, help written in Markdown.
+- **Found and shared**: sitemap, canonical links, link preview pictures.
+- **Two languages**, English and Serbian, held complete by a check.
+- **First-run tour**.
+
+### For agents
+
+- **Rules it reads**: `CLAUDE.md`, [principles](docs/principles.md), [lessons](docs/lessons.md), [DESIGN.md](DESIGN.md), and skills in `.claude/skills/`.
+- **Guards**: `kit-check` rules and hooks that refuse a commit that breaks a rule or a command that would wipe a database.
+- **The app for agents**: API keys for a read-only `/api/v1`, and an MCP server at `/mcp`.
+- **One command to prove it**: `pnpm verify`.
+
+## What it will never do
+
+- **Ask another company's server for anything out of the box.** `e2e/public.spec.ts` checks every public page.
+- **Send, track or charge anything nobody switched on.** Each such feature is off until its key or flag is set.
+- **Let the page decide who sees data.** Row rules or the server do; `e2e/tenant-isolation.spec.ts` checks it.
+- **Lose what you typed** to a reload or a failed request, where a form keeps a draft (`useDraft`).
+
+## Measured, not felt
+
+Only numbers a check holds.
+
+| What                                   | Limit                        | Held by              |
+| -------------------------------------- | ---------------------------- | -------------------- |
+| All JavaScript, gzipped                | 700 KB (warns at 620 KB)     | `pnpm size`          |
+| Largest single chunk, gzipped          | 340 KB                       | `pnpm size`          |
+| All CSS, gzipped                       | 45 KB                        | `pnpm size`          |
+| Unit test coverage of the logic        | 100%                         | `pnpm test:coverage` |
+| Accessibility of pages, light and dark | no axe violations at WCAG AA | `pnpm test:e2e`      |
+
+## Deploy and configure
+
+Go through [docs/going-live.md](docs/going-live.md) before strangers use it.
+
+- **Notification mail**: `NUXT_PUBLIC_NOTIFICATIONS_ENABLED=true`, `NUXT_RESEND_KEY`,
+  `NUXT_NOTIFICATION_WEBHOOK_SECRET`, and a Supabase database webhook on `notifications` INSERT that posts to
+  `/api/hooks/notification-email` with the secret header.
+- **Social sign-in**: enable `[auth.external.github]` or `[auth.external.google]` in `supabase/config.toml` and set the
+  client id and secret (see `.env.example`).
+- **Sentry**: `NUXT_PUBLIC_SENTRY_DSN`, and org and project in `nuxt.config.ts`.
+- **An admin**: whoever registers is their organisation's admin. To promote someone else:
+  `update public.profiles set role = 'admin' where email = 'you@example.com';`
+
+## Check it
 
 ```bash
-pnpm dev / build / preview
-pnpm test              # vitest unit tests
-pnpm test:e2e          # Playwright e2e + a11y (needs seeded local Supabase)
-pnpm lint / fmt
-pnpm lint:i18n / lint:i18n-keys
-pnpm db:reset          # reset local DB + migrate + seed
-pnpm db:types          # regenerate shared/types/database.types.ts
-pnpm seed              # reseed (SEED_FAST=1 for the minimal set)
+pnpm verify            # everything that must be green before a merge
+pnpm test              # unit tests
+pnpm test:e2e          # browser and accessibility tests (needs seeded local Supabase)
+pnpm lint / pnpm fmt
+pnpm screenshots       # the pictures above, every route in both themes
 ```
 
-## Making yourself an admin
+## Contributing
 
-Registration makes you your tenant's admin automatically. To promote a member:
+[How to contribute](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Report a security hole](SECURITY.md) ·
+[Decisions](docs/adr) · [Contributors](../../graphs/contributors)
 
-```sql
-update public.profiles set role = 'admin' where email = 'you@example.com';
-```
+Branding is generic; `pnpm run setup` puts your project's name in its place. `CHANGELOG.md` is written by
+release-please; what people read at `/changelog` is `app/utils/changelog.ts`.
 
-## Configuring the extras
+## Credits
 
-- **Notifications email**: set `NUXT_PUBLIC_NOTIFICATIONS_ENABLED=true`, `NUXT_RESEND_KEY`,
-  and `NUXT_NOTIFICATION_WEBHOOK_SECRET`, then add a Supabase DB webhook on
-  `notifications` INSERT → POST `/api/hooks/notification-email` with the secret header.
-- **Social login**: enable `[auth.external.github]` / `[auth.external.google]` in
-  `supabase/config.toml`, set the client id/secret env vars (see `.env.example`),
-  and restart local Supabase. The login-page buttons are already wired.
-- **Sentry**: set `NUXT_PUBLIC_SENTRY_DSN` (+ org/project in `nuxt.config.ts`).
+Icons: [Lucide](https://lucide.dev) (ISC) and [Simple Icons](https://simpleicons.org) (CC0). The typefaces are under
+the SIL Open Font License. The people in the screenshots are made up by Faker.
 
-## Notes
+## License
 
-- Branding is generic ("GStack"). `pnpm run setup` puts your project's name in its place;
-  brand palette (`layers/ui/app/assets/css/main.css`), favicon and LICENSE are by hand.
-- Auth email templates (`supabase/templates/*.html`) are **generated** from the same
-  shell as the app's own mail — edit `scripts/gen-auth-templates.ts`, not the HTML,
-  then `pnpm gen:auth-templates`. A unit test fails if the committed files drift.
-- `CHANGELOG.md` is release-please's (never hand-edit). The user-facing changelog
-  is `app/utils/changelog.ts` → `/changelog`; see the `changelog` skill.
+[MIT](LICENSE)

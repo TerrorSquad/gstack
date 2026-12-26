@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { integrations } from './integrations'
-import { envFor, rewriteEnv as rewrite } from './setup'
+import { envFor, repoFrom, rewriteEnv as rewrite } from './setup'
 
 const rewriteEnv = (text: string, picks: Set<string>) => rewrite(text, picks, integrations)
 
@@ -59,5 +59,13 @@ describe('envFor', () => {
   it('gives the social images their signing secret, which the example only names in a comment', () => {
     expect(envFor('# NUXT_APP_SECRET=\n', [], [])).toMatch(/^NUXT_APP_SECRET=[\w+/=]{32,}$/m)
     expect(envFor('NUXT_APP_SECRET=mine\n', [], [])).toContain('NUXT_APP_SECRET=mine\n')
+  })
+})
+
+describe('repoFrom', () => {
+  it('reads the repository from either form of a GitHub remote, and nothing from another host', () => {
+    expect(repoFrom('git@github.com:me/my.app.git\n')).toBe('me/my.app')
+    expect(repoFrom('https://github.com/me/app')).toBe('me/app')
+    expect(repoFrom('https://example.com/me/app.git')).toBeUndefined()
   })
 })

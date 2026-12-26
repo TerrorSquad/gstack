@@ -32,6 +32,8 @@ export default {
   screens: {
     url: `http://localhost:${port}`,
     viewport: process.env.PHONE ? { width: 360, height: 780 } : undefined,
+    // `pnpm screenshots` keeps them for the README; `pnpm look` leaves them out of git
+    out: process.env.LOOK_OUT,
     list: [
       { name: 'home', open: '/' },
       // strip:pricing
@@ -206,7 +208,7 @@ export default {
     'pnpm fmt:check',
     'pnpm lint',
     'pnpm typecheck',
-    'pnpm test',
+    'pnpm test:coverage',
     // strip:supabase
     // the database's own rules (supabase/tests), against the running local database
     'pnpm supabase test db',

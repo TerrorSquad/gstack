@@ -42,7 +42,11 @@ const SWEPT =
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8' }).split('\n').filter(Boolean)
 
-async function check(data: Data, host: Host, { bare = false, keep = false, full = false }) {
+async function check(
+  data: Data,
+  host: Host,
+  { bare = false, keep = false, full = false, open = false },
+) {
   const label = `${data} on ${host}, ${bare ? 'no optional features' : 'every feature'}`
   const dir = mkdtempSync(join(tmpdir(), `gstack-${data}-`))
   // a port of its own, so a dev server left running does not get tested in its place
@@ -72,6 +76,7 @@ async function check(data: Data, host: Host, { bare = false, keep = false, full 
       choice,
       kit: `file:${resolve('packages/kit')}`,
       today: new Date().toISOString().slice(0, 10),
+      about: { open, description: 'Checked here.', repo: 'owner/check' },
     })
     // kit-check looks at what git tracks
     git(dir, 'init', '-q')
@@ -121,7 +126,14 @@ async function check(data: Data, host: Host, { bare = false, keep = false, full 
       run('pnpm', 'lint:guards')
       execFileSync('pnpm', ['verify'], { cwd: dir, stdio: 'inherit', env: { ...env, CI: '' } })
     } else {
-      for (const script of ['fmt:check', 'lint', 'lint:guards', 'typecheck', 'test', 'build'])
+      for (const script of [
+        'fmt:check',
+        'lint',
+        'lint:guards',
+        'typecheck',
+        'test:coverage',
+        'build',
+      ])
         run('pnpm', script)
       run('pnpm', 'test:e2e')
     }
@@ -158,6 +170,7 @@ const { values, positionals } = parseArgs({
     bare: { type: 'boolean' },
     keep: { type: 'boolean' },
     full: { type: 'boolean' },
+    public: { type: 'boolean' },
   },
 })
 const [what] = positionals
@@ -167,7 +180,10 @@ if (what === 'all')
       stdio: 'inherit',
     })
 else if (what && what in HOSTS)
-  await check(what as Data, (values.host ?? HOSTS[what as Data][0]) as Host, values)
+  await check(what as Data, (values.host ?? HOSTS[what as Data][0]) as Host, {
+    ...values,
+    open: values.public,
+  })
 else
   throw new Error(
     'usage: tsx scripts/check-set.ts supabase|d1|none|all [--host h] [--bare] [--full] [--keep]',
