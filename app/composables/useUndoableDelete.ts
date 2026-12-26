@@ -17,8 +17,8 @@ export function useUndoableDelete(remove: (id: string) => Promise<unknown>) {
       toast.remove(added.id)
       try {
         await remove(id)
-      } catch {
-        toast.add({ title: t('common.saveError'), color: 'error' })
+      } catch (error) {
+        toast.add({ title: t(errorKey(error)), color: 'error' })
       } finally {
         show(id)
       }

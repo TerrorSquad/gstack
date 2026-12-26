@@ -12,7 +12,12 @@ export default defineEventHandler(async (event) => {
   if (!user) throw createError({ statusCode: 401, message: 'unauthorized' })
 
   const provider = useBillingProvider()
-  if (!provider) throw createError({ statusCode: 503, message: 'billing not configured' })
+  if (!provider)
+    throw createError({
+      statusCode: 503,
+      message: 'billing not configured',
+      data: { reason: 'billingOff' },
+    })
 
   const { plan } = await readBody<{ plan?: string }>(event)
   const config = useRuntimeConfig(event).polar

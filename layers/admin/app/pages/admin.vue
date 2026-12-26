@@ -33,10 +33,7 @@ async function invite() {
     toast.add({ title: t('admin.inviteSent'), color: 'success' })
     inviteEmail.value = ''
   } catch (e) {
-    toast.add({
-      title: (e as { data?: { message?: string } })?.data?.message ?? t('admin.inviteError'),
-      color: 'error',
-    })
+    toast.add({ title: t(errorKey(e, 'admin.inviteError')), color: 'error' })
   } finally {
     inviting.value = false
   }
@@ -49,10 +46,7 @@ async function act(url: string, body: Record<string, unknown>, successMsg?: stri
     if (successMsg) toast.add({ title: successMsg, color: 'success' })
     await refresh()
   } catch (e) {
-    toast.add({
-      title: (e as { data?: { message?: string } })?.data?.message ?? t('common.saveError'),
-      color: 'error',
-    })
+    toast.add({ title: t(errorKey(e)), color: 'error' })
   }
 }
 

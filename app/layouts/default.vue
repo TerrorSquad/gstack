@@ -73,13 +73,21 @@ const accountItem = computed<NavigationMenuItem[]>(() => [
   // /strip:docs
 ])
 
-// Ctrl/Cmd+K: the same entries as the sidebar, so a new page is added to both at once
+// One list for Ctrl/Cmd+K, the keys and their help: the same entries as the sidebar, so a new page is added to all
+// at once
+const GO: Record<string, string[]> = {
+  '/dashboard': ['g', 'd'],
+  '/notes': ['g', 'n'],
+  '/account': ['g', 'a'],
+}
 const command = ({ label, icon, to, onSelect }: NavigationMenuItem) => ({
   label,
   icon,
   to,
   onSelect,
+  kbds: typeof to === 'string' ? GO[to] : undefined,
 })
+const helpOpen = ref(false)
 const commands = computed(() => [
   {
     id: 'pages',
@@ -90,13 +98,41 @@ const commands = computed(() => [
     id: 'actions',
     label: t('palette.actions'),
     items: [
-      { label: t('notes.new'), icon: 'i-lucide-plus', to: '/notes/new' },
+      { label: t('notes.new'), icon: 'i-lucide-plus', to: '/notes/new', kbds: ['n'] },
+      {
+        label: t('shortcuts.title'),
+        icon: 'i-lucide-keyboard',
+        kbds: ['?'],
+        onSelect: () => (helpOpen.value = true),
+      },
       ...themeItem.value.map(command),
       ...localeItem.value.map(command),
       { label: t('nav.logout'), icon: 'i-lucide-log-out', onSelect: logout },
     ],
   },
 ])
+
+const keyed = computed(() => commands.value.flatMap((g) => g.items).filter((i) => i.kbds))
+const listedKeys = computed(() => [
+  { label: t('palette.open'), kbds: ['meta', 'k'] },
+  ...keyed.value,
+])
+const keysOn = useCookie<boolean>('shortcuts', { default: () => true, maxAge: 60 * 60 * 24 * 365 })
+defineShortcuts(
+  computed(() =>
+    Object.fromEntries(
+      keyed.value.map((item) => [
+        item.kbds!.join('-'),
+        () => {
+          // never from under an open dialog: its question would be left unanswered
+          if (!keysOn.value || document.querySelector('[role="dialog"]')) return
+          if ('onSelect' in item && item.onSelect) item.onSelect(new Event('select'))
+          else if (item.to) void navigateTo(item.to)
+        },
+      ]),
+    ),
+  ),
+)
 
 const pageTitle = computed(() => {
   const match = [...links.value, ...accountItem.value]
@@ -184,6 +220,7 @@ const pageTitle = computed(() => {
 
     <!-- the theme is one of our own actions, so its built-in one is off -->
     <UDashboardSearch :groups="commands" :color-mode="false" :title="t('palette.open')" />
+    <ShortcutsHelp v-model:open="helpOpen" v-model:enabled="keysOn" :items="listedKeys" />
 
     <UDashboardPanel>
       <template #header>

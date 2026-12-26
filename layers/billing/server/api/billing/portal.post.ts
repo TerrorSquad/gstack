@@ -11,7 +11,12 @@ export default defineEventHandler(async (event) => {
   if (!user) throw createError({ statusCode: 401, message: 'unauthorized' })
 
   const provider = useBillingProvider()
-  if (!provider) throw createError({ statusCode: 503, message: 'billing not configured' })
+  if (!provider)
+    throw createError({
+      statusCode: 503,
+      message: 'billing not configured',
+      data: { reason: 'billingOff' },
+    })
 
   const db = serverSupabaseServiceRole<Database>(event)
   const { data: profile } = await db.from('profiles').select('tenant_id').eq('id', user.id).single()
@@ -23,7 +28,11 @@ export default defineEventHandler(async (event) => {
     .eq('tenant_id', profile.tenant_id)
     .single()
   if (!sub?.external_customer_id)
-    throw createError({ statusCode: 400, message: 'no active customer for this tenant' })
+    throw createError({
+      statusCode: 400,
+      message: 'no active customer for this tenant',
+      data: { reason: 'noSubscription' },
+    })
 
   const origin = useRuntimeConfig(event).siteUrl || getRequestURL(event).origin
   const { url } = await provider.createPortal({

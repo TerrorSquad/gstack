@@ -114,7 +114,13 @@ export const FEATURES = {
     flag: 'billing',
     layers: ['billing'],
     files: ['docs/adr/0001-payments-provider.md'],
-    texts: ['billing', 'nav.billing'],
+    texts: [
+      'billing',
+      'nav.billing',
+      'errors.billingOff',
+      'errors.noSubscription',
+      'errors.subscription',
+    ],
   },
   notifications: {
     label: 'Notification bell and mail',
@@ -216,6 +222,7 @@ const DATA: Removal = {
     'app/pages/dashboard.vue',
     'app/components/AuthShell.vue',
     'app/components/PasswordInput.vue',
+    'app/components/ShortcutsHelp.vue',
     'app/composables/useUiPrefs.ts',
     'app/composables/useDraft.ts',
     'app/composables/useUndoableDelete.ts',

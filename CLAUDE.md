@@ -86,6 +86,18 @@ Add a feature = new `layers/<name>/` (with a `nuxt.config.ts`) + list it in `ext
   <!-- /strip:supabase -->
 - **i18n stays centralized** in the root `i18n/locales/*`.
 
+<!-- strip:data -->
+
+## Lists, errors and keys
+
+- Search compares with `matches(query, ...texts)`, so "coric" finds "Ćorić".
+- Search, filters and the page number live in the address: `useQueryParam('q')`, not a plain ref.
+- A failed request is shown with `t(errorKey(error))`. A new refusal is `createError({ data: { reason: 'x' } })` plus
+  `errors.x` in both languages; a test fails without the texts.
+- A new page or action goes in the `commands` list in `app/layouts/default.vue`: Ctrl+K, its key (`kbds`) and the
+  "?" help all read that list.
+
+<!-- /strip:data -->
 <!-- strip:supabase -->
 
 ## Auth

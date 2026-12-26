@@ -6,14 +6,8 @@ const { notes, pending, error, refresh, deleteNote } = useNotes()
 const { hidden, undoableRemove } = useUndoableDelete(deleteNote)
 const listed = computed(() => notes.value.filter((n) => !hidden.value.includes(n.id)))
 
-const query = ref('')
-const filtered = computed(() => {
-  const q = query.value.trim().toLowerCase()
-  if (!q) return listed.value
-  return listed.value.filter(
-    (n) => n.title.toLowerCase().includes(q) || n.body?.toLowerCase().includes(q),
-  )
-})
+const query = useQueryParam('q')
+const filtered = computed(() => listed.value.filter((n) => matches(query.value, n.title, n.body)))
 </script>
 
 <template>

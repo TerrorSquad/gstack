@@ -15,8 +15,8 @@ async function saveProfile() {
   try {
     await account.saveName(fullName.value.trim())
     toast.add({ title: t('account.saved'), color: 'success' })
-  } catch {
-    toast.add({ title: t('common.saveError'), color: 'error' })
+  } catch (error) {
+    toast.add({ title: t(errorKey(error)), color: 'error' })
   } finally {
     savingProfile.value = false
   }
@@ -31,8 +31,8 @@ async function onAvatarChange(e: Event) {
   try {
     await account.uploadAvatar(file)
     toast.add({ title: t('account.avatarUpdated'), color: 'success' })
-  } catch {
-    toast.add({ title: t('account.avatarError'), color: 'error' })
+  } catch (error) {
+    toast.add({ title: t(errorKey(error, 'account.avatarError')), color: 'error' })
   } finally {
     uploading.value = false
   }
@@ -48,8 +48,8 @@ async function updateEmail() {
     await account.changeEmail(newEmail.value.trim())
     toast.add({ title: t('account.emailUpdateSent'), color: 'success' })
     newEmail.value = ''
-  } catch {
-    toast.add({ title: t('common.saveError'), color: 'error' })
+  } catch (error) {
+    toast.add({ title: t(errorKey(error)), color: 'error' })
   } finally {
     savingEmail.value = false
   }
@@ -75,8 +75,8 @@ async function updatePassword() {
     currentPassword.value = ''
     password.value = ''
     confirmPassword.value = ''
-  } catch {
-    toast.add({ title: t('common.saveError'), color: 'error' })
+  } catch (error) {
+    toast.add({ title: t(errorKey(error)), color: 'error' })
   } finally {
     savingPassword.value = false
   }
@@ -103,8 +103,8 @@ async function exportData() {
       new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
       'my-data.json',
     )
-  } catch {
-    toast.add({ title: t('common.saveError'), color: 'error' })
+  } catch (error) {
+    toast.add({ title: t(errorKey(error)), color: 'error' })
   }
 }
 
@@ -118,9 +118,7 @@ async function deleteAccount() {
     await auth.logout()
     window.location.assign('/')
   } catch (error) {
-    const reason = (error as { data?: { data?: { reason?: string } } }).data?.data?.reason
-    const title = reason ? t(`account.blocked.${reason}`) : t('common.saveError')
-    toast.add({ title, color: 'error' })
+    toast.add({ title: t(errorKey(error)), color: 'error' })
     deleting.value = false
   }
 }
