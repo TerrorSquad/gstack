@@ -27,6 +27,15 @@ issue upstream and link it here.
 - **A date is a day off near midnight**: the server's "today" is UTC. Say which timezone a day belongs to.
 - **A spreadsheet runs a cell of your export as a formula**: in CSV, put a `'` before a text that starts with
   `=`, `+`, `-` or `@`.
+- **Screen capture does nothing**: `nuxt-security` sends `display-capture=()`. Allow `self` where the app needs it.
+- **Two people without a phone number cannot both be saved**: an empty string collides in a unique index. Store
+  "no value" as `null`.
+- **A valid number is refused**: the limit compared the raw value (9.96) while the screen showed it rounded (10).
+  Check the figure the person sees.
+- **A setting works locally and not deployed**: a server setting reaches the running app only under its `NUXT_`
+  name; a value present at build time is not enough.
+- **Logs from a serverless function go missing**: the instance freezes after the response. Flush in the response
+  hook, not on a timer.
 - **A generated page names `localhost`**: while generating, the request comes from the machine that generates. Take the
   origin from the site setting there (`import.meta.prerender`).
 
@@ -36,6 +45,8 @@ issue upstream and link it here.
   Restart it with `pnpm e2e:server`.
 - **"Timed out waiting for webServer"** is usually a compile error. Read the server's log before retrying.
 - **A new spec never runs**: it is in no project's `testMatch`, and nothing says so.
+- **Screen capture is "not supported"**: the headless shell has none. `test.use({ channel: 'chromium' })`.
+- **A route answers 403 to a test's own request**: it lacks the CSRF token. Send it from the page with `$fetch`.
 - **An "it is gone" test passes on a broken page**: assert something visible first.
 - **Specs pass alone and fail together**: they share data. Restore the seeded values afterwards, not a copy taken
   before the test.
@@ -83,6 +94,12 @@ issue upstream and link it here.
 
 ## Changing things
 
+- **An imported or seeded record has no notifications, totals or history**: it was inserted around the app's own
+  write path. Seed and import through it, show every row's error at once, and keep spreadsheet cells as text.
+- **An older tab overwrites newer work**: saves carry no version. Send the one the change was based on, and compare it
+  in the same statement.
+- **A new release breaks the running one**: the code that reads a column went out before the column. Add first, deploy
+  the code, remove later.
 - **Types or packages vanish after trying something in a copy**: a copy whose `node_modules` is a link to yours
   rewrites yours when anything installs there. Give a copy its own install; if it happened, delete `node_modules`
   and install again.

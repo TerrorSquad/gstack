@@ -17,6 +17,8 @@ Read `docs/principles.md` before adding a feature, setting or button, `docs/less
 - While working, run what the change affects (`pnpm test:changed`); the whole suite once before merging
   (`pnpm verify`).
 - After visual work, look at the screens in both themes and on a phone, and fix what looks off.
+- **A handoff says** what is done and proven, what was ruled out, and the next step.
+- A secret never goes into a document, a note or a commit, not even as an example of a real one.
 - A second workaround for the same pain: stop and find the cause.
 - **Comments say why**, never what. A stale comment is worse than none.
 - Scripts are TypeScript. Code, routes and commits are English; what people read goes through i18n.

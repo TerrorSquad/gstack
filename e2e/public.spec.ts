@@ -34,6 +34,10 @@ for (const path of PAGES) {
       /\b(nav|footer|landing|pricing|common|contact|error|changelog|roadmap)\.[a-z][A-Za-z]*\b/,
     )
     expect(errors).toEqual([])
+    // what a shared link shows
+    for (const property of ['og:title', 'og:description'])
+      // oxlint-disable-next-line no-await-in-loop
+      await expect(page.locator(`meta[property="${property}"]`)).toHaveAttribute('content', /\S/)
   })
 }
 

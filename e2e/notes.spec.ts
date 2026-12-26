@@ -77,6 +77,23 @@ test('what is typed survives a reload and is gone once saved', async ({ page }) 
   await expect(page.getByLabel(/Title|Naslov/)).toHaveValue('')
 })
 
+test('a browser that refuses to keep a draft does not break typing', async ({ page }) => {
+  const errors: string[] = []
+  page.on('console', (m) => errors.push(`${m.type()}: ${m.text()}`))
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e}`))
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError')
+    }
+  })
+  await page.goto('/notes/new')
+  await page.waitForLoadState('networkidle')
+  await page.getByLabel(/Title|Naslov/).fill('not kept')
+  await expect(page.getByLabel(/Title|Naslov/)).toHaveValue('not kept')
+  await page.waitForTimeout(500)
+  expect(errors.join()).not.toContain('QuotaExceededError')
+})
+
 test('a list that fails to load says so and can be tried again', async ({ page }) => {
   // a page that has not loaded the notes: the others share the list they already have
   await page.goto('/contact')

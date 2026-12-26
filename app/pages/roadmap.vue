@@ -6,7 +6,7 @@ import type { RoadmapStatus } from '~/utils/roadmap'
 definePageMeta({ public: true, layout: 'marketing' })
 
 const { t } = useI18n()
-useHead({ title: () => t('roadmap.title') })
+useSeoMeta({ title: () => t('roadmap.title'), description: () => t('roadmap.subtitle') })
 
 // Board columns, left-to-right in flow order. `key` maps the kebab status onto
 // its camelCase i18n key (roadmap.inProgress).

@@ -3,6 +3,8 @@ import type { Database } from '#shared/types/database.types'
 
 import { serverSupabaseServiceRole } from '#supabase/server'
 
+import { sameSecret } from '../../utils/sameSecret'
+
 // Called by a Supabase DB webhook on every notifications INSERT. Mirrors the
 // in-app notification to a transactional email via Resend. Configure the webhook
 // in the Supabase dashboard (Database → Webhooks) to POST here with an
@@ -13,7 +15,7 @@ export default defineEventHandler(async (event) => {
   if (!config.public.notificationsEnabled) return { ok: true, skipped: 'notifications-disabled' }
 
   const secret = getRequestHeader(event, 'x-webhook-secret')
-  if (!config.notificationWebhookSecret || secret !== config.notificationWebhookSecret) {
+  if (!sameSecret(secret, config.notificationWebhookSecret)) {
     throw createError({ statusCode: 401, message: 'unauthorized' })
   }
 

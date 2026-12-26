@@ -59,6 +59,7 @@
     "@pinia/nuxt": "^1.0.4",
     "@resvg/resvg-js": "^2.6.2",
     "@sentry/nuxt": "^11.29.0",
+    "@unhead/vue": "3.5.5",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
     "@vercel/analytics": "^2.0.1",

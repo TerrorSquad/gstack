@@ -84,21 +84,78 @@ the work. Override a slot only for a genuinely new pattern, and prefer adding it
 
 ## How screens behave
 
-The reasons are in `docs/principles.md`.
+The reasons are in `docs/principles.md`. Start from the task, before the layout: what the person came to do, the
+actions that stay in sight, and every state the screen can be in.
+
+### Layout
+
+- **A page says where you are and what you can do**: title, then actions, in one header row. A sub-screen offers the
+  way back and keeps its parent marked in the navigation.
+- **One focal point.** Colour, bold, badges and alerts are a budget; spacing and order come first. The brand colour
+  marks the main action, selection, focus, progress and what is switched on, never a whole bar or large area.
+- **Spacing says what belongs together**: one scale in steps of 4 px, tighter inside a group than between groups.
+- **Numbers that change or are compared** use tabular figures and align right.
+- **Two levels of disclosure at most.** Rare settings sit behind one, named for what is in it.
+- **Engineering detail stays out of the main sentence**: ids, paths, codes and model names go behind "Details".
+
+### Actions and controls
 
 - **One primary (solid) button per page or dialog**, its main action, in the same place on every page. Others are
-  outline or ghost. Destructive actions use `error` and are confirmed or can be undone.
-- **A page says where you are and what you can do**: title, then actions, in one header row.
+  outline or ghost. Row actions look and sit the same in every list.
+- **Buttons do, links go.** A link styled as "Delete" hides what it will do.
+- **Rest, hover, focus, selected, disabled and working all look different**, and not by colour alone. Disabled and
+  quiet text stays readable (AA): never fade text with opacity.
+- **An icon-only button has a name and a tooltip**, the same words the menus use, and shows its key.
+- **A real control for each setting**: switch for on or off, segmented or radio for a few, select for many. It applies
+  at once, or the form has one Save; never a label that changes its own value when clicked.
+- **A control that cannot be used says why**; a limit never silently drops an earlier choice.
+- **A working button shows it** and cannot be clicked twice.
+
+### Dialogs and messages
+
+- **Reversible: do it and offer Undo. Irreversible: confirm.** The confirmation names the thing and what goes with it
+  (`Delete "Roadmap"?`), not "Are you sure". Only the destructive button is `error`.
+- **Esc closes the topmost layer only**, and focus returns to what opened it. Title and buttons stay on screen on a
+  short window; the middle scrolls.
+- **A toast floats and never moves the page.** Nothing important lives only in one, and a change the person can see
+  needs none.
+- **Say each thing once per screen.** Many failures become one summary, each with its cause and the next step.
+- **Errors on forms stay next to the form.** They lead with plain words; a code, if any, comes after.
+- **Missing is `warning`, wrong is `error`.** A field not filled in yet is not a mistake.
+
+### Lists and data
+
 - **Every list has four states**: loading (skeletons the size of the content), nothing yet (`UEmpty` with an icon,
   one sentence and the way on), no results (with a way to clear the search), and failed (what happened, and retry).
-- **A working button shows it** and cannot be clicked twice. Errors on forms stay next to the form, never only in a
-  toast.
-- **Missing is `warning`, wrong is `error`.** A field not filled in yet is not a mistake.
-- **A control that cannot be used says why**; a limit never silently drops an earlier choice.
-- **Words**: sentence case, verbs on buttons, one word per thing, no exclamation marks, no full stop on labels and
-  headings, no spaced long dashes. Say what happens, not how great it is.
-- **Phone**: no sideways scroll at 360 px, touch targets 44 px, nothing that only works on hover.
-- **Motion is short, shows what changed, and stops under `prefers-reduced-motion`.**
+- **An action changes only what it names.** Selection, focus, scroll and zoom survive saving, undo and reloading.
+- **Unknown is empty, never zero**, and nothing typed is replaced by a suggestion.
+- **A saved choice always shows by its name**, also when it is no longer offered.
+- **What a screen says is possible comes from the same check that allows it.** A row that cannot be opened does not
+  look clickable.
+- **Before a change with consequences is saved, show what changes**, old to new.
+
+### Keyboard, phone, motion
+
+- **A visible focus ring** in both themes; field edges, outline buttons and switch tracks reach 3:1.
+- **Keys are drawn as keys**, from the list that binds them.
+- **Phone**: no sideways scroll at 360 px, touch targets 44 px, nothing that only works on hover. Decide per task
+  what a phone does, and keep every page reachable. Check for overlap, not only that the page loads.
+- **Motion is short (150 to 300 ms), shows what changed, and stops under `prefers-reduced-motion`.** Move only
+  transform and opacity.
+
+### First run and help
+
+- **Help never blocks the work**: one dismissable welcome card, then at most one hint per screen. A tour starts only
+  when asked for.
+- **An empty app can show itself** with sample data, in one click.
+- **Help names only labels that are on the screen.**
+- **Before release, walk the first five minutes from a new account**, then watch a few people do one task each.
+
+### Words
+
+- Sentence case, verbs on buttons, one word per thing on every screen and in every state, no exclamation marks, no
+  full stop on labels and headings, no spaced long dashes. Say what happens, not how great it is.
+- "…" only on a control that opens something asking for more.
 
 ## Dark mode & i18n are not optional
 
