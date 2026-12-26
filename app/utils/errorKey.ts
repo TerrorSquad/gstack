@@ -29,7 +29,7 @@ interface Failure {
   data?: { data?: { reason?: string } }
 }
 
-/** The text key for what went wrong, from `$fetch`, Supabase or Better Auth. `fallback` is the page's own sentence. */
+/** The text key for what went wrong in any request or sign-in call. `fallback` is the page’s own sentence. */
 export function errorKey(error: unknown, fallback = 'common.saveError'): string {
   const { code, status, statusCode, message, response, data } = (error ?? {}) as Failure
   const reason = data?.data?.reason
