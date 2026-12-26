@@ -148,7 +148,9 @@ text size, contrast, motion — cookies carry the look into SSR (`<html data-*>`
 <!-- strip:admin -->
 
 API keys (`create_api_key`, `layers/supabase/server/utils/apiKey.ts`): `/api/v1/*` handlers use the
-service role and MUST filter by the tenant `requireApiKey()` returns.
+service role and MUST filter by the tenant `requireApiKey()` returns. The same keys open MCP at `/mcp` for agents:
+one file per tool in `layers/admin/server/mcp/tools/`, read-only like the REST API, and it shares the query with the
+REST route (`tenantNotes`). A tool that writes needs its own decision: today a key can only read.
 
 <!-- /strip:admin -->
 

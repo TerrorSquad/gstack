@@ -105,7 +105,9 @@ export const FEATURES = {
       'layers/supabase/server/api/v1',
       'layers/supabase/server/utils/apiKey.ts',
       'layers/supabase/server/utils/requireAdmin.ts',
+      'layers/supabase/server/utils/tenantNotes.ts',
     ],
+    packages: ['@nuxtjs/mcp-toolkit', 'zod', '@modelcontextprotocol/sdk'],
     texts: ['admin', 'apiKeys', 'nav.admin'],
   },
   billing: {
