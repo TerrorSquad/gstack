@@ -12,6 +12,7 @@ const CODES: Record<string, string> = {
   '23505': 'errors.duplicate',
   '23514': 'errors.invalid',
   '42501': 'errors.forbidden',
+  PT429: 'errors.tooMany',
 }
 const STATUSES: Record<number, string> = {
   401: 'errors.signedOut',
