@@ -18,8 +18,8 @@ async function submit() {
     // Always show success even if the email isn't registered - don't leak which
     // addresses have accounts.
     sent.value = true
-  } catch {
-    error.value = t('forgotPassword.error')
+  } catch (e) {
+    error.value = t(errorKey(e, 'forgotPassword.error'))
   } finally {
     loading.value = false
   }

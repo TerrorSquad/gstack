@@ -17,11 +17,22 @@ test.describe.serial('notes CRUD', () => {
     await expect(page.getByText(title)).toBeVisible({ timeout: 15_000 })
   })
 
-  test('filters to the note via search', async ({ page }) => {
+  test('filters to the note via search, and the address keeps the search', async ({ page }) => {
     await page.goto('/notes')
-    await expect(page.getByText(title)).toBeVisible({ timeout: 15_000 })
-    await page.getByPlaceholder(/Search notes|Pretraži beleške/).fill('E2E note')
+    await page.waitForLoadState('networkidle')
+    const search = page.getByPlaceholder(/Search notes|Pretraži beleške/)
+    // typed key by key: the address must not write over what is being typed
+    await search.pressSequentially('e2e nöte')
     await expect(page.getByText(title)).toBeVisible()
+    await expect(page).toHaveURL(/\?q=e2e/)
+    await page.reload()
+    await page.waitForLoadState('networkidle')
+    await expect(search).toHaveValue('e2e nöte')
+    await search.fill('no such note')
+    await expect(page.getByText(title)).toHaveCount(0)
+    await page.getByRole('button', { name: /^(Clear search|Obriši pretragu)$/ }).click()
+    await expect(page.getByText(title)).toBeVisible()
+    await expect(page).toHaveURL(/\/notes$/)
   })
 
   test('takes a delete back, then deletes for good', async ({ page }) => {
@@ -98,9 +109,42 @@ test('the keyboard reaches any page', async ({ page }) => {
   await page.keyboard.press('Control+k')
   const palette = page.getByRole('dialog')
   await palette.getByRole('textbox').fill('New note')
-  await expect(palette.getByRole('option').first()).toHaveText('New note')
+  // the key that does the same is shown beside it
+  await expect(palette.getByRole('option').first()).toHaveText(/^New note/)
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/notes\/new$/)
+})
+
+test('? lists the shortcuts, and they work outside a text field', async ({ page }) => {
+  await page.goto('/dashboard')
+  await page.waitForLoadState('networkidle')
+  await page.keyboard.press('?')
+  const list = page.getByRole('dialog', { name: /^(Keyboard shortcuts|Prečice na tastaturi)$/ })
+  await expect(list.getByText(/^(New note|Nova beleška)$/)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(list).toHaveCount(0)
+
+  await page.keyboard.press('n')
+  await expect(page).toHaveURL(/\/notes\/new$/)
+  await page.getByLabel(/Title|Naslov/).pressSequentially('gd?')
+  await expect(page).toHaveURL(/\/notes\/new$/)
+  await expect(list).toHaveCount(0)
+  await page.getByLabel(/Title|Naslov/).fill('')
+  await page.getByLabel(/Title|Naslov/).blur()
+  await page.keyboard.press('g')
+  await page.keyboard.press('d')
+  await expect(page).toHaveURL(/\/dashboard$/)
+  // two keys in a row are one shortcut, not the second key's own
+  await page.keyboard.press('g')
+  await page.keyboard.press('n')
+  await expect(page).toHaveURL(/\/notes$/)
+
+  await page.keyboard.press('?')
+  await list.getByRole('switch').click()
+  await page.keyboard.press('Escape')
+  await expect(list).toHaveCount(0)
+  await page.keyboard.press('n')
+  await expect(page).toHaveURL(/\/notes$/)
 })
 
 test('a button that is working cannot be clicked twice', async ({ page }) => {

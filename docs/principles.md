@@ -44,6 +44,10 @@ The second part says how each is held, and whether this project already has it.
 | Undo after delete                                          | `useUndoableDelete`, a browser test          | has it, on notes                        |
 | Every list has loading, empty, no-results and error states | the notes list as the pattern                | has it                                  |
 | Pages and actions reachable by keyboard                    | Ctrl+K, from the same entries as the sidebar | has it                                  |
+| Keys are listed, and single keys can be turned off         | "?" from the same list, a browser test       | has it                                  |
+| Search finds a word typed without its accents              | `matches`, a unit test                       | has it, on notes                        |
+| Search and filters survive a reload and can be shared      | `useQueryParam`, a browser test              | has it, on notes                        |
+| An error says what to do, not only that it failed          | `errorKey`, a test of the texts              | has it                                  |
 | Trash with a timed purge                                   | a `deleted_at` column and one purge job      | add when data is hard to make again     |
 | Mail that must arrive goes through an outbox               | a table drained on a schedule                | add when a lost mail costs something    |
 | Demo data is marked by a column, never an id pattern       | `demo` column, cleanup deletes by it         | add with demo data in production        |

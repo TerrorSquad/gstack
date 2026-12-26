@@ -56,9 +56,9 @@ async function submit() {
   try {
     await auth.updatePassword(password.value)
     await navigateTo('/dashboard')
-  } catch {
+  } catch (e) {
     // Most common cause: expired/invalid link → no session to update.
-    error.value = t('setPassword.error')
+    error.value = t(errorKey(e, 'setPassword.error'))
   } finally {
     loading.value = false
   }

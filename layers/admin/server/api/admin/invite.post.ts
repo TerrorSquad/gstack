@@ -20,7 +20,11 @@ export default defineEventHandler(async (event) => {
   // Most common failure: the email already has an account.
   if (error) {
     await db.from('tenant_invites').delete().eq('email', invite.email)
-    throw createError({ statusCode: 422, message: error.message })
+    throw createError({
+      statusCode: 422,
+      message: error.message,
+      data: error.code === 'email_exists' ? { reason: 'emailTaken' } : undefined,
+    })
   }
   return { ok: true }
 })

@@ -33,8 +33,8 @@ async function submit() {
     saved.value = true
     draft.clear()
     await navigateTo('/notes')
-  } catch {
-    error.value = t('common.saveError')
+  } catch (e) {
+    error.value = t(errorKey(e))
   } finally {
     loading.value = false
   }
