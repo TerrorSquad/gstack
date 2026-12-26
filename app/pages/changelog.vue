@@ -5,7 +5,7 @@ import type { ChangelogEntry } from '~/utils/changelog'
 definePageMeta({ public: true, layout: 'marketing' })
 
 const { t } = useI18n()
-useHead({ title: () => t('changelog.title') })
+useSeoMeta({ title: () => t('changelog.title'), description: () => t('changelog.subtitle') })
 
 function bucket(entry: ChangelogEntry, kind: 'feature' | 'fix') {
   return entry.highlights.filter((h) => h.kind === kind).map((h) => h.text)

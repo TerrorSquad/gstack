@@ -22,7 +22,12 @@ export function useDraft(name: string, fields: Record<string, Ref<string>>) {
     watch(Object.values(fields), () => {
       const entries = Object.entries(fields).map(([k, field]) => [k, field.value] as const)
       if (entries.every(([k, value]) => value === initial[k])) clear()
-      else localStorage.setItem(key, JSON.stringify(Object.fromEntries(entries)))
+      else
+        try {
+          localStorage.setItem(key, JSON.stringify(Object.fromEntries(entries)))
+        } catch {
+          // storage is full or switched off: typing goes on, only the safety net is missing
+        }
     })
   })
 

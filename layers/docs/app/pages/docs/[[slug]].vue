@@ -22,7 +22,17 @@ if (!page.value) throw createError({ statusCode: 404, fatal: true })
 // our own files from the repository, never anything a visitor wrote
 const html = computed(() => marked.parse(page.value?.body ?? '', { async: false }))
 
-useSeoMeta({ title: () => page.value?.title })
+// the first paragraph, without its Markdown marks
+const description = computed(() =>
+  page.value?.body
+    .split('\n\n')
+    .find((p) => p.trim() && !p.trim().startsWith('#'))
+    ?.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim(),
+)
+useSeoMeta({ title: () => page.value?.title, description: () => description.value })
 </script>
 
 <template>
