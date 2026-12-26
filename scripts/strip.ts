@@ -75,6 +75,7 @@ export const FEATURES = {
     layers: ['feedback'],
     files: [
       'e2e/feedback.spec.ts',
+      'e2e/d1-feedback.spec.ts',
       'layers/supabase/app/composables/useFeedback.ts',
       'layers/d1/app/composables/useFeedback.ts',
       'layers/d1/server/api/feedback',
