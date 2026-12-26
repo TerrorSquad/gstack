@@ -6,7 +6,18 @@ import type { Feedback } from '#shared/types'
 definePageMeta({ roles: ['admin'] })
 
 const { t } = useI18n()
-const { list } = useFeedback()
+const { list, screenshot } = useFeedback()
+const toast = useToast()
+
+const shown = ref('')
+const open = computed({ get: () => !!shown.value, set: () => (shown.value = '') })
+async function show(id: string) {
+  try {
+    shown.value = await screenshot(id)
+  } catch (error) {
+    toast.add({ title: t(errorKey(error, 'common.loadError')), color: 'error' })
+  }
+}
 useHead({ title: () => t('feedback.adminTitle') })
 
 // Client-only: with some backends list() runs in the browser, which alone has the
@@ -36,13 +47,38 @@ const { data: items, pending } = await useAsyncData<Feedback[]>('admin-feedback'
       <p>{{ t('feedback.adminEmpty') }}</p>
     </div>
     <div v-else v-auto-animate class="mt-8 flex flex-col gap-3">
-      <div v-for="f in items" :key="f.id" class="surface-border rounded-(--ui-radius) p-4">
+      <div
+        v-for="f in items"
+        :key="f.id"
+        class="surface-border rounded-(--ui-radius) p-4"
+        data-testid="feedback"
+      >
         <p class="whitespace-pre-line">{{ f.message }}</p>
         <p class="mt-2 flex gap-2 text-xs text-muted">
           <span>{{ formatDate(f.createdAt.slice(0, 10)) }}</span>
           <span v-if="f.page">· {{ f.page }}</span>
         </p>
+        <details v-if="f.context" class="mt-2 text-xs text-muted">
+          <summary>{{ t('feedback.details') }}</summary>
+          <pre class="mt-1 whitespace-pre-wrap">{{ f.context }}</pre>
+        </details>
+        <UButton
+          v-if="f.hasScreenshot"
+          class="mt-2"
+          size="sm"
+          variant="outline"
+          color="neutral"
+          icon="i-lucide-image"
+          @click="show(f.id)"
+        >
+          {{ t('feedback.showScreenshot') }}
+        </UButton>
       </div>
     </div>
+    <UModal v-model:open="open" :title="t('feedback.screenshotAlt')">
+      <template #body>
+        <img :src="shown" :alt="t('feedback.screenshotAlt')" class="w-full" />
+      </template>
+    </UModal>
   </UContainer>
 </template>

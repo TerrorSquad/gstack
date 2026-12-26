@@ -2,10 +2,12 @@
 // there's a submit and an admin-facing list, no update/delete. Mirrors useNotes.
 import type { Feedback } from '#shared/types'
 
+type Attachment = { screenshot: string; context: string }
+
 export function useFeedback() {
   const supabase = useSupabaseClient()
 
-  async function submit(message: string, page: string) {
+  async function submit(message: string, page: string, extra: Attachment) {
     const trimmed = message.trim()
     if (!trimmed) throw new Error('Feedback message is empty')
 
@@ -13,9 +15,13 @@ export function useFeedback() {
     const profile = await auth.ensureProfile()
     if (!profile) throw new Error('No profile')
 
-    const { error } = await supabase
-      .from('feedback')
-      .insert({ message: trimmed, page, user_id: profile.id, tenant_id: profile.tenantId })
+    const { error } = await supabase.from('feedback').insert({
+      message: trimmed,
+      page,
+      ...extra,
+      user_id: profile.id,
+      tenant_id: profile.tenantId,
+    })
     if (error) throw error
   }
 
@@ -24,7 +30,7 @@ export function useFeedback() {
     const rows = await allRows((from, to) =>
       supabase
         .from('feedback')
-        .select('*')
+        .select('id, tenant_id, user_id, message, page, context, has_screenshot, created_at')
         .order('created_at', { ascending: false })
         .order('id')
         .range(from, to),
@@ -35,9 +41,21 @@ export function useFeedback() {
       userId: r.user_id,
       message: r.message,
       page: r.page,
+      context: r.context,
+      hasScreenshot: !!r.has_screenshot,
       createdAt: r.created_at,
     }))
   }
 
-  return { submit, list }
+  async function screenshot(id: string): Promise<string> {
+    const { data, error } = await supabase
+      .from('feedback')
+      .select('screenshot')
+      .eq('id', id)
+      .single()
+    if (error) throw error
+    return data.screenshot
+  }
+
+  return { submit, list, screenshot }
 }

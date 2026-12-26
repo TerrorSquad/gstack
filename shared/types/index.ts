@@ -41,6 +41,10 @@ export interface Feedback {
   userId: string
   message: string
   page: string
+  /** Screen, browser and recent errors, one per line. */
+  context: string
+  /** The picture itself is read one at a time (`useFeedback().screenshot`). */
+  hasScreenshot: boolean
   createdAt: string
 }
 

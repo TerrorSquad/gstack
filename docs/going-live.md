@@ -19,6 +19,12 @@ What a new app still needs before strangers use it. Go through it once, on the d
 - Sign up with a real address that is not yours, reset its password, download its data, delete it.
 
 <!-- /strip:data -->
+<!-- strip:feedback -->
+
+- If feedback is on: screenshots can show people's data. Say so on the privacy page, and delete old reports. For
+  `pnpm inbox` against production, give it that database's address and key, never committed.
+
+<!-- /strip:feedback -->
 <!-- strip:supabase -->
 
 ## Supabase
