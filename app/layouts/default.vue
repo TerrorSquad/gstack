@@ -88,6 +88,10 @@ const command = ({ label, icon, to, onSelect }: NavigationMenuItem) => ({
   kbds: typeof to === 'string' ? GO[to] : undefined,
 })
 const helpOpen = ref(false)
+// strip:feedback
+const { feedbackEnabled } = useRuntimeConfig().public
+const feedbackOpen = useState('feedback-open', () => false)
+// /strip:feedback
 const commands = computed(() => [
   {
     id: 'pages',
@@ -105,6 +109,18 @@ const commands = computed(() => [
         kbds: ['?'],
         onSelect: () => (helpOpen.value = true),
       },
+      // strip:feedback
+      ...(feedbackEnabled
+        ? [
+            {
+              label: t('feedback.open'),
+              icon: 'i-lucide-message-square',
+              kbds: ['f'],
+              onSelect: () => (feedbackOpen.value = true),
+            },
+          ]
+        : []),
+      // /strip:feedback
       ...themeItem.value.map(command),
       ...localeItem.value.map(command),
       { label: t('nav.logout'), icon: 'i-lucide-log-out', onSelect: logout },
@@ -229,6 +245,9 @@ const pageTitle = computed(() => {
             <!-- strip:notifications -->
             <NotificationBell v-if="notificationsEnabled" />
             <!-- /strip:notifications -->
+            <!-- strip:feedback -->
+            <FeedbackWidget />
+            <!-- /strip:feedback -->
           </template>
         </UDashboardNavbar>
       </template>

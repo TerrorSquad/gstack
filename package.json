@@ -21,6 +21,7 @@
     "gen:auth-templates": "tsx scripts/gen-auth-templates.ts",
     "gen:layer": "tsx scripts/gen-layer.ts",
     "generate": "nuxt generate",
+    "inbox": "tsx --env-file-if-exists=.env scripts/inbox.ts",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "lint:guards": "kit-check",

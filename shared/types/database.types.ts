@@ -27,14 +27,14 @@ isOneToOne: false
                   ]
                 },"feedback": {
                   Row: {
-                    "created_at": string,"id": string,"message": string,"page": string,"tenant_id": string,"user_id": string
+                    "context": string,"created_at": string,"has_screenshot": boolean | null,"id": string,"message": string,"page": string,"screenshot": string,"tenant_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"message": string,"page"?: string,"tenant_id": string,"user_id": string
+                    "context"?: string,"created_at"?: string,"has_screenshot"?: never,"id"?: string,"message": string,"page"?: string,"screenshot"?: string,"tenant_id": string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"message"?: string,"page"?: string,"tenant_id"?: string,"user_id"?: string
+                    "context"?: string,"created_at"?: string,"has_screenshot"?: never,"id"?: string,"message"?: string,"page"?: string,"screenshot"?: string,"tenant_id"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

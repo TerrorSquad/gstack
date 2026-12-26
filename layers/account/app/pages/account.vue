@@ -85,7 +85,7 @@ async function updatePassword() {
 // --- My data ---
 const { notes, pending: loadingNotes } = useNotes()
 // strip:feedback
-const { list: listFeedback } = useFeedback()
+const { list: listFeedback, screenshot: screenshotOf } = useFeedback()
 // /strip:feedback
 
 // add what you keep about a person here. An admin can read more than their own, so pick by owner.
@@ -97,7 +97,13 @@ async function exportData() {
       notes: notes.value.filter((n) => n.userId === mine),
     }
     // strip:feedback
-    data.feedback = (await listFeedback()).filter((f) => f.userId === mine)
+    data.feedback = await Promise.all(
+      (await listFeedback())
+        .filter((f) => f.userId === mine)
+        .map(async (f) =>
+          Object.assign(f, { screenshot: f.hasScreenshot ? await screenshotOf(f.id) : '' }),
+        ),
+    )
     // /strip:feedback
     downloadBlob(
       new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),

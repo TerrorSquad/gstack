@@ -48,3 +48,5 @@ coverage/
 .cloudflare
 # `pnpm look`
 .kit-look
+# screenshots from `pnpm inbox`
+.inbox/

@@ -6,7 +6,8 @@ export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   const { results } = await d1(event)
     .prepare(
-      `select id, owner_id as userId, message, page, created_at as createdAt
+      `select id, owner_id as userId, message, page, context, screenshot <> '' as hasScreenshot,
+         created_at as createdAt
        from feedback where ? or owner_id = ? order by created_at desc`,
     )
     .bind(user.role === 'admin' ? 1 : 0, user.id)
