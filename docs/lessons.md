@@ -21,6 +21,12 @@ issue upstream and link it here.
 - **A text with `@` breaks a language file**: vue-i18n reads it as a link to another message. Write `{'@'}`.
 - **Server code reads another host's address**: build links in mail from the configured site address, never from
   the request's `Origin`.
+- **Somebody's token shows up in analytics or error reports**: sign-in links carry it in the address. Strip the
+  query and the fragment from every address before it leaves (`app/utils/bareUrl.ts`). Analytics libraries also
+  keep the first address they saw and send it with other requests, so check what goes over the network.
+- **A date is a day off near midnight**: the server's "today" is UTC. Say which timezone a day belongs to.
+- **A spreadsheet runs a cell of your export as a formula**: in CSV, put a `'` before a text that starts with
+  `=`, `+`, `-` or `@`.
 - **A generated page names `localhost`**: while generating, the request comes from the machine that generates. Take the
   origin from the site setting there (`import.meta.prerender`).
 
@@ -54,6 +60,10 @@ issue upstream and link it here.
 - **Queries slow down with many rows**: a policy that calls a helper function runs it per row. Wrap it:
   `(select public.current_tenant_id())`.
 - **A new table returns nothing locally**: grant it explicitly; then check the policies.
+- **A list or an export stops at 1,000 rows** and no error says so: the data API's `max_rows`. Read page by page
+  (`layers/supabase/app/utils/allRows.ts`).
+- **A form's length limit is no limit**: the public key and a session write to the table directly. Put the limit on
+  the column.
 
 <!-- /strip:supabase -->
 <!-- strip:d1 -->
@@ -64,6 +74,8 @@ issue upstream and link it here.
   password hashing is the usual cost.
 - **Test settings do not reach the Worker**: Wrangler passes process variables only with
   `CLOUDFLARE_INCLUDE_PROCESS_ENV=true`.
+- **A rate limit is easy to get around on Workers**: `X-Forwarded-For` starts with whatever the caller sent. Read
+  `CF-Connecting-IP`.
 - **One of two quick saves disappears**: the route read the row, merged in code and wrote it back. Merge in the
   statement (`json_patch`, `returning`) so the database does it.
 

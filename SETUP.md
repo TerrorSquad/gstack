@@ -45,6 +45,8 @@ The new README has the steps for what you picked. With Supabase and Vercel, put 
 (`nitro.vercel.functions.regions` in `nuxt.config.ts`), then `pnpm vercel:keys <project-ref>` copies the hosted keys
 into Vercel without printing them. `pnpm run doctor` says which secrets are still missing.
 
+Before strangers use it, go through [`docs/going-live.md`](docs/going-live.md).
+
 ## 5. Make it a template (maintainers only)
 
 In GitHub repo **Settings → General → Template repository**, tick the box so

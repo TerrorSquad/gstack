@@ -11,6 +11,7 @@ import {
   FEATURES,
   featuresFor,
   mergePackage,
+  readme,
   stripBlocks,
   TAGS,
   walk,
@@ -211,5 +212,22 @@ describe('the marks in this repo', () => {
       return open.map((tag) => `${file}: strip:${tag} is never closed`)
     })
     expect(crossed).toEqual([])
+  })
+})
+
+describe('the going-live list', () => {
+  const list = () => readFileSync('docs/going-live.md', 'utf8')
+  const without = (...tags: string[]) => tags.reduce(stripBlocks, list())
+
+  it('is linked from every new README', () => {
+    for (const data of ['supabase', 'd1', 'none'] as const)
+      expect(readme('App', 'app', { data, host: 'vercel', features: [] })).toContain(
+        'docs/going-live.md',
+      )
+  })
+  it('names only what the project is on', () => {
+    expect(without('supabase', 'vercel')).not.toMatch(/Supabase|Vercel/)
+    expect(without('d1')).not.toMatch(/\bD1\b|wrangler/)
+    expect(without('supabase', 'd1', 'data', 'vercel')).not.toMatch(/Supabase|\bD1\b|Vercel/)
   })
 })
