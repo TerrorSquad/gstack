@@ -2,6 +2,7 @@
   "name": "gstack",
   "version": "1.0.0",
   "private": true,
+  "description": "One starting point for every web project, made for agents to build on.",
   "type": "module",
   "scripts": {
     "assets": "kit-assets",

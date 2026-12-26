@@ -572,19 +572,36 @@ export interface Project {
   /** Where the project takes the shared scripts package from. */
   kit: string
   today: string
+  about?: About
 }
 
 /** Takes what only the starter has, and writes what is the project's own. Run after `applyChoice`. */
-export function leaveTemplate(dir: string, { name, choice, kit, today }: Project) {
+export function leaveTemplate(dir: string, { name, choice, kit, today, about = {} }: Project) {
   const { edit } = files(dir)
   remove(dir, [TEMPLATE])
   unmark(dir, ['template'], true)
   // where blocks went from a guide, one blank line stays
   for (const file of walk(dir).filter((f) => f.endsWith('.md')))
     edit(file, (text) => text.replace(/\n{3,}/g, '\n\n'))
-  edit('package.json', (text) =>
-    mergePackage(text, JSON.stringify({ devDependencies: { 'gstack-kit': kit } })),
-  )
+  edit('package.json', (text) => {
+    const pkg = JSON.parse(
+      mergePackage(
+        text,
+        JSON.stringify({
+          scripts: { screenshots: 'LOOK_OUT=docs/screenshots kit-serve e2e -- kit-look' },
+          devDependencies: { 'gstack-kit': kit },
+        }),
+      ),
+    )
+    // the starter's line is not the project's
+    pkg.description = about.description || undefined
+    pkg.homepage = about.homepage || undefined
+    return `${JSON.stringify(pkg, null, 2)}\n`
+  })
+  if (about.open) writeFileSync(join(dir, 'CONTRIBUTING.md'), CONTRIBUTING)
+  else
+    for (const file of ['SECURITY.md', 'CODE_OF_CONDUCT.md'])
+      rmSync(join(dir, file), { force: true })
   edit('pnpm-workspace.yaml', (text) => text.replace(/^(#.*\n)*packages:\n( +- .*\n)+\n/m, ''))
   if (existsSync(join(dir, 'vercel.json')))
     writeFileSync(
@@ -597,7 +614,7 @@ export function leaveTemplate(dir: string, { name, choice, kit, today }: Project
   // the starter keeps search engines out of its own demo; a project wants its public pages found
   writeFileSync(join(dir, 'public/robots.txt'), 'User-Agent: *\nDisallow: /api/\n')
   const slug: string = JSON.parse(files(dir).read('package.json')).name
-  writeFileSync(join(dir, 'README.md'), readme(name, slug, choice))
+  writeFileSync(join(dir, 'README.md'), readme(name, slug, choice, about))
 }
 
 /** The starter's history is not the project's. */
@@ -646,37 +663,130 @@ const DEPLOY: Record<Data, string> = {
   none: '`pnpm deploy:prod`.',
 }
 
-export const readme = (name: string, slug: string, { data, host }: Choice): string => `# ${name}
+/** What `setup` knows about the project beyond what it is built on. */
+export interface About {
+  /** The one line that says what it is; `description` in package.json. */
+  description?: string
+  /** Where it is running; `homepage` in package.json. */
+  homepage?: string
+  /** `owner/name` on GitHub, from the remote. */
+  repo?: string
+  /** Public code: the sections for people who did not write it. */
+  open?: boolean
+}
 
-${STACK[data]}. Made from [gstack](https://github.com/TerrorSquad/gstack).
+/** A new project's README, with the same sections in the same order in every project. */
+export const readme = (
+  name: string,
+  slug: string,
+  { data, host, features }: Choice,
+  { description, homepage, repo, open }: About = {},
+): string => {
+  const links = [
+    ...(homepage ? [`[Live](${homepage})`] : []),
+    '[Quick start](#quick-start)',
+    '[What it does](#what-it-does)',
+    '[Never](#what-it-will-never-do)',
+    ...(open ? ['[Releases](../../releases)', '[Contributing](#contributing)'] : []),
+  ]
+  const badges =
+    open && repo
+      ? `
+![Licence](https://img.shields.io/github/license/${repo})
+![Latest release](https://img.shields.io/github/v/release/${repo})
+![Node 26](https://img.shields.io/badge/node-26-339933)
+`
+      : ''
+  const [second, caption] = data === 'none' ? ['contact', 'Contact'] : ['dashboard', 'Dashboard']
+  const does = [
+    data === 'none'
+      ? '- **Public pages**: a start page, privacy and contact.'
+      : '- **Sign-in and accounts**: email and password, with a page for your own settings.',
+    ...(data === 'none' ? [] : ['- **Notes**: an example of a list of your own; replace it.']),
+    ...features.map((id) => `- **${FEATURES[id].label}**`),
+  ]
+  const why = `## Why
 
-## Run it
+The problem this solves, for whom, and what they use instead.
+
+`
+  const contributing = `
+## Contributing
+
+[How to contribute](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) ·
+[Report a security hole](SECURITY.md) · [Decisions](docs/adr)
+
+## License
+
+[LICENSE](LICENSE)
+`
+  const deploy =
+    data === 'none' && host === 'cloudflare' ? CLOUDFLARE_SITE : DEPLOY[data].replace('SLUG', slug)
+
+  return `<div align="center">
+
+<img src="public/favicon.svg" alt="" width="96" height="96">
+
+# ${name}
+
+${description ? `**${description}**\n\n` : ''}${STACK[data]}. Made from [gstack](https://github.com/TerrorSquad/gstack).
+
+${links.join(' · ')}
+${badges}
+</div>
+
+<!-- \`pnpm screenshots\` saves every screen, light and dark, into docs/screenshots/. Then show four:
+
+| | |
+| --- | --- |
+| ![Start](docs/screenshots/home-light.png) | ![Start, dark](docs/screenshots/home-dark.png) |
+| ![${caption}](docs/screenshots/${second}-light.png) | ![${caption}, dark](docs/screenshots/${second}-dark.png) |
+-->
+
+${open ? why : ''}## Quick start
 
 \`\`\`sh
 pnpm install
 ${RUN[data].join('\n')}
 \`\`\`
 
-## Check it
-
-\`pnpm verify\` runs everything that must be green before a merge.
-
-## Make it yours
-
 The colours, fonts and logo are in \`layers/ui\` (\`DESIGN.md\`, Rebranding); the \`product-branding\` skill helps choose
-them, and \`pnpm assets\` draws the icons from \`public/favicon.svg\`. \`pnpm look\` photographs every screen.
+them, and \`pnpm assets\` draws the icons from \`public/favicon.svg\`.
 
-## Never
+## What it does
 
-List here what this app will never do (no tracking, nothing sent without a click, ...), so people can hold it to it.
+<!-- A feature that ships is added here in the same change. -->
 
-## Deploy
+${does.join('\n')}
 
-${data === 'none' && host === 'cloudflare' ? CLOUDFLARE_SITE : DEPLOY[data].replace('SLUG', slug)}
+## What it will never do
+
+<!-- A short list people can hold you to, with a test per line where one is possible. -->
+
+- Ask another company's server for anything out of the box (\`e2e/public.spec.ts\`).
+- Send, track or charge anything nobody switched on.
+
+## Deploy and configure
+
+${deploy}
 
 Where it is built and hosted, set \`NUXT_PUBLIC_SITE_URL\` (the sitemap and shared links use it),
 \`NUXT_PUBLIC_CONTACT_EMAIL\` (the contact page shows it) and \`NUXT_APP_SECRET\` (social images are signed with it;
 the one in \`.env\` will do).
 
 Before strangers use it, go through [docs/going-live.md](docs/going-live.md).
+
+## Check it
+
+\`pnpm verify\` runs everything that must be green before a merge; \`pnpm look\` photographs every screen.
+${open ? contributing : ''}`
+}
+
+const CONTRIBUTING = `# Contributing
+
+Start with [the quick start](README.md#quick-start). \`pnpm verify\` must pass before a merge.
+
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (\`feat:\`, \`fix:\`, \`docs:\`).
+- A feature someone can see or use is added to the README's "What it does" in the same change.
+- A security hole is reported privately: [SECURITY.md](SECURITY.md).
 `

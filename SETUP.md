@@ -18,11 +18,14 @@ project, writes `.env` and a short README of its own. It runs once, on a tree wi
 | Data and sign-in | Supabase on Vercel, or Better Auth with Cloudflare D1 on Workers                                                             |
 | Hosting          | asked for a site: Cloudflare or Vercel                                                                                       |
 | Features to keep | pricing, terms, what's new, roadmap, help pages, analytics, feedback, tour; with Supabase also admin, billing, notifications |
+| Name and line    | what it is called, and one line that says what it is                                                                         |
+| Public code?     | yes adds licence, contributing and security sections to the README, with their files                                         |
 
 An agent answers with flags:
 
 ```bash
-pnpm run setup --data d1 --host cloudflare --with feedback,changelog --name "My App" --yes
+pnpm run setup --data d1 --host cloudflare --with feedback,changelog --name "My App" \
+  --description "Does one thing well." --public --yes
 ```
 
 With `--yes`, every feature `--with` does not name is removed; `--with all` keeps them all.

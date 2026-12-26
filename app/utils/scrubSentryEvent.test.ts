@@ -23,6 +23,19 @@ describe('scrubSentryEvent', () => {
       request: { url: '/x' },
     })
   })
+  it('keeps a breadcrumb that carries no data', () => {
+    const e = scrubSentryEvent({ type: undefined, breadcrumbs: [{ message: 'clicked' }] })
+    expect(e.breadcrumbs).toEqual([{ message: 'clicked' }])
+  })
+  it('takes a request with no address, and breadcrumb data that is none', () => {
+    const e = scrubSentryEvent({
+      type: undefined,
+      request: { data: 'b' },
+      breadcrumbs: [{ data: { url: 7 } }],
+    })
+    expect(e.request).toEqual({})
+    expect(e.breadcrumbs?.[0]?.data?.url).toBe(7)
+  })
   // an invite or reset link lands with the session in the address
   it('cuts the query and the fragment off every address', () => {
     const link = 'https://x.test/auth/set-password?code=c#access_token=a&refresh_token=r'

@@ -14,6 +14,10 @@ describe('checkedPrefs', () => {
     expect(() => checkedPrefs({ admin: true })).toThrow(/admin/)
     expect(() => checkedPrefs({ textSize: 300 })).toThrow(/textSize/)
   })
+  it('takes a body that is no object as no change', () => {
+    expect(checkedPrefs(null)).toEqual({})
+    expect(checkedPrefs('dark')).toEqual({})
+  })
 })
 
 describe('saving preferences', () => {

@@ -29,6 +29,10 @@ export default defineConfig({
       exclude: [
         '**/*.test.ts',
         'app/utils/download.ts', // browser DOM (createElement/click)
+        // strip:feedback
+        'app/utils/screenshot.ts', // canvas and screen capture; covered by e2e/feedback.spec.ts
+        // /strip:feedback
+        'app/utils/password.ts', // one constant, which the server's own settings repeat
         // strip:supabase
         'layers/supabase/server/utils/requireAdmin.ts', // H3 + Supabase server client
         // /strip:supabase
@@ -39,6 +43,7 @@ export default defineConfig({
         'layers/d1/server/utils/{auth,d1,mail,requireUser}.ts', // a project on D1: need H3 and its bindings
         // strip:supabase
         'layers/supabase/server/utils/apiKey.ts', // H3 + Supabase service role; covered by e2e/api-keys.spec.ts
+        'layers/supabase/server/utils/tenantNotes.ts', // the same
         // /strip:supabase
       ],
       thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },

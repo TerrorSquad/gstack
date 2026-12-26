@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -229,5 +229,87 @@ describe('the going-live list', () => {
     expect(without('supabase', 'vercel')).not.toMatch(/Supabase|Vercel/)
     expect(without('d1')).not.toMatch(/\bD1\b|wrangler/)
     expect(without('supabase', 'd1', 'data', 'vercel')).not.toMatch(/Supabase|\bD1\b|Vercel/)
+  })
+})
+
+/** What a README points at that is not there: a heading of its own, or a file of the repository. */
+const broken = (text: string) => {
+  const shown = text.replace(/<!--[\s\S]*?-->|```[\s\S]*?```/g, '')
+  const headings = [...shown.matchAll(/^#{2,3} (.+)$/gm)].map((m) =>
+    m[1]!
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N} -]/gu, '')
+      .replaceAll(' ', '-'),
+  )
+  const anchors = new Set(headings)
+  const targets = [...shown.matchAll(/\]\(([^)\s]+)\)|(?:src|href)="([^"]+)"/g)].map(
+    (m) => m[1] ?? m[2]!,
+  )
+  return targets.filter((target) =>
+    target.startsWith('#')
+      ? !anchors.has(target.slice(1))
+      : !/^(https?:|\.\.\/\.\.\/)/.test(target) && !existsSync(target),
+  )
+}
+
+describe('a new README', () => {
+  const sections = (text: string) =>
+    [...text.replace(/<!--[\s\S]*?-->/g, '').matchAll(/^## (.+)$/gm)].map((m) => m[1])
+  const made = (data: 'supabase' | 'd1' | 'none', about = {}) =>
+    readme('App', 'app', { data, host: 'vercel', features: ['feedback'] }, about)
+  const open = {
+    open: true,
+    repo: 'me/app',
+    description: 'Does one thing well.',
+    homepage: 'https://app.example',
+  }
+
+  it('points only at what is there', () => {
+    for (const data of ['supabase', 'd1', 'none'] as const)
+      for (const about of [{}, open]) expect(broken(made(data, about))).toEqual([])
+  })
+  it('has the sections in one order, and the open source ones only for public code', () => {
+    const always = ['Quick start', 'What it does', 'What it will never do']
+    expect(sections(made('d1'))).toEqual([...always, 'Deploy and configure', 'Check it'])
+    expect(sections(made('d1', open))).toEqual([
+      'Why',
+      ...always,
+      'Deploy and configure',
+      'Check it',
+      'Contributing',
+      'License',
+    ])
+    expect(made('d1')).not.toMatch(/img\.shields\.io|Releases/)
+  })
+  it('says what it is and where it runs, from what setup was told', () => {
+    const text = made('d1', open)
+    expect(text).toContain('**Does one thing well.**')
+    expect(text).toContain('[Live](https://app.example)')
+    expect(text).toContain('img.shields.io/github/v/release/me/app')
+  })
+  it('lists the features that were kept, and no other', () => {
+    expect(made('none')).toContain(`- **${FEATURES.feedback.label}**`)
+    expect(made('none')).not.toContain(FEATURES.pricing.label)
+  })
+})
+
+describe('the starter’s README', () => {
+  it('points only at what is there', () => {
+    expect(broken(readFileSync('README.md', 'utf8'))).toEqual([])
+  })
+  it('has the agreed sections in order', () => {
+    const found = [...readFileSync('README.md', 'utf8').matchAll(/^## (.+)$/gm)].map((m) => m[1])
+    expect(found).toEqual([
+      'Why',
+      'Quick start',
+      'What it does',
+      'What it will never do',
+      'Measured, not felt',
+      'Deploy and configure',
+      'Check it',
+      'Contributing',
+      'Credits',
+      'License',
+    ])
   })
 })
