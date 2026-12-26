@@ -33,7 +33,7 @@ CRUD (`notes`) shows the pattern to copy for your own domain.
   invite / set-role / ban / delete / impersonate (`layers/{account,admin}`); two-factor
   login with recovery codes (enforced by RLS), signed-in sessions, idle sign-out,
   synced preferences (language, theme, accent, typeface, text size, contrast, motion),
-  API keys for a read-only `/api/v1`.
+  API keys for a read-only `/api/v1` and an MCP server at `/mcp`, so agents can use the app.
 - **Transactional email** — Resend + a typed template layer with a dev preview
   route at `/dev/emails` (`layers/email`).
 - **Feedback** — self-hosted in-app widget, RLS-scoped, no third-party script
