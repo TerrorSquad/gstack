@@ -61,3 +61,29 @@ test('refuses to wipe the database while browser tests are using it', async () =
   assert.equal(ask('pnpm test').status, 0)
   assert.equal(ask('git commit -m "docs: db reset"').status, 0)
 })
+
+test('another project’s browser tests do not count; this one’s do', async () => {
+  const { dir } = repo({ 'pnpm-lock.yaml': '' })
+  const reset = () =>
+    spawnSync('node', [BIN], {
+      input: JSON.stringify({ tool_input: { command: 'pnpm db:reset' } }),
+      encoding: 'utf8',
+      env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
+    }).status
+  const playwright = async (from: string) => {
+    const run = spawn('node', [
+      '-e',
+      'setTimeout(() => {}, 20000)',
+      `${from}/node_modules/playwright/cli.js`,
+      'test',
+    ])
+    after(() => run.kill())
+    await sleep(300)
+    return run
+  }
+  const other = await playwright('/somewhere/else')
+  assert.equal(reset(), 0)
+  other.kill()
+  await playwright(dir)
+  assert.equal(reset(), 2)
+})
